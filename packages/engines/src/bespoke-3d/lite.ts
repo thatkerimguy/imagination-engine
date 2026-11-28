@@ -1,24 +1,15 @@
-// Lite tier dice: a short CSS tumble of 2D pip dice inside the card (no canvas, no WebGL).
+// Lite tier dice: a 550 ms CSS tumble of crisp SVG vector dice across the felt plaque (no
+// canvas, no WebGL). Also the instant fallback when the WebGL stage is lost before frame 1.
 import type { EngineRuntimeContext } from '@kn/core/gimmicks';
 import { cls, el } from '../shared/dom-safe.ts';
-import { PIPS } from './dice/faces.ts';
-import { FINISHES, type DiceMaterial } from './dice/palette.ts';
+import type { DiceMaterial } from './dice/palette.ts';
+import { dieSvg } from './plaque.ts';
 import type { Running } from './types.ts';
 
 const ID = 'bespoke-3d';
 
 export function dieFace(value: number, material: DiceMaterial): HTMLElement {
-  const f = FINISHES[material];
-  const die = el('span', { class: cls(ID, 'die'), 'aria-hidden': 'true' });
-  die.style.setProperty('--kn-e-die', f.body);
-  die.style.setProperty('--kn-e-pip', f.pip);
-  for (const [x, y] of PIPS[value] ?? []) {
-    const pip = el('span', { class: cls(ID, 'pip') });
-    pip.style.left = `${50 + x * 30}%`;
-    pip.style.top = `${50 + y * 30}%`;
-    die.append(pip);
-  }
-  return die;
+  return el('span', { class: cls(ID, 'die'), 'aria-hidden': 'true' }, dieSvg(value, material));
 }
 
 export function playDiceLite(
@@ -35,7 +26,7 @@ export function playDiceLite(
       ctx.haptics('tap');
       finish();
     },
-    Math.round(900 / ctx.dna.motion.tempo),
+    Math.round(550 / ctx.dna.motion.tempo),
   );
   ctx.signal.addEventListener('abort', () => finish(), { once: true });
   const stop = (): void => {

@@ -10,6 +10,7 @@ import {
 import { accentVar, cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { cue, mountFrame, stagger, variantOf } from '../shared/kit.ts';
 import { createBeat } from './beat.ts';
+import { diamondDivider, waxSeal } from './heraldry.ts';
 import { CSS } from './styles.ts';
 
 const LAYOUTS = ['system', 'bounty', 'tarot', 'decree', 'terminal'] as const;
@@ -24,6 +25,7 @@ export const frameHudEngine: GimmickEngine = {
     const header = propText(props, 'header');
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout,
+      archetype: layout === 'decree' ? 'artifact' : 'diegetic',
       label: header || propText(props, 'title'),
     });
     const role = props.accentRole;
@@ -32,13 +34,18 @@ export const frameHudEngine: GimmickEngine = {
     }
     const lines = propList(props, 'lines');
     const badge = propText(props, 'badge');
+    const classical = layout === 'decree';
+    const footer = el('p', { class: c('ftr') }, propText(props, 'footer'));
+    if (classical) footer.append(waxSeal());
     body.append(
       el(
         'div',
         { class: c('hdr') },
-        el('span', {}, header),
+        classical ? null : el('i', { class: 'kn-status-dot', 'aria-hidden': 'true' }),
+        el('span', { class: c('htxt') }, header),
         el('span', { class: c('badge') }, badge),
       ),
+      ...(classical ? [diamondDivider()] : []),
       el('h3', { class: c('title') }, propText(props, 'title')),
       el(
         'ul',
@@ -49,7 +56,7 @@ export const frameHudEngine: GimmickEngine = {
           return li;
         }),
       ),
-      el('p', { class: c('ftr') }, propText(props, 'footer')),
+      footer,
     );
     root.append(
       el('div', { class: c('sweep'), 'aria-hidden': 'true' }, el('div', { class: c('sheen') })),

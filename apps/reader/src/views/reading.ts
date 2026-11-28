@@ -121,9 +121,9 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
   );
   v.main.replaceChildren(article);
   // Book Visual DNA lands on open, even for prose-only chapters (own lazy chunk).
-  void import('../dna-apply.ts').then((d) => {
-    if (article.isConnected)
-      d.attachDna(v.main, d.bookDna(chapter.visualDna ?? novel.visualDna, opts.dnaFallback));
+  void import('../dna-apply.ts').then(async (d) => {
+    const dna = await d.bookDna(chapter.visualDna ?? novel.visualDna, opts.dnaFallback);
+    if (article.isConnected) d.attachDna(v.main, dna);
   });
 
   const restoreAt = opts.startBlockId ? blocks.findIndex((b) => b.id === opts.startBlockId) : -1;

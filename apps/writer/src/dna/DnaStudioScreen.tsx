@@ -1,10 +1,6 @@
-// Book Visual DNA Studio: live preview, six preset cards and seven-axis fine tuning.
-import {
-  DNA_ARCHETYPE_IDS,
-  DNA_ARCHETYPES,
-  resolveVisualDna,
-  type BookVisualDna,
-} from '@kn/core/dna';
+// Book Visual DNA Studio: live preview, 22 preset cards in Core / Genre / Grounded tabs, seven-axis
+// fine tuning and a 2 s "Saved" toast pinned to the bottom of the screen (visible at any scroll).
+import { DNA_ARCHETYPES, type BookVisualDna, type DnaCategory } from '@kn/core/dna';
 import { Stack } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -12,146 +8,113 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { StringKey } from '../i18n/i18n.ts';
 import { ActionButton } from '../ui/ActionButton.tsx';
 import { Page, SectionLabel } from '../ui/Page.tsx';
-import { Press } from '../ui/Press.tsx';
+import { Glyph } from '../ui/Glyph.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { radius, space } from '../ui/tokens.ts';
 import { useTheme } from '../ui/theme.tsx';
 import { DnaAxes } from './dna-axes.tsx';
-import { fontFamilyFor } from './dna-fonts.ts';
+import { initialCategory, presetsIn } from './dna-categories.ts';
+import { CategoryBar, PresetCard } from './dna-presets.tsx';
 import { cloneDna, matchingArchetype, sameDna } from './dna-store.ts';
 import { DnaPreviewCard } from './dna-preview.tsx';
 import { useBookDna } from './use-book-dna.ts';
-
-function PresetCard(p: {
-  id: (typeof DNA_ARCHETYPE_IDS)[number];
-  selected: boolean;
-  onPick(): void;
-}): ReactNode {
-  const { t } = useI18n();
-  const { colors } = useTheme();
-  const dna = DNA_ARCHETYPES[p.id];
-  const c = resolveVisualDna(dna, 'dark').colors;
-  const name = t(`dna.arch.${p.id}` as StringKey);
-  return (
-    <Press
-      accessibilityRole="radio"
-      accessibilityLabel={name}
-      accessibilityState={{ selected: p.selected }}
-      testID={`dna-archetype-${p.id}`}
-      onPress={p.onPick}
-      wash={null}
-      style={[
-        styles.preset,
-        {
-          borderColor: p.selected ? colors.accent : colors.hairline,
-          borderWidth: p.selected ? 2 : 1,
-          backgroundColor: c['--dna-bg'],
-        },
-      ]}
-    >
-      <View style={styles.swatchRow}>
-        {(['--dna-surface', '--dna-accent', '--dna-accent-2'] as const).map((k) => (
-          <View
-            key={k}
-            style={[styles.swatch, { backgroundColor: c[k], borderColor: c['--dna-border'] }]}
-          />
-        ))}
-      </View>
-      <Txt
-        color={c['--dna-ink'] as `#${string}`}
-        numberOfLines={2}
-        style={{
-          fontFamily: fontFamilyFor(dna.typography.display),
-          fontSize: 14,
-          lineHeight: 18,
-          flexShrink: 1,
-        }}
-      >
-        {name}
-      </Txt>
-    </Press>
-  );
-}
+import { useTimedFlag } from './use-timed-flag.ts';
 
 export function DnaStudioScreen({ novelId }: { novelId: string }): ReactNode {
   const { t } = useI18n();
+  const { colors } = useTheme();
   const book = useBookDna(novelId);
   const [draft, setDraft] = useState<BookVisualDna | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [category, setCategory] = useState<DnaCategory | null>(null);
+  const [saved, showSaved, hideSaved] = useTimedFlag(2000);
   useEffect(() => {
     if (book.dna && !draft) setDraft(cloneDna(book.dna));
   }, [book.dna, draft]);
   if (!draft || !book.dna) return <Page />;
+  const cat = category ?? initialCategory(draft);
   const dirty = !sameDna(draft, book.dna);
   const archetype = matchingArchetype(draft);
   const edit = (next: BookVisualDna): void => {
-    setSaved(false);
+    hideSaved();
     setDraft(next);
   };
   const save = async (): Promise<void> => {
     await book.save(draft);
-    setSaved(true);
+    showSaved();
   };
   return (
-    <Page testID="dna-studio">
-      <Stack.Screen
-        options={{
-          title: t('dna.title'),
-          headerRight: () => (
-            <ActionButton
-              label={t('dna.save')}
-              variant="ghost"
-              disabled={!dirty}
-              onPress={() => void save()}
-              testID="dna-save"
-            />
-          ),
-        }}
-      />
-      <SectionLabel>{t('dna.live')}</SectionLabel>
-      <DnaPreviewCard dna={draft} />
-      <Txt variant="meta" color="inkSecondary">
-        {archetype ? t(`dna.arch.${archetype}` as StringKey) : t('dna.custom')}
-      </Txt>
-      <SectionLabel>{t('dna.presets')}</SectionLabel>
-      <View style={styles.presets}>
-        {DNA_ARCHETYPE_IDS.map((id) => (
-          <PresetCard
-            key={id}
-            id={id}
-            selected={archetype === id}
-            onPick={() => edit(cloneDna(DNA_ARCHETYPES[id]))}
-          />
-        ))}
-      </View>
-      <SectionLabel>{t('dna.tuning')}</SectionLabel>
-      <DnaAxes dna={draft} onChange={edit} />
-      <ActionButton
-        label={t('dna.save')}
-        disabled={!dirty}
-        onPress={() => void save()}
-        testID="dna-save-bottom"
-      />
-      {saved ? (
-        <Txt variant="body" color="accent">
-          {t('dna.saved')}
+    <View style={styles.screen}>
+      <Page testID="dna-studio">
+        <Stack.Screen
+          options={{
+            title: t('dna.title'),
+            headerRight: () => (
+              <ActionButton
+                label={t('dna.save')}
+                variant="ghost"
+                disabled={!dirty}
+                onPress={() => void save()}
+                testID="dna-save"
+              />
+            ),
+          }}
+        />
+        <SectionLabel>{t('dna.live')}</SectionLabel>
+        <DnaPreviewCard dna={draft} />
+        <Txt variant="meta" color="inkSecondary">
+          {archetype ? t(`dna.arch.${archetype}` as StringKey) : t('dna.custom')}
         </Txt>
+        <SectionLabel>{t('dna.presets')}</SectionLabel>
+        <CategoryBar value={cat} onPick={setCategory} />
+        <View style={styles.presets} accessibilityRole="radiogroup">
+          {presetsIn(cat).map((id) => (
+            <PresetCard
+              key={id}
+              id={id}
+              selected={archetype === id}
+              onPick={() => edit(cloneDna(DNA_ARCHETYPES[id]))}
+            />
+          ))}
+        </View>
+        <SectionLabel>{t('dna.tuning')}</SectionLabel>
+        <DnaAxes dna={draft} onChange={edit} />
+        <ActionButton
+          label={t('dna.save')}
+          disabled={!dirty}
+          onPress={() => void save()}
+          testID="dna-save-bottom"
+        />
+      </Page>
+      {saved ? (
+        <View
+          style={[styles.toast, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]}
+          accessibilityLiveRegion="polite"
+          accessibilityRole="alert"
+          testID="dna-saved"
+        >
+          <Glyph name="check" color="accent" />
+          <Txt variant="bodyStrong" color="accent">
+            {t('dna.saved')}
+          </Txt>
+        </View>
       ) : null}
-    </Page>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   presets: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  preset: {
-    width: '48%',
-    flexGrow: 1,
-    minHeight: 72,
-    padding: space.xs,
-    gap: 6,
+  screen: { flex: 1 },
+  toast: {
+    position: 'absolute',
+    left: space.md,
+    right: space.md,
+    bottom: space.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.md,
     borderRadius: radius.md,
-    justifyContent: 'space-between',
+    borderWidth: 1,
   },
-  swatchRow: { flexDirection: 'row', gap: 4 },
-  swatch: { width: 18, height: 18, borderRadius: 9, borderWidth: 1 },
 });

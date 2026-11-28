@@ -95,7 +95,7 @@ export const BATCH_D: GimmickBlueprint[] = [
       transcript: '{{caption}}\n[{{count}} dice roll: {{#each values}}{{.}} {{/each}}]',
       summary: '{{count}}× {{material}} dice',
       epubXhtml:
-        '<aside class="kn-dice" role="note"><p><em>{{caption}}</em></p><p><strong>Dice: {{#each values}}<span>⚀ {{.}}</span> {{/each}}</strong></p></aside>',
+        '<aside class="kn-dice" role="note"><p><em>{{caption}}</em></p><p><strong>Dice: {{#each values}}<span>[{{.}}]</span> {{/each}}</strong></p></aside>',
       royalRoadHtml:
         '<blockquote><p><i>{{caption}}</i></p><p><b>{{#each values}}[{{.}}] {{/each}}</b></p></blockquote>',
     },
@@ -150,11 +150,11 @@ export const BATCH_D: GimmickBlueprint[] = [
     haptics: 'tap',
     exports: {
       transcript: '{{caption}}\n[A lighter flicks open and catches.]',
-      summary: '🔥 {{material}} lighter',
+      summary: '{{material}} lighter',
       epubXhtml:
         '<aside class="kn-lighter" role="note"><p><em>{{caption}}</em></p><p><small>{{settledText}}</small></p></aside>',
       royalRoadHtml:
-        '<blockquote><p><i>{{caption}}</i></p><p>🔥 <small>{{settledText}}</small></p></blockquote>',
+        '<blockquote><p><i>{{caption}}</i></p><p><small>{{settledText}}</small></p></blockquote>',
     },
   },
 ];

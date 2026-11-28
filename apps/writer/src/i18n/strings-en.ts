@@ -3,9 +3,17 @@
 import { enContent } from './en-content.ts';
 import { enCore } from './en-core.ts';
 import { enDna } from './en-dna.ts';
+import { enDnaPresets } from './en-dna-presets.ts';
 import { enGimmicks } from './en-gimmicks.ts';
 import { enScreens } from './en-screens.ts';
 
-export const en = { ...enCore, ...enScreens, ...enContent, ...enGimmicks, ...enDna } as const;
+export const en = {
+  ...enCore,
+  ...enScreens,
+  ...enContent,
+  ...enGimmicks,
+  ...enDna,
+  ...enDnaPresets,
+} as const;
 
 export type StringKey = keyof typeof en;

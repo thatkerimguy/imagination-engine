@@ -36,7 +36,7 @@ function toggle(e: AlchemyEnv, label: string, get: () => boolean, set: (v: boole
 }
 
 export function gaslight(e: AlchemyEnv): ModeRun {
-  const text = el('p', { class: c('text') }, e.initial);
+  const text = el('p', { class: `${c('text')} kn-ink-morph` }, e.initial);
   const ctl = el('div', { class: c('ctl') });
   e.body.append(text, ctl);
   let alt = false;
@@ -62,7 +62,9 @@ export function gaslight(e: AlchemyEnv): ModeRun {
         ),
       );
     } else if (!alt)
-      ctl.append(actionButton(rt('lookAgain'), swap, e.ctx.signal, { class: c('btn') }, rt('lookAgain')));
+      ctl.append(
+        actionButton(rt('lookAgain'), swap, e.ctx.signal, { class: c('btn') }, rt('lookAgain')),
+      );
   };
   if (typeof IntersectionObserver !== 'undefined') {
     const io = new IntersectionObserver((entries) => {
@@ -111,36 +113,6 @@ export function whisper(e: AlchemyEnv): ModeRun {
   e.body.append(stack, el('div', { class: c('ctl') }, btn));
   apply();
   return { trigger: done, sync: () => undefined };
-}
-
-export function redact(e: AlchemyEnv): ModeRun {
-  const para = el('p', { class: c('text') });
-  const bars: Array<{ bar: HTMLElement; phrase: string }> = [];
-  const still = isStill(e.ctx);
-  e.initial.split(/\[\[(.+?)\]\]/g).forEach((part, i) => {
-    if (i % 2 === 0) return void (part && para.append(part));
-    if (still) return void para.append(el('span', { class: c('rev') }, part));
-    const bar = actionButton(
-      rt('revealRedacted'),
-      () => open(bar, part, false),
-      e.ctx.signal,
-      { class: c('bar') },
-      part,
-    );
-    bars.push({ bar, phrase: part });
-    para.append(bar);
-  });
-  const open = (bar: HTMLElement, phrase: string, instant: boolean): void => {
-    if (instant) return bar.replaceWith(el('span', { class: c('rev') }, phrase));
-    bar.setAttribute('data-revealed', '');
-    bar.setAttribute('aria-label', `Revealed: ${phrase}`);
-  };
-  e.body.append(para);
-  if (e.hint) e.body.append(el('p', { class: c('hint') }, e.hint));
-  return {
-    trigger: done,
-    sync: () => isStill(e.ctx) && bars.splice(0).forEach((b) => open(b.bar, b.phrase, true)),
-  };
 }
 
 export function cipher(e: AlchemyEnv): ModeRun {

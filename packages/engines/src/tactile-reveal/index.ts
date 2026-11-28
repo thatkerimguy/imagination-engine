@@ -12,11 +12,12 @@ import { rt } from '../shared/i18n-reader.ts';
 import { cue, isStill, mountFrame, variantOf } from '../shared/kit.ts';
 import { ID, MECHANISMS, ringSvg, sealSvg } from './mechanisms.ts';
 import { CSS } from './styles.ts';
+import { capturePointer, createWipe } from './wipe.ts';
 
 const HOLD_MS = 650;
 const CUE_MS = 600;
-const COLS = 8;
-const ROWS = 5;
+const COLS = 6;
+const ROWS = 6;
 const NEED = 0.35;
 let uid = 0;
 
@@ -32,15 +33,24 @@ export const tactileRevealEngine: GimmickEngine = {
           ? rt('holdToScan')
           : rt('lookAgain');
     const label = propText(props, 'label', fallback);
-    const { root, body } = mountFrame(host, blueprint, ctx, { label, layout: mech });
+    const { root, body } = mountFrame(host, blueprint, ctx, {
+      label,
+      layout: mech,
+      archetype: mech === 'wax-seal' || mech === 'scratch-off' ? 'artifact' : 'diegetic',
+    });
     const rid = `kn-tr-${++uid}`;
     const wipe = mech === 'scratch-off' || mech === 'fog-wipe';
     const cover = el('div', { class: cls(ID, 'cover'), 'aria-hidden': 'true' });
+    const seal = mech === 'wax-seal' ? sealSvg() : null;
     const stage = el(
       'div',
       { class: cls(ID, 'stage') },
-      mech === 'wax-seal' ? sealSvg() : null,
+      seal?.env,
+      seal?.wax,
       mech === 'biometric-hold' ? ringSvg() : null,
+      mech === 'biometric-hold'
+        ? el('span', { class: cls(ID, 'laser'), 'aria-hidden': 'true' })
+        : null,
       wipe ? el('span', { class: cls(ID, 'peek'), 'aria-hidden': 'true' }, '?') : null,
       wipe ? cover : null,
     );
@@ -64,6 +74,13 @@ export const tactileRevealEngine: GimmickEngine = {
     );
     body.append(el('p', { class: cls(ID, 'prompt') }, propText(props, 'prompt')), btn, region);
 
+    const wipeLayer = wipe
+      ? createWipe(
+          cover,
+          mech as 'scratch-off' | 'fog-wipe',
+          () => getComputedStyle(root).getPropertyValue('--dna-surface-alt').trim() || '#2a2d33',
+        )
+      : null;
     let done = false;
     let destroyed = false;
     let holdStop: Unsubscribe | null = null;
@@ -111,22 +128,16 @@ export const tactileRevealEngine: GimmickEngine = {
         root.classList.remove('is-holding');
       };
     };
-    const sweep = (e: PointerEvent): void => {
+    const sweep = (e: PointerEvent, begin = false): void => {
       const r = btn.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      wipeLayer?.erase(e.clientX - sr.left, e.clientY - sr.top, begin);
       const x = Math.floor(((e.clientX - r.left) / (r.width || 360)) * COLS);
       const y = Math.floor(((e.clientY - r.top) / (r.height || 160)) * ROWS);
       cells.add(Math.min(ROWS - 1, Math.max(0, y)) * COLS + Math.min(COLS - 1, Math.max(0, x)));
       const f = cells.size / (COLS * ROWS);
-      cover.style.opacity = String(Math.max(0, 1 - f / NEED));
+      if (!cover.dataset.canvas) cover.style.opacity = String(Math.max(0, 1 - f / NEED));
       if (f >= NEED) reveal();
-    };
-    const capture = (e: PointerEvent): void => {
-      if (typeof btn.setPointerCapture !== 'function') return;
-      try {
-        btn.setPointerCapture(e.pointerId);
-      } catch {
-        // Synthetic or released pointers cannot be captured; the gesture still works.
-      }
     };
     const on = <K extends keyof HTMLElementEventMap>(
       type: K,
@@ -153,13 +164,14 @@ export const tactileRevealEngine: GimmickEngine = {
     on('pointerdown', (e) => {
       if (done || !rich()) return;
       if (mech === 'biometric-hold') {
-        capture(e);
+        capturePointer(btn, e);
         startHold();
       } else if (wipe) {
-        capture(e);
+        capturePointer(btn, e);
         down = true;
         dragged = false;
-        sweep(e);
+        wipeLayer?.ensure();
+        sweep(e, true);
       }
     });
     on('pointermove', (e) => {
@@ -186,12 +198,17 @@ export const tactileRevealEngine: GimmickEngine = {
 
     ctx.onTierChange(() => {
       syncTouch();
-      if (!isStill(ctx)) return;
+      if (!isStill(ctx)) {
+        if (rich() && !done) wipeLayer?.ensure();
+        return;
+      }
       cancelHold();
+      wipeLayer?.remove();
       reveal();
     });
     syncTouch();
     if (isStill(ctx)) reveal();
+    else if (rich()) wipeLayer?.ensure();
 
     return {
       trigger(): Promise<void> {
@@ -215,6 +232,7 @@ export const tactileRevealEngine: GimmickEngine = {
         if (destroyed) return;
         destroyed = true;
         cancelHold();
+        wipeLayer?.remove();
         endCue?.();
         root.remove();
       },

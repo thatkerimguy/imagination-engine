@@ -1,9 +1,10 @@
 // Scoped CSS for screen-fx: the inline marker card and the GPU-composited fixed overlay.
 // Every effect is gradients + opacity/transform only; pulses stay under 1.5 Hz.
 export const CSS = `
-.kn-e.kn-e-screen-fx{padding:10px 14px;margin:1em 0}
+.kn-e.kn-e-screen-fx{padding:8px 4px;margin:1em 0;border-radius:0;border-inline:0;border-block:1px solid var(--dna-rule,var(--dna-border));background:transparent}
+.kn-e-screen-fx__ico{flex:none;color:var(--dna-muted,#b4b4b4)}
 .kn-e-screen-fx__row{display:flex;align-items:center;gap:10px;min-width:0}
-.kn-e-screen-fx__name{flex:1;min-width:0;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:var(--kn-e-accent)}
+.kn-e-screen-fx__name{flex:1;min-width:0;font-size:.8em;letter-spacing:.08em;font-style:italic;color:var(--dna-muted,#b4b4b4)}
 .kn-e-screen-fx__cap{margin:4px 0 0;font-size:.9em;color:var(--dna-muted,#b4b4b4)}
 .kn-e-screen-fx__replay{background:none;border:var(--dna-stroke,1px) solid var(--kn-e-accent);border-radius:999px}
 .kn-e-screen-fx__ov{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;contain:strict;animation:kn-fx-env var(--fx-dur,3000ms) ease-in-out forwards}

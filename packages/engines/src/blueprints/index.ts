@@ -6,6 +6,9 @@ import { BATCH_B } from './batch-b.ts';
 import { BATCH_C } from './batch-c.ts';
 import { BATCH_D } from './batch-d.ts';
 
+/** OVERHAUL-04B grounded 2.5D bespoke-3d previews (sandbox only; not in the starter catalog). */
+export { GROUNDED_3D } from './batch-d-grounded.ts';
+
 /** Every starter blueprint (28: 2 per engine) in catalog order. */
 export const STARTER_BLUEPRINT_LIST: readonly GimmickBlueprint[] = [
   ...BATCH_A,

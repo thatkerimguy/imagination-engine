@@ -7,7 +7,7 @@ import {
   type GimmickEngine,
   type Unsubscribe,
 } from '@kn/core/gimmicks';
-import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
+import { cls, el, injectEngineStyle, svgEl } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { cue, isStill, mountFrame, variantOf } from '../shared/kit.ts';
 import { CSS } from './styles.ts';
@@ -30,6 +30,23 @@ const NAMES: Record<(typeof EFFECTS)[number], string> = {
   'rain-streaks': 'Rain streaks',
 };
 const INHERIT = ['--dna-accent', '--dna-accent-2', '--dna-warn', '--dna-ink', '--dna-bg'];
+const eyeIcon = (): SVGSVGElement =>
+  svgEl(
+    'svg',
+    {
+      class: cls(ID, 'ico'),
+      viewBox: '0 0 24 24',
+      width: 14,
+      height: 14,
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 2,
+      'aria-hidden': 'true',
+      focusable: 'false',
+    },
+    svgEl('path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z' }),
+    svgEl('circle', { cx: 12, cy: 12, r: 3 }),
+  );
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
 export const screenFxEngine: GimmickEngine = {
@@ -42,6 +59,7 @@ export const screenFxEngine: GimmickEngine = {
     const caption = propText(props, 'caption');
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout: effect,
+      archetype: 'stage',
       label: `${rt('visualEffect')}: ${NAMES[effect]}`,
     });
 
@@ -54,6 +72,7 @@ export const screenFxEngine: GimmickEngine = {
       el(
         'div',
         { class: cls(ID, 'row') },
+        eyeIcon(),
         el('span', { class: cls(ID, 'name') }, NAMES[effect]),
         replay,
       ),

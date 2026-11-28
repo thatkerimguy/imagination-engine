@@ -3,6 +3,7 @@
 import { propNumber, propRecords, propText, type GimmickEngine } from '@kn/core/gimmicks';
 import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { isStill, mountFrame, variantOf } from '../shared/kit.ts';
+import { signalBars } from './signal.ts';
 import { CSS } from './styles.ts';
 
 const LAYOUTS = ['cyber-link', 'sms', 'telepathy', 'intercom'] as const;
@@ -12,6 +13,12 @@ const ENC: Record<string, string> = {
   spoofed: 'SIGNAL SPOOFED',
 };
 const GLYPHS = '#%&@$*+=?<>/';
+const ARCH = {
+  'cyber-link': 'diegetic',
+  intercom: 'diegetic',
+  sms: 'stage',
+  telepathy: 'frameless',
+} as const;
 const c = (part: string): string => cls('chat-thread', part);
 
 const scramble = (s: string, tick: number): string =>
@@ -27,7 +34,11 @@ export const chatThreadEngine: GimmickEngine = {
     const channel = propText(props, 'channel');
     const enc = propText(props, 'encryption', 'open');
     const gap = Math.max(0.4, propNumber(props, 'lineDelay', 1.2)) * 1000;
-    const { root, body } = mountFrame(host, blueprint, ctx, { layout, label: channel });
+    const { root, body } = mountFrame(host, blueprint, ctx, {
+      layout,
+      archetype: ARCH[layout],
+      label: channel,
+    });
     root.dataset.enc = enc;
     const messages = propRecords(props, 'messages').map((m) => ({
       sender: String(m.sender ?? ''),
@@ -36,7 +47,12 @@ export const chatThreadEngine: GimmickEngine = {
       time: String(m.time ?? ''),
     }));
     const items = messages.map((m) => {
-      const meta = el('span', { class: c('meta'), 'data-time': m.time }, m.sender);
+      const meta = el(
+        'div',
+        { class: c('meta') },
+        el('span', { class: c('sender') }, m.sender),
+        m.time ? el('time', { class: c('time') }, m.time) : null,
+      );
       const text = el('span', { class: c('text') }, m.text);
       const li = el(
         'li',
@@ -52,7 +68,8 @@ export const chatThreadEngine: GimmickEngine = {
       el(
         'div',
         { class: c('hdr') },
-        el('span', {}, channel),
+        layout === 'sms' ? signalBars() : null,
+        el('span', { class: c('chan') }, channel),
         el('span', { class: c('enc') }, ENC[enc] ?? enc),
       ),
       list,

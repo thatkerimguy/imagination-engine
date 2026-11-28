@@ -33,7 +33,8 @@ export async function ov03Pass(browser, { WRITER, packAt, ok, fail }) {
       '--dna-font-display',
     ),
   }));
-  if (dna.accent && /Condensed/.test(dna.font))
+  // OVERHAUL-04B matrix: Noir Rain display is serif-editorial (Charter stack), no longer condensed.
+  if (dna.accent && /Charter/.test(dna.font))
     ok(`Live Preview applies Chrome Tide's Noir Rain DNA (accent ${dna.accent.trim()})`);
   else fail(`Live Preview DNA tokens missing: ${JSON.stringify(dna)}`);
   await page.waitForTimeout(1800);

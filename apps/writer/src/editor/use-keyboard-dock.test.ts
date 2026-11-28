@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeKeyboardOffset, computeRevealScroll } from './keyboard-offset.ts';
+import { computeKeyboardOffset, computeRevealScroll, toolbarBottomPad } from './keyboard-offset.ts';
 
 describe('computeKeyboardOffset', () => {
   it('iOS lifts by the full keyboard height', () => {
@@ -37,5 +37,15 @@ describe('computeRevealScroll', () => {
   it('leaves a clear field alone', () => {
     expect(computeRevealScroll(500, 600, 100)).toBeNull();
     expect(computeRevealScroll(576, 600, 100)).toBeNull();
+  });
+});
+
+describe('toolbarBottomPad', () => {
+  it('adds 8 dp on Android with the keyboard closed', () => {
+    expect(toolbarBottomPad('android', 24, false)).toBe(32);
+    expect(toolbarBottomPad('ios', 24, false)).toBe(24);
+  });
+  it('is zero while the keyboard is open', () => {
+    expect(toolbarBottomPad('android', 24, true)).toBe(0);
   });
 });

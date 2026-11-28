@@ -14,6 +14,12 @@ import { CSS } from './styles.ts';
 const ID = 'margin-note';
 const STYLES = ['footnote', 'lore-card', 'scratch-out', 'pov-whisper'] as const;
 const NUDGE_MS = 600;
+const PILL = {
+  footnote: '[1]',
+  'lore-card': '[field]',
+  'scratch-out': '[p.s.]',
+  'pov-whisper': '[p.s.]',
+};
 let seq = 0;
 
 export const marginNoteEngine: GimmickEngine = {
@@ -26,6 +32,7 @@ export const marginNoteEngine: GimmickEngine = {
     const author = propText(props, 'authorLabel');
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout: style,
+      archetype: 'frameless',
       surface: false,
       ornament: false,
     });
@@ -35,13 +42,14 @@ export const marginNoteEngine: GimmickEngine = {
       'button',
       {
         type: 'button',
-        class: cls(ID, 'anchor'),
+        class: cls(ID, 'pill'),
         'aria-expanded': 'false',
         'aria-controls': id,
         title: rt('openNote'),
       },
-      anchorText,
+      el('span', { class: cls(ID, 'pill-in') }, PILL[style]),
     );
+    const word = el('span', { class: cls(ID, 'anchor') }, anchorText);
     const close = el(
       'button',
       { type: 'button', class: cls(ID, 'close'), 'aria-label': rt('closeNote') },
@@ -61,7 +69,7 @@ export const marginNoteEngine: GimmickEngine = {
       author ? el('small', { class: cls(ID, 'by') }, `— ${author}`) : null,
       close,
     );
-    body.append(el('p', { class: cls(ID, 'line') }, anchor), callout);
+    body.append(el('p', { class: cls(ID, 'line') }, word, anchor), callout);
 
     const setOpen = (open: boolean, refocus = false): void => {
       callout.hidden = !open;
@@ -72,6 +80,7 @@ export const marginNoteEngine: GimmickEngine = {
     };
     const { signal } = ctx;
     anchor.addEventListener('click', () => setOpen(callout.hasAttribute('hidden')), { signal });
+    word.addEventListener('click', () => anchor.click(), { signal });
     close.addEventListener('click', () => setOpen(false, true), { signal });
     root.addEventListener(
       'keydown',

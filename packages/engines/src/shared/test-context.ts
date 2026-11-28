@@ -126,7 +126,8 @@ export function createTestContext(
         if (current.tier !== 'reduced' && !current.calm) stingers.push(patch);
       },
       graph(kind) {
-        if (!unlocked || current.tier === 'reduced' || current.calm || ac.signal.aborted) return null;
+        if (!unlocked || current.tier === 'reduced' || current.calm || ac.signal.aborted)
+          return null;
         const g = fakeGraph(kind);
         graphs.push(g);
         return g;

@@ -87,7 +87,7 @@ describe('spatial-layout', () => {
     expect(css ?? style).toBeTruthy();
     expect(style.textContent).toContain('min-width:0');
     expect(style.textContent).toContain('overflow-wrap:anywhere');
-    expect(style.textContent).toContain('@container kn-sl (min-width:520px)');
+    expect(style.textContent).toContain('@container kn-sl (min-width:480px)');
     const r = setup('dual-pov-split', 'reduced');
     expect(r.root.dataset.state).toBe('done');
     await r.inst.trigger();

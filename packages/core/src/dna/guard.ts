@@ -51,6 +51,7 @@ export function parseVisualDna(raw: unknown): DnaResult {
   oneOf(or, 'ornament', 'grammar', ORNAMENT_GRAMMARS);
   oneOf(or, 'ornament', 'radius', RADII);
   num(or, 'ornament', 'strokeWidth', 0.5, 4);
+  if (or.radiusPx !== undefined) num(or, 'ornament', 'radiusPx', 0, 24);
   const mo = axis('motion');
   oneOf(mo, 'motion', 'personality', MOTION_PERSONALITIES);
   num(mo, 'motion', 'tempo', 0.5, 2);
@@ -70,7 +71,12 @@ export function parseVisualDna(raw: unknown): DnaResult {
       palette: pick(pal, ['hue', 'chroma', 'warmth', 'secondaryHue', 'contrastMode']),
       typography: pick(ty, ['display', 'prose', 'diegetic', 'tracking']),
       surface: pick(su, ['material', 'grainIntensity']),
-      ornament: pick(or, ['grammar', 'radius', 'strokeWidth']),
+      ornament: pick(or, [
+        'grammar',
+        'radius',
+        'strokeWidth',
+        ...(or.radiusPx === undefined ? [] : ['radiusPx']),
+      ]),
       motion: pick(mo, ['personality', 'tempo']),
       atmosphere: pick(at, ['style', 'intensity']),
       sonic: pick(so, ['timbre', 'gain']),

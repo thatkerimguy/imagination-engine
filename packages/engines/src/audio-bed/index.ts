@@ -34,6 +34,7 @@ export const audioBedEngine: GimmickEngine = {
     const secs = fadeMs / 1000;
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout: scene,
+      archetype: 'stage',
       surface: false,
       ornament: false,
       label: `${rt('ambientSound')}: ${label}`,
@@ -41,10 +42,16 @@ export const audioBedEngine: GimmickEngine = {
     root.setAttribute('role', 'group');
     const text = el('span', { class: cls(ID, 'text') });
     const ico = el('span', { class: cls(ID, 'ico'), 'aria-hidden': 'true' }, iconFor(scene));
-    body.append(el('span', { class: cls(ID, 'dot'), 'aria-hidden': 'true' }), ico, text);
+    const eq = el(
+      'span',
+      { class: 'kn-eq', 'aria-hidden': 'true', 'data-playing': 'false' },
+      ...[0, 1, 2, 3].map(() => el('i', { class: 'kn-eq-bar' })),
+    );
+    body.append(ico, text, eq);
 
     const show = (state: 'idle' | 'playing' | 'muted' | 'stopped'): void => {
       root.dataset.state = state;
+      eq.dataset.playing = String(state === 'playing' && !isStill(ctx) && ctx.tier !== 'reduced');
       const tail =
         state === 'muted'
           ? rt('soundOff')

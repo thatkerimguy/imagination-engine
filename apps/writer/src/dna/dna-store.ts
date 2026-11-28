@@ -9,6 +9,7 @@ import {
   type BookVisualDna,
   type DnaArchetypeId,
   type DnaTheme,
+  type Radius,
   type ResolvedVisualDna,
 } from '@kn/core/dna';
 import type { NovelManifest } from '@kn/core';
@@ -65,3 +66,10 @@ export function patchDna<K extends keyof BookVisualDna>(
 
 export const clampTo = (v: number, lo: number, hi: number): number =>
   Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo;
+
+/** Author picked a Corners chip: it must win over any calibrated `radiusPx` a preset carries. */
+export function patchOrnamentRadius(dna: BookVisualDna, radius: Radius): BookVisualDna {
+  const { radiusPx: _drop, ...rest } = dna.ornament;
+  void _drop;
+  return { ...dna, ornament: { ...rest, radius } };
+}

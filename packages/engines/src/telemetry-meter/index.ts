@@ -36,12 +36,16 @@ export const telemetryMeterEngine: GimmickEngine = {
       value: Math.max(0, Number(r.value) || 0),
       max: Math.max(1, Number(r.max) || 100),
     }));
-    const { root, body } = mountFrame(host, blueprint, ctx, { label, layout: style });
+    const { root, body } = mountFrame(host, blueprint, ctx, {
+      label,
+      layout: style,
+      archetype: 'diegetic',
+    });
     // Depleting gauges (bars) warn at or below the threshold; every other style at or above it.
     const over = threshold !== null && (style === 'bars' ? value <= threshold : value >= threshold);
     root.dataset.over = String(over);
 
-    const gfx = buildGfx(style, { label, value, max, items });
+    const gfx = buildGfx(style, { label, value, max, items, threshold });
     const num = el('span', { class: cls(ID, 'num') }, '0');
     const readout = el(
       'div',
@@ -56,7 +60,23 @@ export const telemetryMeterEngine: GimmickEngine = {
       num,
       style === 'countdown' || !unit ? null : el('small', { class: cls(ID, 'unit') }, unit),
     );
-    body.append(el('div', { class: cls(ID, 'head') }, el('span', {}, label)), readout, gfx.svg);
+    body.append(
+      el(
+        'div',
+        { class: cls(ID, 'head') },
+        el('i', { class: 'kn-status-dot', 'aria-hidden': 'true' }),
+        el('span', { class: cls(ID, 'name') }, label),
+        threshold === null
+          ? null
+          : el(
+              'span',
+              { class: cls(ID, 'badge'), 'data-over': String(over) },
+              over ? 'UNSTABLE' : 'STEADY',
+            ),
+      ),
+      readout,
+      gfx.node,
+    );
 
     const fmt = (v: number): string => (style === 'countdown' ? mmss(v) : String(Math.round(v)));
     const draw = (v: number): void => {

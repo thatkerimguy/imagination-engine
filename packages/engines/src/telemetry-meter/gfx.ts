@@ -1,6 +1,7 @@
 // Pure-SVG graphics for telemetry-meter. Each builder returns the svg plus `set(v)` (draw the
 // reading at value v) and an optional `loop(dtMs)` for the steady ekg / radar motion.
-import { setText, svgEl } from '../shared/dom-safe.ts';
+import { svgEl } from '../shared/dom-safe.ts';
+import { bars } from './bars.ts';
 
 const S = 'kn-e-telemetry-meter';
 export const STYLES = ['bars', 'countdown', 'ekg', 'radar', 'compass'] as const;
@@ -16,9 +17,11 @@ export interface GfxSpec {
   value: number;
   max: number;
   items: MeterItem[];
+  /** Threshold in reading units (bars draws a tick at it), or null. */
+  threshold: number | null;
 }
 export interface Gfx {
-  svg: SVGSVGElement;
+  node: SVGSVGElement | HTMLElement;
   set(v: number): void;
   loop?(dtMs: number): void;
 }
@@ -33,34 +36,17 @@ const root = (vb: string, ...kids: Node[]): SVGSVGElement =>
 const circle = (r: number, cl: string): SVGCircleElement =>
   svgEl('circle', { class: `${S}__${cl}`, cx: 50, cy: 50, r });
 
-function bars(s: GfxSpec): Gfx {
-  const rows = [{ name: s.label, value: s.value, max: s.max, main: true }].concat(
-    s.items.map((i) => ({ ...i, main: false })),
+const dialTicks = (): SVGLineElement[] =>
+  Array.from({ length: 12 }, (_v, i) =>
+    svgEl('line', {
+      class: `${S}__grid`,
+      x1: 50,
+      y1: 33,
+      x2: 50,
+      y2: i % 3 === 0 ? 38 : 36,
+      transform: `rotate(${i * 30} 50 50)`,
+    }),
   );
-  const parts = rows.map((r, i) => {
-    const y = i * 22;
-    const dims = { x: 0, y: y + 12, width: 200, height: 6, rx: 3 };
-    const fill = svgEl('rect', { class: `kn-t ${S}__fill${r.main ? ' is-main' : ''}`, ...dims });
-    const num = svgEl('text', { class: `${S}__t`, x: 200, y: y + 9, 'text-anchor': 'end' }, '0');
-    const nodes = [
-      svgEl('text', { class: `${S}__t`, x: 0, y: y + 9 }, r.name),
-      num,
-      svgEl('rect', { class: `${S}__track is-bar`, ...dims }),
-      fill,
-    ];
-    return { r, fill, num, nodes };
-  });
-  return {
-    svg: root(`0 0 200 ${rows.length * 22}`, ...parts.flatMap((p) => p.nodes)),
-    set(v) {
-      const f = frac(v, s.value);
-      for (const p of parts) {
-        p.fill.style.transform = `scaleX(${frac(f * p.r.value, p.r.max)})`;
-        setText(p.num, String(Math.round(f * p.r.value)));
-      }
-    },
-  };
-}
 
 function countdown(s: GfxSpec): Gfx {
   const arc = circle(44, 'arc');
@@ -68,7 +54,7 @@ function countdown(s: GfxSpec): Gfx {
   arc.setAttribute('pathLength', '100');
   arc.setAttribute('transform', 'rotate(-90 50 50)');
   return {
-    svg: root('0 0 100 100', circle(44, 'grid'), arc),
+    node: root('0 0 100 100', circle(44, 'grid'), ...dialTicks(), arc),
     set(v) {
       arc.style.strokeDashoffset = String(100 * (1 - frac(v, s.max)));
     },
@@ -77,6 +63,31 @@ function countdown(s: GfxSpec): Gfx {
 
 const BEAT = 'h8 l2 -3 l3 3 h6 l2 2 l3 -22 l3 30 l2 -9 h6 q3 -6 6 0 h9';
 const BEAT_W = 50;
+const HEAD_X = 150;
+/** Trace y offsets (px, unit amplitude) at x within one beat, matching BEAT's polyline. */
+const BEAT_PTS: ReadonlyArray<readonly [number, number]> = [
+  [0, 0],
+  [8, 0],
+  [10, -3],
+  [13, 0],
+  [19, 0],
+  [21, 2],
+  [24, -20],
+  [27, 10],
+  [29, 1],
+  [35, 1],
+  [38, -2],
+  [41, 1],
+  [50, 1],
+];
+function beatY(x: number): number {
+  for (let i = 1; i < BEAT_PTS.length; i++) {
+    const [x1, y1] = BEAT_PTS[i]!;
+    const [x0, y0] = BEAT_PTS[i - 1]!;
+    if (x <= x1) return y0 + ((y1 - y0) * (x - x0)) / Math.max(0.001, x1 - x0);
+  }
+  return 0;
+}
 
 function ekg(s: GfxSpec): Gfx {
   const line = svgEl('path', {
@@ -85,16 +96,20 @@ function ekg(s: GfxSpec): Gfx {
   });
   const g = svgEl('g', {}, line);
   const base = svgEl('line', { class: `${S}__grid`, x1: 0, y1: 30, x2: 200, y2: 30 });
+  const dot = svgEl('circle', { class: `${S}__phosphor`, cx: HEAD_X, cy: 30, r: 2.4 });
   const speed = Math.min(1.8, Math.max(0.6, s.value / 60));
   let phase = 0;
+  let amp = 0.04;
   return {
-    svg: root('0 0 200 60', base, g),
+    node: root('0 0 200 60', base, g, dot),
     set(v) {
-      line.style.transform = `scaleY(${Math.max(0.04, frac(v, s.value))})`;
+      amp = Math.max(0.04, frac(v, s.value));
+      line.style.transform = `scaleY(${amp})`;
     },
     loop(dt) {
       phase = (phase + (dt / 1000) * speed * BEAT_W) % BEAT_W;
       g.style.transform = `translateX(${-phase.toFixed(2)}px)`;
+      dot.setAttribute('cy', (30 + beatY((HEAD_X + phase) % BEAT_W) * amp).toFixed(1));
     },
   };
 }
@@ -126,7 +141,7 @@ function radar(s: GfxSpec): Gfx {
   };
   turn();
   return {
-    svg: root(
+    node: root(
       '0 0 100 100',
       circle(14, 'grid'),
       circle(29, 'grid'),
@@ -162,7 +177,7 @@ function compass(): Gfx {
   const letter = (t: string, x: number, y: number): SVGTextElement =>
     svgEl('text', { class: `${S}__t is-n`, x, y, 'text-anchor': 'middle' }, t);
   return {
-    svg: root(
+    node: root(
       '0 0 100 100',
       circle(44, 'grid'),
       ...ticks,

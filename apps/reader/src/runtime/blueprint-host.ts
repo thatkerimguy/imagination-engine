@@ -35,7 +35,9 @@ export class BlueprintHost implements BlockHost {
     const engine = await loadEngine(cue.blueprint.engine);
     if (this.disposed) return false;
     const root = this.deps.dnaRoot ?? this.el.closest<HTMLElement>('.kn-main') ?? this.el;
-    const dna = attachDna(root, bookDna(this.deps.visualDna, this.deps.dnaFallback));
+    const book = await bookDna(this.deps.visualDna, this.deps.dnaFallback);
+    if (this.disposed) return false;
+    const dna = attachDna(root, book);
     // Calm replays (resume) stay reduced; otherwise follow the live tier if it has moved.
     const live = liveTier();
     const tier = this.tier === 'reduced' ? 'reduced' : (live?.tier ?? this.tier);

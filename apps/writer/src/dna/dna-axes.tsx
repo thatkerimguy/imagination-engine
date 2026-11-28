@@ -17,7 +17,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import { ListRow } from '../ui/Page.tsx';
 import { Toggle } from '../ui/Toggle.tsx';
 import { Choice, Group, Num } from './dna-controls.tsx';
-import { patchDna } from './dna-store.ts';
+import { patchDna, patchOrnamentRadius } from './dna-store.ts';
 
 export interface AxesProps {
   dna: BookVisualDna;
@@ -157,7 +157,7 @@ export function DnaAxes({ dna, onChange }: AxesProps): ReactNode {
           prefix="dna.radiusOpt"
           values={RADII}
           value={o.radius}
-          onPick={(radius) => onChange(patchDna(dna, 'ornament', { radius }))}
+          onPick={(radius) => onChange(patchOrnamentRadius(dna, radius))}
         />
         <Num
           id="stroke"

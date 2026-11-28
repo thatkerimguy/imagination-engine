@@ -134,7 +134,9 @@ describe('telemetry-meter', () => {
 
   it('bars lists the extra readings', () => {
     const { root } = setup(telemetryMeter, 'sanity-gauge', 'reduced');
-    expect(root.querySelectorAll('rect.kn-e-telemetry-meter__fill')).toHaveLength(3);
+    expect(root.querySelectorAll('.kn-e-telemetry-meter__seg-row')).toHaveLength(3);
+    expect(root.querySelectorAll('.kn-e-telemetry-meter__cell')).toHaveLength(48);
+    expect(root.querySelector('.kn-e-telemetry-meter__tick')).not.toBeNull();
     expect(root.textContent).toContain('Stamina');
   });
 

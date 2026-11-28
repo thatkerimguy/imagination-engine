@@ -1,4 +1,4 @@
-// spatial-layout: prose set in space. Two synchronized columns at >= 520 px that collapse into
+// spatial-layout: prose set in space. Two synchronized columns at >= 480 px that collapse into
 // labelled alternating blocks on narrow phones (no horizontal overflow), or a stepped poem.
 import {
   propRecords,
@@ -26,7 +26,11 @@ export const spatialLayoutEngine: GimmickEngine = {
     const layout = variantOf(blueprint, props, 'layout', LAYOUTS);
     const two = layout === 'dual-pov' || layout === 'split-timeline';
     const labels = { left: propText(props, 'leftLabel'), right: propText(props, 'rightLabel') };
-    const { root, body } = mountFrame(host, blueprint, ctx, { layout, label: blueprint.name });
+    const { root, body } = mountFrame(host, blueprint, ctx, {
+      layout,
+      archetype: 'frameless',
+      label: blueprint.name,
+    });
 
     const grid = el('div', { class: cls(ID, 'grid') });
     if (two && (labels.left || labels.right)) {

@@ -4,6 +4,7 @@ import {
   dnaFromNovel,
   matchingArchetype,
   patchDna,
+  patchOrnamentRadius,
   resolveNovelDna,
   serializeDna,
 } from './dna-store.ts';
@@ -35,5 +36,19 @@ describe('dna store model', () => {
     const r = resolveNovelDna({ id: 'x', visualDna: 'noir-rain' }, 'light');
     expect(r.colors['--dna-bg']).toMatch(/^#[0-9a-f]{6}$/i);
     expect(r.tokens['--dna-radius']).toBeTruthy();
+  });
+  it('drops radiusPx when the Corners chip is patched; untouched presets still match', () => {
+    const base = DNA_ARCHETYPES['clinical-chart'];
+    expect(base.ornament.radiusPx).toBeDefined();
+    expect(matchingArchetype(dnaFromNovel({ id: 'x', visualDna: 'clinical-chart' }))).toBe(
+      'clinical-chart',
+    );
+    expect(serializeDna(base)).toBe('clinical-chart');
+    const next = patchOrnamentRadius(base, 'pill');
+    expect(next.ornament.radius).toBe('pill');
+    expect('radiusPx' in next.ornament).toBe(false);
+    expect(matchingArchetype(next)).toBeNull();
+    expect(base.ornament.radiusPx).toBeDefined();
+    expect(parseVisualDna(serializeDna(next)).ok).toBe(true);
   });
 });

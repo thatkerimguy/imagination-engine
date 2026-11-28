@@ -1,9 +1,12 @@
-// Modular SVG ornament layers for the 8 `ornament.grammar` styles. Pure vector paths built with
+// Modular SVG ornament layers for all 24 `ornament.grammar` styles (8 legacy recipes here, 16
+// OVERHAUL-04B motifs in ornaments-recipes.ts). Pure vector paths built with
 // createElementNS (zero innerHTML, zero assets) in `currentColor`, so they inherit the accent.
 // Corners are drawn once (top-left, 24-unit box) and mirrored into the other three corners by
 // nested <svg> anchors at 0% / 100%, so the layer fits any card size without distortion.
 import type { OrnamentGrammar } from '@kn/core/dna';
 import { svgEl } from './dom-safe.ts';
+import { mountSpecialOrnament } from './ornaments-grounded.ts';
+import { buildCornerMotif } from './ornaments-recipes.ts';
 
 interface Recipe {
   /** Top-left corner path in a 24×24 box (mirrored to all four corners). */
@@ -15,6 +18,13 @@ interface Recipe {
 }
 
 let patternSeq = 0;
+
+const CORNERS: ReadonlyArray<readonly [string, string, number, number]> = [
+  ['0', '0', 1, 1],
+  ['100%', '0', -1, 1],
+  ['0', '100%', 1, -1],
+  ['100%', '100%', -1, -1],
+];
 
 function anchor(x: string, y: string, sx: number, sy: number, d: string): SVGSVGElement {
   const g = svgEl('g', { transform: `scale(${sx} ${sy})` }, svgEl('path', { d }));
@@ -30,7 +40,7 @@ function rule(y: number, dashed = false): SVGLineElement {
   return line;
 }
 
-const RECIPES: Record<OrnamentGrammar, Recipe> = {
+const RECIPES: Partial<Record<OrnamentGrammar, Recipe>> = {
   minimal: { rules: [1] },
   'cyber-brackets': {
     corner: 'M1 13V1h12M5 1v3M1 5h3',
@@ -111,7 +121,7 @@ export function createOrnamentLayer(grammar: OrnamentGrammar, strokeWidth = 1.5)
   root.style.cssText =
     'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;' +
     'color:var(--kn-e-accent,var(--dna-accent,currentColor))';
-  if (recipe.corner) {
+  if (recipe?.corner) {
     const d = recipe.corner;
     root.append(
       anchor('0', '0', 1, 1, d),
@@ -120,7 +130,17 @@ export function createOrnamentLayer(grammar: OrnamentGrammar, strokeWidth = 1.5)
       anchor('100%', '100%', -1, -1, d),
     );
   }
-  for (const y of recipe.rules ?? []) root.append(rule(y, grammar === 'minimal'));
-  recipe.extra?.(root, strokeWidth);
+  for (const y of recipe?.rules ?? []) root.append(rule(y, grammar === 'minimal'));
+  recipe?.extra?.(root, strokeWidth);
+  if (!recipe) {
+    const motif = buildCornerMotif(grammar);
+    if (motif) {
+      for (const [x, y, sx, sy] of CORNERS) {
+        const g = svgEl('g', { transform: `scale(${sx} ${sy})` }, motif.cloneNode(true));
+        root.append(svgEl('svg', { x, y, width: '1', height: '1', overflow: 'visible' }, g));
+      }
+    }
+    mountSpecialOrnament(root, grammar);
+  }
   return root;
 }

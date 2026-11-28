@@ -89,7 +89,7 @@ export function startPreview(v: ViewContext): void {
       // Live: dna-apply re-resolves the root and broadcasts kn:dna-change to mounted engines.
       const raw = control.dna;
       if (lastLoad) lastLoad = { ...lastLoad, novel: { ...lastLoad.novel, visualDna: raw } };
-      void import('../dna-apply.ts').then((d) => d.attachDna(v.main, d.bookDna(raw)));
+      void import('../dna-apply.ts').then(async (d) => d.attachDna(v.main, await d.bookDna(raw)));
       return;
     }
     if (control?.type === 'a11y') {

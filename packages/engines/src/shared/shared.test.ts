@@ -61,7 +61,8 @@ describe('ornaments and tiles', () => {
       const layer = createOrnamentLayer(g, 2);
       expect(layer.getAttribute('aria-hidden')).toBe('true');
       expect(layer.style.pointerEvents).toBe('none');
-      expect(layer.querySelectorAll('path,line,rect').length).toBeGreaterThan(0);
+      expect(layer.querySelectorAll('path,line,rect,polygon,circle').length).toBeGreaterThan(0);
+      expect(layer.innerHTML).not.toMatch(/stroke="var\(/);
     }
   });
 
@@ -109,6 +110,20 @@ describe('kit + test context', () => {
     cue(t.ctx, bp, {});
     expect(t.stingers).toEqual(['chime']);
     expect(t.haptics).toEqual(['tap']);
+  });
+
+  it('applies the 4 physical archetypes: paper never gets instrument brackets', () => {
+    const t = createTestContext('high', 'noir-rain');
+    const art = mountFrame(el('div'), bp, t.ctx, { archetype: 'artifact' }).root;
+    expect(art.classList.contains('kn-arch-artifact')).toBe(true);
+    expect(art.dataset.ornament).toBe('cyber-brackets');
+    expect(art.querySelector('.kn-e-orn')).toBeNull();
+    const hud = mountFrame(el('div'), bp, t.ctx).root;
+    expect(hud.classList.contains('kn-arch-diegetic')).toBe(true);
+    expect(hud.querySelector('.kn-e-orn')).not.toBeNull();
+    const prose = mountFrame(el('div'), bp, t.ctx, { archetype: 'frameless' }).root;
+    expect(prose.querySelector('.kn-e-orn')).toBeNull();
+    expect(document.querySelector('style[data-kn-engine="kn-e-arch"]')).not.toBeNull();
   });
 
   it('picks variants from props, then the layout', () => {

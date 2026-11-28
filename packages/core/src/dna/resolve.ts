@@ -21,6 +21,11 @@ export const FONT_STACKS: Record<FontVoice, string> = {
   'serif-editorial': "Charter, 'Iowan Old Style', 'Source Serif Pro', Georgia, 'Noto Serif', serif",
   'serif-antique':
     "'Palatino Linotype', Palatino, 'Book Antiqua', 'Goudy Old Style', Georgia, serif",
+  'serif-literary':
+    "'Cormorant Garamond', Lora, 'Crimson Pro', 'Hoefler Text', Constantia, Georgia, serif",
+  'serif-slab': "Bitter, 'Roboto Slab', Rockwell, 'Sitka Text', Cambria, Georgia, serif",
+  'serif-classical':
+    "Cinzel, 'Trajan Pro', 'EB Garamond', 'Perpetua', 'Book Antiqua', Georgia, serif",
   'sans-clean': "Inter, 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif",
   'sans-condensed': "'Bahnschrift SemiCondensed', 'Roboto Condensed', 'Arial Narrow', sans-serif",
   'mono-terminal': "'JetBrains Mono', 'SF Mono', Consolas, 'Roboto Mono', monospace",
@@ -60,7 +65,12 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
   const bg = oklchToHex(at(dark ? (high ? 0.13 : 0.17) : high ? 0.985 : 0.965, tint, neutral));
   const surface = oklchToHex(at(dark ? (high ? 0.18 : 0.215) : 0.995, tint * 0.8, neutral));
   const surfaceAlt = oklchToHex(at(dark ? (high ? 0.22 : 0.26) : 0.935, tint * 1.2, neutral));
-  const grounds = [bg, surface, surfaceAlt];
+  // Archetype B paper sheets sit a touch warmer than the card; the bespoke-3d felt plaque a touch
+  // deeper. Both join the contrast grounds so ink / accents stay legible on them too.
+  const warmHue = lerpHue(neutral, 70, 0.3);
+  const paperBg = oklchToHex(at(dark ? (high ? 0.2 : 0.235) : 0.985, tint * 1.1 + 0.004, warmHue));
+  const feltBg = oklchToHex(at(dark ? 0.19 : 0.925, Math.min(chroma * 0.45, 0.05), hue));
+  const grounds = [bg, surface, surfaceAlt, paperBg, feltBg];
   const fit = (c: Oklch, t: ContrastTarget): string =>
     ensureContrast(c, grounds, t.wcag, t.apca, theme);
 
@@ -78,11 +88,29 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
     '--dna-ok': fit(at(dark ? 0.8 : 0.48, 0.14, lerpHue(150, neutral, 0.1)), ui),
   };
   const border = colors['--dna-border'];
+  const accent = colors['--dna-accent'];
+  const accent2 = colors['--dna-accent-2'];
+  const mix = (c: string, pct: number): string => `color-mix(in srgb,${c} ${pct}%,transparent)`;
+  const physical: Record<string, string> = {
+    '--dna-secondary': accent2,
+    '--dna-border-strong': oklchToHex(at(dark ? 0.54 : 0.64, Math.min(chroma * 0.45, 0.06), hue)),
+    '--dna-accent-soft': mix(accent, dark ? 16 : 12),
+    '--dna-secondary-soft': mix(accent2, dark ? 16 : 12),
+    '--dna-rule': mix(colors['--dna-ink'], dark ? 20 : 16),
+    '--dna-recessed': dark ? 'rgba(0, 0, 0, 0.34)' : 'rgba(15, 20, 24, 0.055)',
+    '--dna-specular': dark
+      ? 'linear-gradient(90deg, transparent 5%, rgba(255, 255, 255, 0.22) 50%, transparent 95%)'
+      : 'linear-gradient(90deg, transparent 5%, rgba(255, 255, 255, 0.85) 50%, transparent 95%)',
+    '--dna-paper-bg': paperBg,
+    '--dna-paper-edge': oklchToHex(at(dark ? 0.46 : 0.74, Math.min(chroma * 0.4, 0.05), warmHue)),
+    '--dna-paper-line': mix(accent2, dark ? 20 : 22),
+    '--dna-paper-margin': mix(accent, dark ? 34 : 38),
+    '--dna-felt-bg': feltBg,
+    '--dna-brass-accent': fit(at(dark ? 0.76 : 0.52, 0.11, 78), ui),
+  };
   // Redaction bars: deep ink on light; on dark a depressed obsidian strictly below the surface
   // (never a near-white highlighter) with a 1 px border and a faint censor hatch.
-  const redactBg = oklchToHex(
-    dark ? at(0.11, 0.01, hue) : at(0.2, Math.min(tint, 0.01), neutral),
-  );
+  const redactBg = oklchToHex(dark ? at(0.11, 0.01, hue) : at(0.2, Math.min(tint, 0.01), neutral));
   // Soft Page Harmony: a page ground barely tinted by the book (the reader's Aa choice wins).
   const pageBg = oklchToHex(
     dark
@@ -98,7 +126,10 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
     '--dna-font-prose': FONT_STACKS[dna.typography.prose],
     '--dna-font-diegetic': FONT_STACKS[dna.typography.diegetic],
     '--dna-tracking': { tight: '-0.01em', normal: '0em', wide: '0.06em' }[dna.typography.tracking],
-    '--dna-radius': { sharp: '2px', soft: '10px', pill: '999px' }[dna.ornament.radius],
+    '--dna-radius':
+      dna.ornament.radiusPx !== undefined
+        ? `${clampNum(dna.ornament.radiusPx, 0, 24)}px`
+        : { sharp: '2px', soft: '10px', pill: '999px' }[dna.ornament.radius],
     '--dna-stroke': `${clampNum(dna.ornament.strokeWidth, 0.5, 4)}px`,
     '--dna-tempo': String(tempo),
     '--dna-ease': ease,
@@ -112,6 +143,7 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
       : 'none',
     '--dna-page-bg': pageBg,
     '--dna-page-font': FONT_STACKS[dna.typography.prose],
+    ...physical,
   };
   return {
     theme,

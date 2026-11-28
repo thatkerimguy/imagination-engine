@@ -36,6 +36,7 @@ export const particleFieldEngine: GimmickEngine = {
     const roleVar = ROLE_VAR[propText(props, 'colorRole', 'primary')] ?? ROLE_VAR.primary!;
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout: preset,
+      archetype: 'frameless',
       surface: false,
       ornament: false,
       label: caption || rt('visualEffect'),

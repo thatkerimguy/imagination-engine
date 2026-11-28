@@ -33,3 +33,11 @@ export function computeRevealScroll(
   const overlap = fieldBottom + margin - keyboardTop;
   return overlap > 0 ? Math.max(0, scrollY + overlap) : null;
 }
+
+/** Extra dp under the toolbar on Android while the keyboard is closed, so taps near the bottom edge clear the gesture pill. */
+export const ANDROID_GESTURE_PAD = 8;
+
+export function toolbarBottomPad(platform: string, inset: number, keyboardOpen: boolean): number {
+  if (keyboardOpen) return 0;
+  return inset + (platform === 'android' ? ANDROID_GESTURE_PAD : 0);
+}

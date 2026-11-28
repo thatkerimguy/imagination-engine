@@ -3,7 +3,8 @@
 import { propText, type GimmickEngine } from '@kn/core/gimmicks';
 import { injectEngineStyle } from '../shared/dom-safe.ts';
 import { cue, isStill, mountFrame, variantOf } from '../shared/kit.ts';
-import { cipher, gaslight, redact, whisper, type AlchemyEnv } from './modes.ts';
+import { cipher, gaslight, whisper, type AlchemyEnv } from './modes.ts';
+import { redact } from './redact.ts';
 import { CSS } from './styles.ts';
 
 const MODES = ['gaslight', 'whisper', 'redact', 'cipher'] as const;
@@ -16,8 +17,10 @@ export const textAlchemyEngine: GimmickEngine = {
     const mode = variantOf(blueprint, props, 'mode', MODES);
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout: mode,
+      archetype: mode === 'redact' ? 'artifact' : 'frameless',
       label: blueprint.name,
     });
+    if (mode !== 'redact') body.classList.add('kn-gaslight-rail');
     const cancels: Array<() => void> = [];
     const env: AlchemyEnv = {
       ctx,

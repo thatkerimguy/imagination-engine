@@ -1,5 +1,6 @@
 // Builds the exact message the reader preview renders: the novel and season from storage and
 // the chapter from the editor's live (unsaved) draft when one is open.
+import { Platform } from 'react-native';
 import type { NovelManifest, SeasonManifest } from '@kn/core';
 import { loadSettings, previewUrl, type PreviewMode } from '../settings/app-settings.ts';
 import { useRepoQuery } from '../store/context.tsx';
@@ -24,6 +25,17 @@ export interface PreviewPayload {
 }
 
 export type PreviewData = { ok: true; payload: PreviewPayload } | { ok: false; errors: string[] };
+
+/** Non-empty marker: the Android asset WebView loads the reader from assets and ignores the HTML. */
+const ASSET_WEBVIEW_HTML = '<!-- kn-reader-assets -->';
+
+/** Android's KnReaderWebView serves split chunks itself, so the ~1 MB legacy HTML stays unread. */
+function skipsLegacyHtml(): boolean {
+  if (Platform.OS !== 'android') return false;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy: keep the native frame out of web/iOS
+  const mod = require('./PreviewFrame.android.tsx') as { KN_ASSET_WEBVIEW_ENABLED: boolean };
+  return mod.KN_ASSET_WEBVIEW_ENABLED;
+}
 
 export function usePreviewPayload(
   novelId: string,
@@ -53,7 +65,7 @@ export function usePreviewPayload(
       let htmlError: string | null = null;
       if (settings.previewMode === 'offline') {
         try {
-          html = await loadOfflineReaderHtml();
+          html = skipsLegacyHtml() ? ASSET_WEBVIEW_HTML : await loadOfflineReaderHtml();
         } catch (e) {
           htmlError = e instanceof Error ? e.message : 'The built-in reader could not be loaded.';
         }

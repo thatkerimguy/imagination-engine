@@ -5,8 +5,6 @@
 // chapter opens (prose-only chapters included), independent of the engine host.
 import {
   SURFACE_MATERIALS,
-  DNA_ARCHETYPES,
-  isDnaArchetypeId,
   parseVisualDna,
   resolveVisualDna,
   type BookVisualDna,
@@ -23,15 +21,24 @@ export const PAGE_TOKENS = ['--dna-page-bg', '--dna-page-font'] as const;
 /** Books without DNA (and new writer books) read as Editorial Minimal. */
 export const DEFAULT_DNA: DnaArchetypeId = 'editorial-minimal';
 
-/** Accepts an archetype id shorthand (`"noir-rain"`) or a full 7-axis object; else the default. */
-export function bookDna(raw: unknown, fallback: DnaArchetypeId = DEFAULT_DNA): BookVisualDna {
-  if (isDnaArchetypeId(raw)) return DNA_ARCHETYPES[raw];
-  if (raw !== undefined) {
+/**
+ * Accepts a full 7-axis object (resolved here, no registry) or an archetype id shorthand
+ * (`"noir-rain"`). The 22-preset registry is only fetched, as its own lazy chunk, for shorthands
+ * and fallbacks: it never rides in the reader's initial JS.
+ */
+export async function bookDna(
+  raw: unknown,
+  fallback: DnaArchetypeId = DEFAULT_DNA,
+): Promise<BookVisualDna> {
+  if (raw !== undefined && typeof raw !== 'string') {
     const parsed = parseVisualDna(raw);
     if (parsed.ok) return parsed.dna;
     console.warn('[dna] invalid visualDna, using default', parsed.errors.slice(0, 3));
   }
-  return DNA_ARCHETYPES[fallback];
+  const reg = await import('@kn/core/dna/archetypes');
+  if (reg.isDnaArchetypeId(raw)) return reg.DNA_ARCHETYPES[raw];
+  if (raw !== undefined && typeof raw === 'string') console.warn('[dna] unknown archetype', raw);
+  return reg.DNA_ARCHETYPES[fallback];
 }
 
 /** The reader's `warm` paper theme is light; `dark` and `obsidian` are dark. */

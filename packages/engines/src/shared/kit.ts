@@ -7,6 +7,7 @@ import type {
   EngineTier,
   GimmickBlueprint,
 } from '@kn/core/gimmicks';
+import { ARCHETYPE_CSS, ornamentAllowed, type PhysicalArchetype } from './archetypes-css.ts';
 import { accentVar, cls, el, injectEngineStyle } from './dom-safe.ts';
 
 const BASE_CSS = `
@@ -48,6 +49,11 @@ export interface FrameOptions {
   label?: string;
   /** Layout actually used (defaults to blueprint.visual.layout). */
   layout?: string;
+  /**
+   * Which physical object the card is (OVERHAUL-04B 4-archetype law, default `diegetic`).
+   * `frameless` / `stage` never mount the ornament layer; `artifact` drops instrument grammars.
+   */
+  archetype?: PhysicalArchetype;
 }
 
 export function mountFrame(
@@ -57,11 +63,16 @@ export function mountFrame(
   opts: FrameOptions = {},
 ): EngineFrame {
   injectEngineStyle('kn-e-base', BASE_CSS);
+  injectEngineStyle('kn-e-arch', ARCHETYPE_CSS);
   const v = blueprint.visual;
+  const arch = opts.archetype ?? 'diegetic';
+  const grammar = v.ornament === 'inherit' ? ctx.dna.ornament.grammar : v.ornament;
   const id = blueprint.engine;
   const layout = opts.layout ?? v.layout;
   const root = el(opts.tag ?? 'div', {
-    class: `kn-e ${cls(id)} ${cls(id)}--${layout}`,
+    class: `kn-e kn-arch-${arch} ${cls(id)} ${cls(id)}--${layout}`,
+    'data-archetype': arch,
+    'data-ornament': grammar,
     'data-engine': id,
     'data-blueprint': blueprint.id,
     'data-layout': layout,
@@ -79,8 +90,8 @@ export function mountFrame(
     const tile = material === 'clean' ? 'none' : ctx.surfaceTile(material);
     root.style.setProperty('--kn-e-tile', `var(--dna-tile-${material},${tile})`);
   }
-  if (opts.ornament !== false) {
-    root.append(ctx.ornamentSvg(v.ornament === 'inherit' ? ctx.dna.ornament.grammar : v.ornament));
+  if (opts.ornament !== false && ornamentAllowed(arch, grammar)) {
+    root.append(ctx.ornamentSvg(grammar));
   }
   const body = el('div', { class: 'kn-e-body' });
   root.append(body);
@@ -138,3 +149,4 @@ export function stagger(ctx: EngineRuntimeContext, i: number, stepMs = 60): numb
 }
 
 export type { EngineTier };
+export type { PhysicalArchetype };

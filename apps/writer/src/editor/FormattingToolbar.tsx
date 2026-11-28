@@ -2,7 +2,7 @@
 // the add-block tools pinned right. Buttons refuse focus so the keyboard and the TextInput
 // selection survive a tap.
 import { memo, type ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ToolId } from '../store/writer-prefs.ts';
 import { MIN_TOUCH } from '../ui/a11y.ts';
@@ -10,6 +10,7 @@ import { Glyph, type GlyphName } from '../ui/Glyph.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { radius, space } from '../ui/tokens.ts';
 import { makeStyles } from '../ui/theme.tsx';
+import { toolbarBottomPad } from './keyboard-offset.ts';
 import { ToolbarChevron, type ToolbarHalf } from './ToolbarCollapse.tsx';
 
 type Align = 'left' | 'center' | 'right';
@@ -147,7 +148,10 @@ function FormattingToolbarImpl(p: FormattingToolbarProps): ReactNode {
     <View
       style={[
         s.bar,
-        { paddingBottom: p.keyboardOpen ? 0 : insets.bottom, marginBottom: p.keyboardOffset ?? 0 },
+        {
+          paddingBottom: toolbarBottomPad(Platform.OS, insets.bottom, !!p.keyboardOpen),
+          marginBottom: p.keyboardOffset ?? 0,
+        },
       ]}
       testID="formatting-toolbar"
     >

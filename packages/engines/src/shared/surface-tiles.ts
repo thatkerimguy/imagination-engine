@@ -3,6 +3,7 @@
 // are no per-frame SVG filters (feTurbulence) and no bitmap downloads. Deterministic Mulberry32
 // noise seeded by the material name keeps tiles identical across sessions.
 import type { DnaTheme, SurfaceMaterial } from '@kn/core/dna';
+import { drawMaterialTile } from './surface-tiles-draw.ts';
 
 const SIZE = 128;
 const cache = new Map<string, string>();
@@ -37,7 +38,7 @@ function speckle(
   }
 }
 
-const PAINTERS: Record<Exclude<SurfaceMaterial, 'clean'>, Painter> = {
+const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
   'paper-grain': (g, rnd, ink, k) => {
     speckle(g, rnd, ink, Math.round(1400 * k), [0.04, 0.08]);
     g.lineWidth = 0.6;
@@ -133,7 +134,10 @@ export function surfaceTile(material: SurfaceMaterial, theme: DnaTheme, grain = 
       const rgb = theme === 'dark' ? '255,255,255' : '40,28,12';
       const boost = theme === 'dark' ? 1 : 0.8;
       const ink: Ink = (a) => `rgba(${rgb},${Math.min(1, a * boost).toFixed(3)})`;
-      PAINTERS[material](g, mulberry32(seedOf(material)), ink, step / 2);
+      const rnd = mulberry32(seedOf(material));
+      const paint = PAINTERS[material];
+      if (paint) paint(g, rnd, ink, step / 2);
+      else drawMaterialTile(g, material, theme === 'dark', rnd, step / 2);
       const data = canvas.toDataURL('image/png');
       if (data.startsWith('data:image/png')) url = `url(${data})`;
     }

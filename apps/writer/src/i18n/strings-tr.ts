@@ -4,6 +4,7 @@ import type { StringKey } from './strings-en.ts';
 import { trContent } from './tr-content.ts';
 import { trCore } from './tr-core.ts';
 import { trDna } from './tr-dna.ts';
+import { trDnaPresets } from './tr-dna-presets.ts';
 import { trGimmicks } from './tr-gimmicks.ts';
 import { trScreens } from './tr-screens.ts';
 
@@ -13,4 +14,5 @@ export const tr: Record<StringKey, string> = {
   ...trContent,
   ...trGimmicks,
   ...trDna,
+  ...trDnaPresets,
 };

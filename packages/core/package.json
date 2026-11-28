@@ -10,7 +10,8 @@
     "./gimmicks": "./src/gimmicks/index.ts",
     "./dna": "./src/dna/index.ts",
     "./gimmicks/validate": "./src/gimmicks/validate.ts",
-    "./guard": "./src/guard/index.ts"
+    "./guard": "./src/guard/index.ts",
+    "./dna/archetypes": "./src/dna/archetypes.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

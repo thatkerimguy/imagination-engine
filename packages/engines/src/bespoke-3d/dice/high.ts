@@ -43,6 +43,17 @@ export function playDiceHigh(
   onHandoff: (values: number[]) => void,
 ): Running {
   const lease = acquireStage(); // throws without WebGL: the caller falls back to lite
+  // Gate 4: a context already lost at lease time never draws; hand straight to the lite tumble
+  // instead of holding a blank card through the whole invisible roll.
+  if (lease.lost) {
+    lease.release();
+    return {
+      done: Promise.resolve(),
+      stop: () => undefined,
+      values: o.values ?? undefined,
+      lost: true,
+    };
+  }
   const pmrem = new PMREMGenerator(lease.renderer);
   const room = new RoomEnvironment();
   const env = pmrem.fromScene(room, 0.1);
@@ -104,6 +115,7 @@ export function playDiceHigh(
 
   let finish: () => void = () => undefined;
   const done = new Promise<void>((resolve) => (finish = resolve));
+  const run: Running = { done, stop: () => undefined, values };
   let stopped = false;
   let cancelFrame: () => void = () => undefined;
   let cancelHold: () => void = () => undefined;
@@ -141,6 +153,12 @@ export function playDiceHigh(
   };
   const frame = (now: number): void => {
     if (stopped) return;
+    // Lost before (or while) the dice are in flight: nothing will ever draw. Stop now and let
+    // the caller replay the same faces as the instant 2D lite tumble.
+    if (lease.lost && phase === 'roll') {
+      run.lost = true;
+      return stop();
+    }
     const dt = last < 0 ? 1 / 60 : (now - last) / 1000;
     last = now;
     // Clamp the roll so a resumed tab never teleports; the fade runs on (capped) real time.
@@ -174,5 +192,6 @@ export function playDiceHigh(
   };
   pose(0);
   cancelFrame = ctx.raf(frame);
-  return { done, stop, values };
+  run.stop = stop;
+  return run;
 }

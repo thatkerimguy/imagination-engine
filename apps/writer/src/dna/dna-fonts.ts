@@ -12,6 +12,12 @@ export function fontFamilyFor(v: FontVoice): string {
       return serif ?? 'serif';
     case 'serif-antique':
       return pick('Palatino', 'serif', "'Palatino Linotype', Palatino, Georgia, serif");
+    case 'serif-literary':
+      return pick('Baskerville', 'serif', "Baskerville, 'Baskerville Old Face', Georgia, serif");
+    case 'serif-slab':
+      return pick('Rockwell', 'serif', "Rockwell, 'Roboto Slab', 'Sitka Text', Cambria, Georgia, serif");
+    case 'serif-classical':
+      return pick('Didot', 'serif', "Didot, 'Bodoni MT', 'Times New Roman', serif");
     case 'sans-clean':
       return sans ?? 'sans-serif';
     case 'sans-condensed':

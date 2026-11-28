@@ -5,7 +5,18 @@ export interface Running {
   /** Instant teardown: frame loop, sound, GPU resources and the stage lease. Idempotent. */
   stop(): void;
   values?: number[];
+  /** Set when the WebGL stage was lost before the beat could draw: replay it as lite. */
+  lost?: boolean;
 }
 
-export type Spectacle = 'dice-throw' | 'zippo-lighter';
-export const SPECTACLES: readonly Spectacle[] = ['dice-throw', 'zippo-lighter'];
+export type Spectacle = 'dice-throw' | 'zippo-lighter' | 'heirloom-coin' | 'desk-compass';
+export const SPECTACLES: readonly Spectacle[] = [
+  'dice-throw',
+  'zippo-lighter',
+  'heirloom-coin',
+  'desk-compass',
+];
+/** Grounded 2.5D Canvas 2D spectacles: zero WebGL weight, static instantly in Calm Mode. */
+export type CanvasSpectacle = 'heirloom-coin' | 'desk-compass';
+export const isCanvasSpectacle = (s: Spectacle): s is CanvasSpectacle =>
+  s === 'heirloom-coin' || s === 'desk-compass';

@@ -10,7 +10,7 @@ import {
 import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { isStill, mountFrame, variantOf } from '../shared/kit.ts';
-import { iconFor } from './icons.ts';
+import { iconFor, waveform } from './icons.ts';
 import { CSS } from './styles.ts';
 import { FOLEYS, MAX_S, play, type Shot } from './synth.ts';
 
@@ -27,6 +27,7 @@ export const audioStingerEngine: GimmickEngine = {
     const pitch = clamp(propNumber(props, 'pitchShift', 0), -12, 12);
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout: foley,
+      archetype: 'stage',
       surface: false,
       ornament: false,
       label: `${rt('soundCue')}: ${label}`,
@@ -39,7 +40,13 @@ export const audioStingerEngine: GimmickEngine = {
         el('span', { class: cls(ID, 'ico'), 'aria-hidden': 'true' }, iconFor(foley)),
         el('span', {}, label),
       ),
-      el('div', { class: cls(ID, 'hair'), 'aria-hidden': 'true' }, el('i')),
+      el(
+        'div',
+        { class: cls(ID, 'beat') },
+        el('div', { class: cls(ID, 'hair'), 'aria-hidden': 'true' }, el('i')),
+        waveform(),
+        el('div', { class: cls(ID, 'hair'), 'aria-hidden': 'true' }, el('i')),
+      ),
     );
 
     let destroyed = false;

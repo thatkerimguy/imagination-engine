@@ -1,9 +1,12 @@
-// Book Visual DNA: a 7-axis per-book identity so identical blueprints look different per book.
+// Book Visual DNA (OVERHAUL-04B: 22 archetypes, 24 ornaments, 15 surface materials): a 7-axis per-book identity so identical blueprints look different per book.
 // Pure data. `resolveVisualDna` turns it into contrast-safe CSS tokens for a theme.
 
 export const FONT_VOICES = [
   'serif-editorial',
   'serif-antique',
+  'serif-literary',
+  'serif-slab',
+  'serif-classical',
   'sans-clean',
   'sans-condensed',
   'mono-terminal',
@@ -18,6 +21,15 @@ export const SURFACE_MATERIALS = [
   'brushed-metal',
   'linen',
   'newsprint',
+  'mottled-stone',
+  'xuan-paper',
+  'alloy-grid',
+  'salvage-grit',
+  'satin-matte',
+  'laid-vellum',
+  'clinical-grid',
+  'topo-canvas',
+  'ruled-index',
 ] as const;
 export const ORNAMENT_GRAMMARS = [
   'minimal',
@@ -28,7 +40,27 @@ export const ORNAMENT_GRAMMARS = [
   'rune-notch',
   'torn-edge',
   'chamfer-tech',
+  // Speculative & Genre (OVERHAUL-04B batch 2)
+  'occult-double',
+  'seal-fret',
+  'botanical-sprig',
+  'orbital-crosshair',
+  'rivet-stencil',
+  'bookplate-diamond',
+  'soft-editorial',
+  'illuminated-knot',
+  // Grounded & Literary (OVERHAUL-04B batch 3)
+  'folio-colophon',
+  'stationery-postmark',
+  'broadsheet-crop',
+  'clinical-ruler',
+  'heirloom-bookplate',
+  'surveyor-compass',
+  'broken-hairline',
+  'catalog-punch',
 ] as const;
+/** Studio grouping for the 22 starter archetypes. */
+export const DNA_CATEGORIES = ['core', 'genre', 'grounded'] as const;
 export const RADII = ['sharp', 'soft', 'pill'] as const;
 export const MOTION_PERSONALITIES = [
   'crisp',
@@ -53,6 +85,9 @@ export const SONIC_TIMBRES = [
 ] as const;
 
 export type FontVoice = (typeof FONT_VOICES)[number];
+/** Alias used by the OVERHAUL-04B design-system brief. */
+export type TypographyVoice = FontVoice;
+export type DnaCategory = (typeof DNA_CATEGORIES)[number];
 export type Tracking = (typeof TRACKINGS)[number];
 export type SurfaceMaterial = (typeof SURFACE_MATERIALS)[number];
 export type OrnamentGrammar = (typeof ORNAMENT_GRAMMARS)[number];
@@ -74,8 +109,11 @@ export interface BookVisualDna {
   typography: { display: FontVoice; prose: FontVoice; diegetic: FontVoice; tracking: Tracking };
   /** grainIntensity 0..1. */
   surface: { material: SurfaceMaterial; grainIntensity: number };
-  /** strokeWidth in CSS px (0.5..4). */
-  ornament: { grammar: OrnamentGrammar; radius: Radius; strokeWidth: number };
+  /**
+   * strokeWidth in CSS px (0.5..4). `radiusPx` (0..24), when present, is the calibrated corner
+   * radius and wins over the coarse `radius` step (the Writer drops it when a step is picked).
+   */
+  ornament: { grammar: OrnamentGrammar; radius: Radius; strokeWidth: number; radiusPx?: number };
   /** tempo multiplier 0.5 (slow) .. 2 (fast). */
   motion: { personality: MotionPersonality; tempo: number };
   /** intensity 0..1. */

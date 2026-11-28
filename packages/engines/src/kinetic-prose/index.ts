@@ -75,6 +75,7 @@ export const kineticProseEngine: GimmickEngine = {
     const { root, body } = mountFrame(host, blueprint, ctx, {
       surface: false,
       ornament: false,
+      archetype: 'frameless',
       layout: effect,
       label: text,
     });

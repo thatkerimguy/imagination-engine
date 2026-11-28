@@ -3,6 +3,10 @@ import {
   apcaContrast,
   BODY_TARGET,
   DNA_ARCHETYPE_IDS,
+  DNA_CATEGORY_IDS,
+  dnaCategoryOf,
+  ORNAMENT_GRAMMARS,
+  SURFACE_MATERIALS,
   DNA_ARCHETYPES,
   oklchToHex,
   oklchToSrgb,
@@ -22,8 +26,9 @@ const UI = ['--dna-accent', '--dna-accent-2', '--dna-warn', '--dna-ok'] as const
 function expectSafe(dna: BookVisualDna, theme: DnaTheme): void {
   const r = resolveVisualDna(dna, theme);
   const high = dna.palette.contrastMode === 'high';
-  for (const bgKey of ['--dna-bg', '--dna-surface', '--dna-surface-alt'] as const) {
-    const bg = r.colors[bgKey];
+  const grounds = [r.colors['--dna-bg'], r.colors['--dna-surface'], r.colors['--dna-surface-alt']];
+  grounds.push(r.tokens['--dna-paper-bg']!, r.tokens['--dna-felt-bg']!);
+  for (const bg of grounds) {
     for (const k of BODY) {
       expect(wcagContrast(r.colors[k], bg)).toBeGreaterThanOrEqual(high ? 7 : BODY_TARGET.wcag);
       expect(Math.abs(apcaContrast(r.colors[k], bg))).toBeGreaterThanOrEqual(BODY_TARGET.apca);
@@ -60,13 +65,31 @@ describe('colour math', () => {
 });
 
 describe('resolveVisualDna', () => {
-  it('ships six archetypes that all validate', () => {
-    expect(DNA_ARCHETYPE_IDS).toHaveLength(6);
+  it('ships 22 archetypes (6 core / 8 genre / 8 grounded) that all validate', () => {
+    expect(DNA_ARCHETYPE_IDS).toHaveLength(22);
+    expect(new Set(DNA_ARCHETYPE_IDS).size).toBe(22);
+    expect(DNA_CATEGORY_IDS.core).toHaveLength(6);
+    expect(DNA_CATEGORY_IDS.genre).toHaveLength(8);
+    expect(DNA_CATEGORY_IDS.grounded).toHaveLength(8);
+    expect(dnaCategoryOf('xianxia-jade')).toBe('genre');
+    expect(dnaCategoryOf('campus-archive')).toBe('grounded');
+    expect(dnaCategoryOf('noir-rain')).toBe('core');
     for (const id of DNA_ARCHETYPE_IDS) expect(parseVisualDna(DNA_ARCHETYPES[id]).ok).toBe(true);
   });
 
-  it('keeps every archetype contrast-safe in dark and light', () => {
-    for (const id of DNA_ARCHETYPE_IDS) for (const t of THEMES) expectSafe(DNA_ARCHETYPES[id], t);
+  // 22 DNAs x (dark, light) = 44 WCAG + APCA Lc checks, one test each.
+  for (const id of DNA_ARCHETYPE_IDS) {
+    for (const t of THEMES) {
+      it(`${id} (${t}) passes WCAG + APCA on bg, surfaces, paper and felt`, () =>
+        expectSafe(DNA_ARCHETYPES[id], t));
+    }
+  }
+
+  it('covers 24 ornament grammars and 15 canonical surface materials', () => {
+    expect(ORNAMENT_GRAMMARS).toHaveLength(24);
+    expect(SURFACE_MATERIALS.filter((m) => m !== 'clean')).toHaveLength(15);
+    const used = new Set(DNA_ARCHETYPE_IDS.map((id) => DNA_ARCHETYPES[id].ornament.grammar));
+    expect(used.size).toBeGreaterThanOrEqual(22);
   });
 
   it('gives distinct accents per archetype', () => {
@@ -103,7 +126,20 @@ describe('resolveVisualDna', () => {
     expect(r.tokens['--dna-font-diegetic']).toMatch(/Courier/);
     expect(r.tokens['--dna-tempo']).toBe('1');
     expect(r.colors['--dna-surface-alt']).toMatch(/^#[0-9a-f]{6}$/);
-    expect(r.tokens['--dna-radius']).toBe('2px');
+    expect(r.tokens['--dna-radius']).toBe('1px');
+    expect(r.tokens['--dna-paper-bg']).toMatch(/^#[0-9a-f]{6}$/);
+    expect(r.tokens['--dna-felt-bg']).toMatch(/^#[0-9a-f]{6}$/);
+    expect(r.tokens['--dna-brass-accent']).toMatch(/^#[0-9a-f]{6}$/);
+    expect(r.tokens['--dna-specular']).toContain('linear-gradient');
+    expect(r.tokens['--dna-secondary']).toBe(r.colors['--dna-accent-2']);
+    const noPx = {
+      ...DNA_ARCHETYPES['noir-rain'],
+      ornament: { grammar: 'minimal' as const, radius: 'soft' as const, strokeWidth: 1 },
+    };
+    expect(resolveVisualDna(noPx, 'dark').tokens['--dna-radius']).toBe('10px');
+    expect(parseVisualDna({ ...noPx, ornament: { ...noPx.ornament, radiusPx: 99 } }).ok).toBe(
+      false,
+    );
     expect(r.tokens['--dna-dur']).toMatch(/^\d+ms$/);
     expect(resolveVisualDna(DNA_ARCHETYPES['editorial-minimal'], 'dark').theme).toBe('dark');
   });
@@ -119,7 +155,9 @@ describe('OVERHAUL-04 tokens', () => {
     for (const id of DNA_ARCHETYPE_IDS) {
       const dark = resolveVisualDna(DNA_ARCHETYPES[id], 'dark');
       const redact = dark.tokens['--dna-redact-bg']!;
-      expect(relativeLuminance(redact)).toBeLessThan(relativeLuminance(dark.colors['--dna-surface']));
+      expect(relativeLuminance(redact)).toBeLessThan(
+        relativeLuminance(dark.colors['--dna-surface']),
+      );
       expect(relativeLuminance(redact)).toBeLessThan(0.02);
       expect(dark.tokens['--dna-redact-border']).toBe(dark.colors['--dna-border']);
       expect(dark.tokens['--dna-redact-hatch']).toContain('repeating-linear-gradient(-45deg');
@@ -145,7 +183,9 @@ describe('OVERHAUL-04 tokens', () => {
 
   it('warn / ok lean toward the book but stay distinct between warm and cool books', () => {
     const warm = resolveVisualDna(DNA_ARCHETYPES['antique-parchment'], 'dark').colors['--dna-warn'];
-    const cool = resolveVisualDna(DNA_ARCHETYPES['holographic-system'], 'dark').colors['--dna-warn'];
+    const cool = resolveVisualDna(DNA_ARCHETYPES['holographic-system'], 'dark').colors[
+      '--dna-warn'
+    ];
     expect(warm).not.toBe(cool);
   });
 });

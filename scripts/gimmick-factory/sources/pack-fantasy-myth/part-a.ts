@@ -2,11 +2,11 @@
 import { base, look } from '../kit.ts';
 import type { GimmickBlueprint } from '../kit.ts';
 import {
-  CHAT_FIELDS,
   DOC_FIELDS,
   HUD_FIELDS,
   METER_FIELDS,
   REVEAL_FIELDS,
+  TELEPATHY_FIELDS,
   chatExports,
   docExports,
   hudExports,
@@ -176,10 +176,10 @@ export const FANTASY_A: GimmickBlueprint[] = [
     tags: ['telepathy', 'sect', 'voice-sending', 'elder'],
     name: 'Sect Telepathy',
     tagline: 'Spirit-sense messages that arrive in the skull without a sound.',
-    fields: CHAT_FIELDS,
+    fields: TELEPATHY_FIELDS,
     defaultProps: {
       channel: 'Spirit sense, Qinghe Sect',
-      encryption: 'aes-q',
+      encryption: 'jade',
       messages: msgs(
         ['Elder Bai', 'Do not turn your head, Wen Shu.', 'left'],
         ['Wen Shu', 'Elder? Where are you?', 'right'],
@@ -191,7 +191,7 @@ export const FANTASY_A: GimmickBlueprint[] = [
     },
     sampleProps: {
       channel: 'Inner voice, Senior Sister',
-      encryption: 'open',
+      encryption: 'none',
       messages: msgs(['Mei', 'Eat. You are thinking too loudly.', 'left']),
       lineDelay: 1.2,
     },

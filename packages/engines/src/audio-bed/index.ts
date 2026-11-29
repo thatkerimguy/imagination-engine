@@ -40,14 +40,16 @@ export const audioBedEngine: GimmickEngine = {
       label: `${rt('ambientSound')}: ${label}`,
     });
     root.setAttribute('role', 'group');
-    const text = el('span', { class: cls(ID, 'text') });
+    // Flexible caption + a nowrap status badge beside the EQ: "sound off" never splits (05A).
+    const text = el('span', { class: cls(ID, 'label') }, label);
+    const status = el('span', { class: cls(ID, 'status') });
     const ico = el('span', { class: cls(ID, 'ico'), 'aria-hidden': 'true' }, iconFor(scene));
     const eq = el(
       'span',
       { class: 'kn-eq', 'aria-hidden': 'true', 'data-playing': 'false' },
       ...[0, 1, 2, 3].map(() => el('i', { class: 'kn-eq-bar' })),
     );
-    body.append(ico, text, eq);
+    body.append(ico, text, status, eq);
 
     const show = (state: 'idle' | 'playing' | 'muted' | 'stopped'): void => {
       root.dataset.state = state;
@@ -58,7 +60,7 @@ export const audioBedEngine: GimmickEngine = {
           : state === 'stopped' || stopMode
             ? rt('fadingOut')
             : `crossfade ${Number.isInteger(secs) ? secs : secs.toFixed(1)} s`;
-      setText(text, `${label} · ${tail}`);
+      setText(status, tail);
     };
 
     let graph: EngineAudioGraph | null = null;

@@ -3,7 +3,8 @@ export const CSS = `
 .kn-e-frame-hud__hdr{display:flex;align-items:center;gap:8px;margin:-16px -18px 10px;padding:8px 14px;
 background:var(--dna-accent-soft);border-bottom:1px solid var(--dna-border);font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:var(--kn-e-accent)}
 .kn-e-frame-hud__htxt{flex:1;min-width:0}
-.kn-e-frame-hud__badge{border-radius:999px;background:var(--kn-e-accent);color:var(--dna-bg,#000);padding:1px 9px;font-weight:700;letter-spacing:.08em}
+.kn-e-frame-hud__badgerow{margin:0 0 .6em;display:flex;justify-content:center;font-size:.78em;letter-spacing:.14em;text-transform:uppercase}
+.kn-e-frame-hud__badge{flex:none;white-space:nowrap;border-radius:999px;background:var(--kn-e-accent);color:var(--dna-bg,#000);padding:1px 9px;font-weight:700;letter-spacing:.08em}
 .kn-e-frame-hud__title{margin:.5em 0 .4em;font-size:1.15em;font-weight:700;line-height:1.25;color:var(--dna-ink);font-family:var(--dna-font-display,inherit)}
 .kn-e-frame-hud__lines{list-style:none;margin:0;padding:0;display:grid;gap:.3em}
 .kn-e-frame-hud__line{color:var(--dna-ink);border-left:2px solid var(--kn-e-accent);padding-left:8px;font-variant-numeric:tabular-nums;transition:opacity .3s var(--dna-ease,ease);transition-delay:var(--d,0ms)}
@@ -30,7 +31,7 @@ color:var(--dna-ink);padding:8px;border-radius:var(--dna-radius,6px);font-weight
 .kn-e-frame-hud--tarot{max-width:20em;min-height:24em;margin-inline:auto;text-align:center;display:flex}
 .kn-e-frame-hud--tarot .kn-e-body{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%}
 .kn-e-frame-hud--tarot .kn-e-frame-hud__hdr{flex-direction:column;justify-content:center}
-.kn-e-frame-hud--tarot .kn-e-frame-hud__badge{border-radius:999px;min-width:2.6em;font-size:1.3em;order:-1;padding:4px 10px}
+.kn-e-frame-hud--tarot .kn-e-frame-hud__badge{min-width:2.6em;font-size:.85em;padding:2px 12px;letter-spacing:.14em}
 .kn-e-frame-hud--tarot .kn-e-frame-hud__title{font-family:var(--dna-font-display,serif);font-size:1.4em}
 .kn-e-frame-hud--decree{font-family:var(--dna-font-prose,serif);padding:22px 24px;
 outline:1px solid var(--dna-border-strong);outline-offset:-7px;box-shadow:inset 0 0 0 5px var(--dna-paper-bg,var(--dna-surface)),inset 0 0 0 6px var(--dna-border),0 6px 20px rgba(0,0,0,.16)}
@@ -40,7 +41,8 @@ font-family:var(--dna-font-display,serif);text-transform:none;letter-spacing:.06
 .kn-e-frame-hud--decree .kn-e-frame-hud__title{font-size:1.4em;text-align:center;margin:.2em 0}
 .kn-e-frame-hud__div{display:block;width:60%;max-width:200px;height:14px;margin:6px auto 10px}
 .kn-e-frame-hud--decree .kn-e-frame-hud__line{border-left:0;padding-left:0}
-.kn-e-frame-hud--decree .kn-e-frame-hud__line:first-child::first-letter{font-family:var(--dna-font-display,serif);font-size:2.3em;float:left;line-height:.9;padding-right:4px;color:var(--kn-e-accent)}
+/* Drop caps belong ONLY on classical serif parchment decrees, never diegetic HUD rows. */
+.kn-e-frame-hud[data-archetype=artifact][data-layout=decree] .kn-e-frame-hud__line:first-child::first-letter{float:left;font-family:var(--dna-font-display,serif);font-size:2.15em;line-height:.85;padding:2px 6px 0 0;color:var(--kn-e-accent)}
 .kn-e-frame-hud--decree .kn-e-frame-hud__ftr{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-style:italic;color:var(--kn-e-accent)}
 .kn-e-frame-hud__seal{width:16px;height:16px;flex:none}
 `;

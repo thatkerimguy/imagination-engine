@@ -29,7 +29,7 @@ export const trDnaPresets: Record<keyof typeof enDnaPresets, string> = {
   'dna.sub.celestial-ink': 'Rün çentikli gece göğü mürekkebi',
   'dna.sub.cosmic-eldritch': 'Soluk boşluk ışığı ve huzursuz çift çizgiler',
   'dna.sub.xianxia-jade': 'Soğuk yeşim, pirinç kâğıdı ve oyma mühürler',
-  'dna.sub.cozy-botanical': 'Yumuşak yeşiller, preslenmiş yapraklar, yuvarlak köşeler',
+  'dna.sub.cozy-botanical': 'Yumuşak yeşiller, kurutulmuş yapraklar',
   'dna.sub.hard-scifi-orbital': 'Yörünge ızgaraları, nişangâhlar ve soğuk alaşım',
   'dna.sub.wasteland-salvage': 'Pas, perçin ve şablonlu hurda',
   'dna.sub.dark-academia': 'Mum ışığı, taş ve arşiv',

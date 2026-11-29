@@ -9,13 +9,17 @@ font-size:.8em;color:var(--dna-muted)}
 .kn-e-artifact-doc__paras{min-width:0}
 .kn-e-artifact-doc__paras p{margin:0 0 .8em;color:var(--dna-ink)}
 .kn-e-artifact-doc__sig{margin:.8em 0 0;font-style:italic;color:var(--dna-ink);text-align:right}
-.kn-e-artifact-doc__stamp{position:absolute;top:10px;right:10px;z-index:2;max-width:55%;padding:3px;text-align:center;
-border:2px solid var(--kn-e-accent);border-radius:3px;color:var(--kn-e-accent);
-opacity:.8;pointer-events:none;transform:rotate(-9deg) scale(1);transition:transform .35s var(--dna-ease,ease),opacity .35s var(--dna-ease,ease)}
+.kn-e-artifact-doc__head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start}
+.kn-e-artifact-doc__head--nostamp{grid-template-columns:minmax(0,1fr)}
+.kn-e-artifact-doc__top{min-width:0}
+.kn-e-artifact-doc__heading{min-width:0;overflow-wrap:break-word;hyphens:manual}
+.kn-e-artifact-doc__stamp{position:static;justify-self:end;align-self:start;margin-top:2px;padding:2px;text-align:center;white-space:nowrap;
+border:1.5px solid var(--kn-e-accent);border-radius:3px;color:var(--kn-e-accent);line-height:1.15;
+opacity:.85;pointer-events:none;transform-origin:center;transform:rotate(-6deg) scale(1);transition:transform .35s var(--dna-ease,ease),opacity .35s var(--dna-ease,ease)}
 .kn-e-artifact-doc__stamp-in{display:block;padding:1px 9px;border:1px solid var(--kn-e-accent);border-radius:2px;
-font-family:var(--dna-font-diegetic,monospace);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8em}
-.kn-e-artifact-doc[data-state=idle]:not([data-tier=reduced]) .kn-e-artifact-doc__stamp{opacity:0;transform:rotate(-9deg) scale(1.4)}
-.kn-e-artifact-doc[data-tier=lite] .kn-e-artifact-doc__stamp{transition:opacity .25s linear;transform:rotate(-9deg)}
+font-family:var(--dna-font-diegetic,monospace);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.68rem}
+.kn-e-artifact-doc[data-state=idle]:not([data-tier=reduced]) .kn-e-artifact-doc__stamp{opacity:0;transform:rotate(-6deg) scale(1.4)}
+.kn-e-artifact-doc[data-tier=lite] .kn-e-artifact-doc__stamp{transition:opacity .25s linear;transform:rotate(-6deg)}
 .kn-e-artifact-doc--dossier{padding-top:22px;margin-top:calc(1.4em + 24px);border-top-left-radius:0}
 .kn-e-artifact-doc__tab{position:absolute;top:-47px;left:-19px;height:24px;display:flex;align-items:center;gap:6px;padding:0 12px;
 border:1px solid var(--dna-border-strong);border-bottom:none;border-radius:4px 10px 0 0;background:var(--dna-paper-bg,var(--dna-surface-alt));
@@ -24,7 +28,6 @@ font-family:var(--dna-font-diegetic,monospace);font-size:.7em;letter-spacing:.12
 .kn-e-artifact-doc--dossier .kn-e-artifact-doc__meta{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--dna-ink);
 border-bottom:1px solid var(--dna-border);padding:6px 0}
 @media (max-width:360px){.kn-e-artifact-doc--dossier .kn-e-artifact-doc__meta{grid-template-columns:1fr}}
-.kn-e-artifact-doc--dossier .kn-e-artifact-doc__top{padding-right:30%}
 .kn-e-artifact-doc--diary{padding:24px 18px 24px 40px;background-image:var(--kn-e-tile,none),repeating-linear-gradient(to bottom,
 transparent 0,transparent 27px,var(--dna-paper-line,var(--dna-border)) 27px,var(--dna-paper-line,var(--dna-border)) 28px);
 background-size:128px 128px,100% 28px;font-style:italic;line-height:28px;margin-block:2.2em}
@@ -41,7 +44,6 @@ text-align:center;justify-content:center}
 .kn-e-artifact-doc--newsprint .kn-e-artifact-doc__paras p:first-child::first-letter{float:left;font-family:var(--dna-font-display,serif);font-size:3em;line-height:.85;padding:2px 6px 0 0;font-weight:700}
 .kn-e-artifact-doc--newsprint .kn-e-artifact-doc__paras{column-width:15em;column-gap:18px;text-align:justify;hyphens:auto}
 .kn-e-artifact-doc--ticket .kn-e-artifact-doc__top{flex-direction:column-reverse}
-.kn-e-artifact-doc--ticket:has(.kn-e-artifact-doc__stamp) .kn-e-artifact-doc__heading{padding-right:min(32%,104px)}
 .kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras{border-top:2px dashed var(--dna-border,var(--dna-muted));margin-top:.8em;padding-top:.8em;position:relative}
 .kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras::before,.kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras::after{content:'';
 position:absolute;top:-9px;width:9px;height:16px;background:var(--dna-bg,var(--dna-surface))}

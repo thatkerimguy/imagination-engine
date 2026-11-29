@@ -27,7 +27,7 @@ export const enDnaPresets = {
   'dna.sub.celestial-ink': 'Night-sky ink with runic notches',
   'dna.sub.cosmic-eldritch': 'Pale void light and uneasy doubled lines',
   'dna.sub.xianxia-jade': 'Cool jade, rice paper and carved seals',
-  'dna.sub.cozy-botanical': 'Soft greens, pressed leaves and gentle corners',
+  'dna.sub.cozy-botanical': 'Soft greens, pressed leaves & calm corners',
   'dna.sub.hard-scifi-orbital': 'Orbital grids, crosshairs and cold alloy',
   'dna.sub.wasteland-salvage': 'Rust, rivets and stencilled salvage',
   'dna.sub.dark-academia': 'Candlelit stone & archival plates',

@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updatedAt": "2026-11-28T23:46:50Z",
+  "updatedAt": "2026-11-29T04:21:09Z",
   "packs": [
     {
       "packId": "pack-litrpg-system",
@@ -10,7 +10,7 @@
       "category": "speculative",
       "count": 14,
       "bytes": 29179,
-      "sha256": "ec7c7bb7e797f8bd2be2e5e7474178b77531e5ee2aab7e0a187467b2c4d0f1ae",
+      "sha256": "3d902cbbf03caba39d6d67b0b09f481bfdfba331c0e149798fa58f7766bbb151",
       "url": "./pack-litrpg-system.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -33,8 +33,8 @@
       "title": "Fantasy & Myth",
       "category": "speculative",
       "count": 14,
-      "bytes": 29069,
-      "sha256": "b0f77af075c246571cf329ceca85efd8b9b538ff2ca5d9aa104ac40a65e2c63a",
+      "bytes": 29030,
+      "sha256": "453513e499cb760f9f4c94d2fdf4a1aafd7d00c3d48e073dc883276a9b89bad1",
       "url": "./pack-fantasy-myth.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -57,8 +57,8 @@
       "title": "Mystery & Noir",
       "category": "grounded",
       "count": 12,
-      "bytes": 27257,
-      "sha256": "b705c4c8ace90c93f2fa49790cd9e17b1ab1947cbc3ac42190f55e00e9302c35",
+      "bytes": 27243,
+      "sha256": "5922a5ccbd7b02228667ebc42ccce1dde814df79a25e8a5c8c7e4eda6a613758",
       "url": "./pack-mystery-noir.knpack.json",
       "keyId": "dev-2026-01"
     },

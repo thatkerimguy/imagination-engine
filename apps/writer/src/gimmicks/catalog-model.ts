@@ -38,7 +38,7 @@ export function genreChips(
 }
 
 /** Genre chips shown inline before the More pill (All + Favorites always lead the row). */
-export const PRIMARY_GENRES = 6;
+export const PRIMARY_GENRES = 4;
 
 export interface ChipRows {
   /** All, Favorites, the first PRIMARY_GENRES genres (+ the active genre if it sits beyond). */

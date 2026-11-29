@@ -28,25 +28,28 @@ export const artifactDocEngine: GimmickEngine = {
     const sections: Array<Node | null> = [
       layout === 'dossier' ? folderTab(refNo) : null,
       layout === 'diary' ? deckle(true) : null,
+      // In-flow grid header: the stamp reserves its own column, so it can never sit on the title.
       el(
         'div',
-        { class: c('top') },
-        el('span', { class: c('ref') }, refNo),
-        el('h3', { class: c('heading') }, heading),
+        { class: stamp ? c('head') : `${c('head')} ${c('head')}--nostamp` },
+        el(
+          'div',
+          { class: c('top') },
+          el('span', { class: c('ref') }, refNo),
+          el('h3', { class: c('heading') }, heading),
+        ),
+        stamp
+          ? el(
+              'span',
+              { class: `${c('stamp')} kn-stamp` },
+              el('span', { class: c('stamp-in') }, stamp),
+            )
+          : null,
       ),
       el('div', { class: c('meta') }, ...propList(props, 'meta').map((m) => el('span', {}, m))),
       el('div', { class: c('paras') }, ...propList(props, 'body').map((p) => el('p', {}, p))),
     ];
     if (signature) sections.push(el('p', { class: c('sig') }, signature));
-    if (stamp) {
-      sections.push(
-        el(
-          'span',
-          { class: `${c('stamp')} kn-stamp` },
-          el('span', { class: c('stamp-in') }, stamp),
-        ),
-      );
-    }
     if (layout === 'diary') sections.push(deckle(false));
     body.append(...sections.filter((n): n is Node => n !== null));
     return createBeat(

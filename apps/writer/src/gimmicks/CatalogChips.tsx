@@ -72,42 +72,37 @@ export function GenreChips({
       </Press>
     );
   };
+  // One wrapped chip grid (no horizontal ScrollView): All + Favorites + the first genres + More
+  // always sit inside the sheet; expanding appends the rest and Less to the same grid (05A).
   return (
-    <View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipScroll}
-        contentContainerStyle={styles.chips}
-        keyboardShouldPersistTaps="handled"
-      >
-        {row.map(chip)}
-        {overflow.length > 0 ? (
-          <Press
-            accessibilityRole="button"
-            accessibilityState={{ expanded: open }}
-            accessibilityLabel={t('catalog.moreA11y', { n: overflow.length })}
-            testID="catalog-chip-more"
-            wash={null}
-            onPress={() => setOpen((v) => !v)}
-            style={[
-              styles.more,
-              {
-                borderColor: open ? colors.accent : colors.hairline,
-                backgroundColor: open ? colors.accentSoft : 'transparent',
-              },
-            ]}
-          >
-            <Txt variant="label" color={open ? 'accent' : 'ink'} numberOfLines={1}>
-              {open ? t('catalog.less') : t('catalog.more', { n: overflow.length })}
-            </Txt>
-          </Press>
-        ) : null}
-      </ScrollView>
-      {open && overflow.length > 0 ? (
-        <View style={styles.wrap} testID="catalog-more-genres">
+    <View style={styles.wrap} testID="catalog-genre-chips">
+      {row.map(chip)}
+      {open ? (
+        <View style={styles.contents} testID="catalog-more-genres">
           {overflow.map(chip)}
         </View>
+      ) : null}
+      {overflow.length > 0 ? (
+        <Press
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={t('catalog.moreA11y', { n: overflow.length })}
+          testID="catalog-chip-more"
+          wash={null}
+          hitSlop={4}
+          onPress={() => setOpen((v) => !v)}
+          style={[
+            styles.more,
+            {
+              borderColor: open ? colors.accent : colors.hairline,
+              backgroundColor: open ? colors.accentSoft : 'transparent',
+            },
+          ]}
+        >
+          <Txt variant="label" color={open ? 'accent' : 'ink'} numberOfLines={1}>
+            {open ? t('catalog.less') : t('catalog.more', { n: overflow.length })}
+          </Txt>
+        </Press>
       ) : null}
     </View>
   );
@@ -158,7 +153,6 @@ export function RecentStrip({
 
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: space.lg, gap: space.xs },
-  chipScroll: { flexGrow: 0, minHeight: 52 },
   chips: {
     paddingHorizontal: space.lg,
     gap: space.xs,
@@ -168,12 +162,15 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: space.xs,
     paddingHorizontal: space.lg,
-    paddingBottom: space.xs,
+    paddingVertical: space.xs,
   },
+  // `display: contents` keeps the overflow chips in the parent wrap flow (one grid, no 2nd row box).
+  contents: { display: 'contents' },
   more: {
-    minHeight: 48,
+    minHeight: 44,
     minWidth: 48,
     justifyContent: 'center',
     alignItems: 'center',

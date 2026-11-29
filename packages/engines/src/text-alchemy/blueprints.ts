@@ -39,7 +39,7 @@ export const TEXT_ALCHEMY_BLUEPRINTS: GimmickBlueprint[] = [
       hint: '',
     },
     sampleProps: {
-      mode: 'whisper',
+      mode: 'gaslight',
       initialText: 'Everything is fine.',
       alteredText: 'Nothing here is yours.',
       hint: 'Hold to listen',

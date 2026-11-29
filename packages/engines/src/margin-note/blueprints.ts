@@ -59,7 +59,7 @@ export const MARGIN_NOTE_BLUEPRINTS: GimmickBlueprint[] = [
       noteTitle: 'Moon-glass',
       noteBody: 'A pale crystal that hums when something lies nearby.',
       authorLabel: '',
-      style: 'lore-card',
+      style: 'footnote',
     },
     visual: {
       layout: 'footnote',
@@ -97,7 +97,7 @@ export const MARGIN_NOTE_BLUEPRINTS: GimmickBlueprint[] = [
       noteTitle: 'Not fine',
       noteBody: 'His hand was still warm on her sleeve.',
       authorLabel: 'Elio',
-      style: 'scratch-out',
+      style: 'pov-whisper',
     },
     visual: {
       layout: 'pov-whisper',

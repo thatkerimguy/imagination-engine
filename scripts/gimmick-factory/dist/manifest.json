@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updatedAt": "2026-11-29T22:46:59Z",
+  "updatedAt": "2026-11-29T23:01:08Z",
   "packs": [
     {
       "packId": "pack-litrpg-system",
@@ -57,8 +57,8 @@
       "title": "Mystery & Noir",
       "category": "grounded",
       "count": 12,
-      "bytes": 28932,
-      "sha256": "b368d27cc6cb8213ca00c5ff5bbe378e935b5b7fff952205792566f6f527f65a",
+      "bytes": 29314,
+      "sha256": "30fccbc06e8efff2886ed35ad6425f52e7478b998da51bfb658038724bf4c2ae",
       "url": "./pack-mystery-noir.knpack.json",
       "keyId": "dev-2026-01"
     },

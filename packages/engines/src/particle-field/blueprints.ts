@@ -63,12 +63,12 @@ export const PARTICLE_FIELD_BLUEPRINTS: GimmickBlueprint[] = [
       fullBleed: false,
     },
     sampleProps: {
-      preset: 'fireflies',
+      preset: 'blossoms',
       density: 18,
       wind: 0,
       speed: 0.8,
       colorRole: 'primary',
-      caption: 'The meadow lit up, one spark at a time.',
+      caption: 'Petals gathered on the path.',
     },
     visual: {
       layout: 'blossoms',
@@ -101,12 +101,12 @@ export const PARTICLE_FIELD_BLUEPRINTS: GimmickBlueprint[] = [
       fullBleed: false,
     },
     sampleProps: {
-      preset: 'ash',
+      preset: 'embers',
       density: 30,
       wind: 0.2,
       speed: 0.9,
       colorRole: 'neutral',
-      caption: 'Grey flakes settled on everything.',
+      caption: 'Sparks climbed off the burning roofs.',
     },
     visual: {
       layout: 'embers',

@@ -56,7 +56,7 @@ export const AUDIO_STINGER_BLUEPRINTS: GimmickBlueprint[] = [
       gain: 0.6,
       pitchShift: 0,
     },
-    sampleProps: { foley: 'thunder', label: 'Thunder rolled over the keep', gain: 0.7 },
+    sampleProps: { foley: 'unsheathe', label: 'The guard drew his sword', gain: 0.7 },
     visual: {
       layout: 'unsheathe',
       ornament: 'minimal',
@@ -79,12 +79,7 @@ export const AUDIO_STINGER_BLUEPRINTS: GimmickBlueprint[] = [
     tagline: 'A short bell-like major chord for a hard-earned level.',
     fields: FIELDS,
     defaultProps: { foley: 'level-chord', label: 'Level up!', gain: 0.55, pitchShift: 0 },
-    sampleProps: {
-      foley: 'typewriter-bell',
-      label: 'Ding. Quest complete.',
-      gain: 0.5,
-      pitchShift: 2,
-    },
+    sampleProps: { foley: 'level-chord', label: 'Ding. Quest complete.', gain: 0.5, pitchShift: 2 },
     visual: {
       layout: 'level-chord',
       ornament: 'inherit',

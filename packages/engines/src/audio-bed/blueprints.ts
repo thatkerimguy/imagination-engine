@@ -55,7 +55,7 @@ export const AUDIO_BED_BLUEPRINTS: GimmickBlueprint[] = [
     tagline: 'A steady rain drumming on a tin roof, generated live.',
     fields: FIELDS,
     defaultProps: { scene: 'rain-tin', label: 'Rain', volume: 0.55, fadeMs: 4000, stop: false },
-    sampleProps: { scene: 'ocean-surf', label: 'Distant surf', volume: 0.45, fadeMs: 3000 },
+    sampleProps: { scene: 'rain-tin', label: 'Rain on a loading dock', volume: 0.45, fadeMs: 3000 },
     visual: {
       layout: 'rain-tin',
       ornament: 'minimal',
@@ -83,7 +83,7 @@ export const AUDIO_BED_BLUEPRINTS: GimmickBlueprint[] = [
       fadeMs: 3500,
       stop: false,
     },
-    sampleProps: { scene: 'vinyl-crackle', label: 'Old record', volume: 0.4, fadeMs: 2500 },
+    sampleProps: { scene: 'barroom-hum', label: 'Back room of the bar', volume: 0.4, fadeMs: 2500 },
     visual: {
       layout: 'barroom-hum',
       ornament: 'minimal',

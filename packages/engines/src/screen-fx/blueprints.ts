@@ -58,10 +58,10 @@ export const SCREEN_FX_BLUEPRINTS: GimmickBlueprint[] = [
       sound: false,
     },
     sampleProps: {
-      effect: 'spotlight',
+      effect: 'frost-creep',
       intensity: 0.6,
       durationMs: 3500,
-      caption: 'One light left.',
+      caption: 'Frost crept across the glass.',
     },
     visual: {
       layout: 'frost-creep',
@@ -92,10 +92,10 @@ export const SCREEN_FX_BLUEPRINTS: GimmickBlueprint[] = [
       sound: false,
     },
     sampleProps: {
-      effect: 'rain-streaks',
+      effect: 'crt-scanlines',
       intensity: 0.35,
       durationMs: 4000,
-      caption: 'Neon rain.',
+      caption: 'Signal dropping.',
     },
     visual: {
       layout: 'crt-scanlines',

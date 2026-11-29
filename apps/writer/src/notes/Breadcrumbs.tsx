@@ -2,6 +2,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { folderHref, routes } from '../routes.ts';
 import type { FolderRecord } from '../store/folders.ts';
 import { Press } from '../ui/Press.tsx';
@@ -9,12 +10,13 @@ import { Txt } from '../ui/Txt.tsx';
 import { hitSlopFor, MIN_TOUCH } from '../ui/a11y.ts';
 
 export function Breadcrumbs({ crumbs }: { crumbs: readonly FolderRecord[] }): ReactNode {
+  const { t } = useI18n();
   const go = (i: number): void => {
     const f = crumbs[i];
     if (!f) router.replace(routes.notes);
     else router.replace(folderHref(f.id, crumbs[i - 1]?.id ?? null));
   };
-  const trail = [{ id: 'root', title: 'Notes' }, ...crumbs];
+  const trail = [{ id: 'root', title: t('tab.notes') }, ...crumbs];
   return (
     <View
       style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}
@@ -32,7 +34,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: readonly FolderRecord[] }): Re
               <Press
                 wash={null}
                 accessibilityRole="button"
-                accessibilityLabel={`Go to ${c.title}`}
+                accessibilityLabel={t('note.goTo', { title: c.title })}
                 onPress={() => go(i)}
                 hitSlop={hitSlopFor(MIN_TOUCH, 32)}
                 style={{ minHeight: 32, justifyContent: 'center' }}

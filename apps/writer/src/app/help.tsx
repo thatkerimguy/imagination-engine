@@ -10,8 +10,8 @@ import { BackupSection, WhatsNewSection } from '../help/HelpSections.tsx';
 import {
   DEFAULT_LEGAL_BASE,
   legalUrl,
-  PRIVACY_SUMMARY,
-  TERMS_SUMMARY,
+  PRIVACY_KEY,
+  TERMS_KEY,
   type LegalPage,
 } from '../help/help-content.ts';
 import { LicensesSheet } from '../help/LicensesSheet.tsx';
@@ -79,10 +79,10 @@ export default function HelpScreen(): ReactNode {
         <View style={{ gap: space.xs }}>
           <SectionLabel>{t('help.legal')}</SectionLabel>
           <Txt variant="meta" color="inkSecondary">
-            {PRIVACY_SUMMARY}
+            {t(PRIVACY_KEY)}
           </Txt>
           <Txt variant="meta" color="inkSecondary">
-            {TERMS_SUMMARY}
+            {t(TERMS_KEY)}
           </Txt>
           <CardGroup>
             {LEGAL_ROWS.map((r) => {

@@ -1,6 +1,7 @@
 // "Promote to Novel Chapter": pick a novel, then a season; the note becomes its last chapter.
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { useRepoQuery } from '../store/context.tsx';
 import { ListRow } from '../ui/Page.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -14,6 +15,7 @@ export interface PromoteSheetProps {
 }
 
 export function PromoteSheet(p: PromoteSheetProps): ReactNode {
+  const { t, tn } = useI18n();
   const [novelId, setNovelId] = useState<string | null>(null);
   useEffect(() => {
     if (!p.visible) setNovelId(null);
@@ -26,14 +28,12 @@ export function PromoteSheet(p: PromoteSheetProps): ReactNode {
   return (
     <Sheet
       visible={p.visible}
-      title={novel ? novel.title : 'Promote to Novel Chapter'}
-      subtitle={novel ? 'Choose a season' : p.noteTitle}
+      title={novel ? novel.title : t('menu.promote')}
+      subtitle={novel ? t('note.chooseSeason') : p.noteTitle}
       onClose={p.onClose}
       testID="promote-sheet"
     >
-      {novels.data?.length === 0 ? (
-        <Txt color="inkSecondary">Create a novel first, then promote notes into it.</Txt>
-      ) : null}
+      {novels.data?.length === 0 ? <Txt color="inkSecondary">{t('note.noNovels')}</Txt> : null}
       <View>
         {novel
           ? seasons.data?.map((s, i, all) => (
@@ -49,7 +49,7 @@ export function PromoteSheet(p: PromoteSheetProps): ReactNode {
               <ListRow
                 key={n.id}
                 title={n.title}
-                subtitle={`${n.chapterCount} chapters`}
+                subtitle={tn('count.chapter', n.chapterCount)}
                 icon="book"
                 last={i === all.length - 1}
                 onPress={() => setNovelId(n.id)}

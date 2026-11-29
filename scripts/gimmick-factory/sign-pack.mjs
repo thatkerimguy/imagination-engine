@@ -1,6 +1,6 @@
 // `pnpm factory:sign` — offline Ed25519 signer. Builds every pack payload from sources, refuses
 // to sign anything that fails Gates 1-4, then writes dist/<packId>.knpack.json + dist/manifest.json.
-//   KN_PACK_SIGNING_KEY_HEX=<64 hex seed> KN_PACK_KEY_ID=prod-2026-01 node sign-pack.mjs
+//   KN_PACK_SIGNING_KEY_HEX=<64 hex seed> node sign-pack.mjs --key-id prod-2026-01 (or KN_PACK_KEY_ID)
 //   node sign-pack.mjs --dev-key        dev-2026-01 seed from <os tmpdir>/kn-pack-dev-2026-01.key
 // The private key is NEVER read from or written into the repository (docs/PACK-SIGNING.md).
 // Signing is deterministic: an unchanged payload keeps its publishedAt and signature byte-for-byte.
@@ -32,7 +32,10 @@ function signingKey(args) {
   }
   const seed = process.env.KN_PACK_SIGNING_KEY_HEX;
   if (!seed) throw new Error('Set KN_PACK_SIGNING_KEY_HEX (or pass --dev-key)');
-  return { keyId: process.env.KN_PACK_KEY_ID ?? 'prod-2026-01', seed: seed.trim() };
+  const flag = args.indexOf('--key-id');
+  const keyId =
+    (flag >= 0 ? args[flag + 1] : undefined) ?? process.env.KN_PACK_KEY_ID ?? 'prod-2026-01';
+  return { keyId, seed: seed.trim() };
 }
 
 const sameContent = (a, b) =>

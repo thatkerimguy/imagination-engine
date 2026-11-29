@@ -93,7 +93,7 @@ async function writerPass(browser, readerShots) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   try {
     await skipOnboarding(page);
-    // 03: Cue Picker with 100 gimmicks, the More overflow, FTS barometer.
+    // 03: Cue Picker with 100 gimmicks, the hub, FTS barometer.
     await page.goto(`${WRITER}novel/vertical-slice/chapter/s01/ch01`);
     const last = page.locator('textarea[data-testid^="prose-text-"]').last();
     await last.waitFor({ timeout: 20000 });
@@ -108,28 +108,23 @@ async function writerPass(browser, readerShots) {
       const b = await tid(id).boundingBox();
       return b && b.x >= sheetBox.x - 0.5 && b.x + b.width <= sheetBox.x + sheetBox.width + 0.5;
     };
-    const fixed = ['catalog-chip-all', 'catalog-chip-favorites', 'catalog-chip-more'];
-    const clippedChips = [];
-    for (const id of fixed) if (!(await inside(id))) clippedChips.push(id);
-    if (!clippedChips.length)
-      ok('All, Favorites and More (N) fully inside the sheet, 0 px clipped');
-    else fail(`Cue Picker chips clipped: ${clippedChips.join(', ')}`);
-    await tid('catalog-chip-more').click();
-    await tid('catalog-more-genres').waitFor({ timeout: 3000 });
-    const genreIds = await page
-      .locator('[data-testid^="catalog-chip-"]')
+    // Hub: genre + family cards, quick tiles and rows must sit fully inside the sheet.
+    await tid('catalog-hub').waitFor({ timeout: 5000 });
+    const hubIds = await page
+      .locator(
+        '[data-testid^="catalog-genre-card-"], [data-testid^="catalog-family-card-"], [data-testid^="catalog-hub-"]',
+      )
       .evaluateAll((ns) => ns.map((n) => n.dataset.testid));
     const clippedOpen = [];
-    for (const id of genreIds) if (!(await inside(id))) clippedOpen.push(id);
-    if (!clippedOpen.length) ok(`expanded genre grid: ${genreIds.length} chips, 0 clipped`);
-    else fail(`expanded genre chips clipped: ${clippedOpen.join(', ')}`);
+    for (const id of hubIds) if (!(await inside(id))) clippedOpen.push(id);
+    if (!clippedOpen.length) ok(`Cue Picker hub: ${hubIds.length} tiles, 0 px clipped`);
+    else fail(`Cue Picker hub tiles clipped: ${clippedOpen.join(', ')}`);
     const over = await page.evaluate(
       () => document.scrollingElement.scrollWidth - window.innerWidth,
     );
-    if (over <= 0) ok('More genre overflow open, 0 px page overflow at 360 dp');
+    if (over <= 0) ok('Cue Picker hub, 0 px page overflow at 360 dp');
     else fail(`Cue Picker overflow ${over}px`);
     const more = await page.screenshot();
-    await tid('catalog-chip-more').click();
     await tid('catalog-search').fill('barometer');
     await page.waitForTimeout(600);
     const hits = await page.locator('[data-testid^="blueprint-card-"]').count();
@@ -144,7 +139,8 @@ async function writerPass(browser, readerShots) {
     );
 
     // 04: Gimmick Packs sheet, then insert foia-memo and see it in Live Preview.
-    await tid('catalog-packs').click();
+    await tid('catalog-search-clear').click();
+    await tid('catalog-hub-packs').click();
     await tid('packs-sheet').waitFor({ timeout: 10000 });
     await page.getByText('8 packs · 100 gimmicks').waitFor({ timeout: 10000 });
     const verified = await page.getByText('Verified', { exact: true }).count();

@@ -1,67 +1,66 @@
 // Pure copy + data for Help & Legal (100% offline).
+import type { StringKey } from '../i18n/i18n.ts';
 import type { GlyphName } from '../ui/Glyph.tsx';
 
 export interface HelpCard {
   icon: GlyphName;
-  title: string;
-  body: string;
+  titleKey: StringKey;
+  bodyKey: StringKey;
 }
 
-export const MARKUP_ROWS: readonly { syntax: string; result: string }[] = [
-  { syntax: '**bold**', result: 'Bold' },
-  { syntax: '*italic*', result: 'Italic' },
-  { syntax: '++underline++', result: 'Underline' },
-  { syntax: '~~strike~~', result: 'Strikethrough' },
-  { syntax: '==highlight==', result: 'Highlight' },
+export const MARKUP_ROWS: readonly { syntax: string; resultKey: StringKey }[] = [
+  { syntax: '**bold**', resultKey: 'help.body.fmt.bold' },
+  { syntax: '*italic*', resultKey: 'help.body.fmt.italic' },
+  { syntax: '++underline++', resultKey: 'help.body.fmt.underline' },
+  { syntax: '~~strike~~', resultKey: 'help.body.fmt.strike' },
+  { syntax: '==highlight==', resultKey: 'help.body.fmt.highlight' },
 ];
 
-export const MARKUP_NOTE =
-  'Dialogue and scene breaks are their own blocks: add them from the Add block menu in the Chapter Editor.';
+export const MARKUP_NOTE_KEY: StringKey = 'help.body.markupNote';
 
 export const BACKUP_CARDS: readonly HelpCard[] = [
   {
     icon: 'hard-drive',
-    title: 'External backup folder',
-    body: 'On Android, link a folder in Settings › Backup & Restore. Your novels are mirrored there so they survive a phone change.',
+    titleKey: 'help.body.backup.folder.title',
+    bodyKey: 'help.body.backup.folder.body',
   },
   {
     icon: 'trash-2',
-    title: '30-day Trash',
-    body: 'Deleted items rest in Trash for 30 days. Restore them any time before then.',
+    titleKey: 'help.body.backup.trash.title',
+    bodyKey: 'help.body.backup.trash.body',
   },
   {
     icon: 'book-open',
-    title: 'EPUB 3 export',
-    body: 'Compile a novel into an EPUB 3 file for e-readers. Interactive cues become calm text.',
+    titleKey: 'help.body.backup.epub.title',
+    bodyKey: 'help.body.backup.epub.body',
   },
-  {
-    icon: 'globe',
-    title: 'Web publishing',
-    body: 'Publish a novel to a shareable link, and unpublish it whenever you like from the same screen.',
-  },
+  { icon: 'globe', titleKey: 'help.body.backup.web.title', bodyKey: 'help.body.backup.web.body' },
 ];
 
-export const WHATS_NEW: readonly string[] = [
-  'Welcome tour and this Help & Legal guide, both fully offline.',
-  'Backups to an external folder, plus a 30-day Trash.',
-  'EPUB 3 export and web publishing with takedown tools.',
-  'Large-screen layouts, hardware keyboard shortcuts and Calm Mode.',
+export const WHATS_NEW_KEYS: readonly StringKey[] = [
+  'help.body.new.1',
+  'help.body.new.2',
+  'help.body.new.3',
+  'help.body.new.4',
 ];
 
 export interface LicenseEntry {
+  /** Proper names / copyright lines stay verbatim; a key replaces the text where it is prose. */
   name: string;
+  nameKey?: StringKey;
   license: string;
   notice: string;
+  noticeKey?: StringKey;
 }
 
-export const OFL_NOTICE =
-  'Bundled fonts are licensed under the SIL Open Font License 1.1: free to use, embed and share with their copyright notices; they may not be sold on their own.';
+export const OFL_KEY: StringKey = 'help.body.ofl';
 
 export const LICENSES: readonly LicenseEntry[] = [
   {
     name: 'Lora, Merriweather, Literata, Crimson Pro, EB Garamond, Source Serif 4, Inter, Source Sans 3, Atkinson Hyperlegible, JetBrains Mono',
     license: 'SIL OFL 1.1',
     notice: 'Copyright their respective authors, distributed via Google Fonts.',
+    noticeKey: 'help.body.lic.fontsNotice',
   },
   {
     name: 'React Native, React',
@@ -74,19 +73,15 @@ export const LICENSES: readonly LicenseEntry[] = [
   { name: 'zod', license: 'MIT', notice: 'Copyright Colin McDonnell.' },
   {
     name: 'Three.js (web reader only)',
+    nameKey: 'help.body.lic.threeName',
     license: 'MIT',
     notice: 'Copyright three.js authors.',
   },
 ];
 
-export const MIT_SUMMARY =
-  'MIT: permission is granted, free of charge, to use, copy, modify and distribute the software, provided the copyright and permission notice are kept. The software is provided "as is", without warranty.';
-
-export const PRIVACY_SUMMARY =
-  'Your writing stays on this device. Nothing is uploaded unless you publish a novel yourself. No account is needed to read or write.';
-
-export const TERMS_SUMMARY =
-  'You own what you write and are responsible for what you publish. Published content must follow the publishing terms, and may be taken down if it does not.';
+export const MIT_KEY: StringKey = 'help.body.mit';
+export const PRIVACY_KEY: StringKey = 'help.body.privacy';
+export const TERMS_KEY: StringKey = 'help.body.terms';
 
 export type LegalPage = 'terms' | 'privacy' | 'takedown';
 

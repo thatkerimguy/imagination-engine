@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CoverImage } from '../components/CoverImage.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
-import type { Locale } from '../i18n/i18n.ts';
+import { formatNumber, tn, type Locale, type PluralBase } from '../i18n/i18n.ts';
 import { relativeTime } from '../library/relative-time.ts';
 import type { ItemMeta } from '../store/item-meta.ts';
 import { isRedacted } from '../store/unlock-session.ts';
@@ -18,13 +18,15 @@ import { KIND_META } from './kind-meta.ts';
 import type { NoteItem } from './use-notes-data.ts';
 
 export function itemMetaLine(item: NoteItem, locale: Locale = 'en', now = Date.now()): string {
+  const count = (base: PluralBase, n: number): string =>
+    tn(base, n, { n: formatNumber(n, locale) }, locale);
   const when = relativeTime(item.updatedAt, now, locale);
   if (item.kind === 'folder') {
     const n = item.count ?? 0;
-    return `${n} ${n === 1 ? 'item' : 'items'} · ${when}`;
+    return `${count('note.meta.items', n)} · ${when}`;
   }
   const w = item.words ?? 0;
-  return `${w.toLocaleString('en-US')} ${w === 1 ? 'word' : 'words'} · ${when}`;
+  return `${count('note.meta.words', w)} · ${when}`;
 }
 
 export interface NoteRowProps {

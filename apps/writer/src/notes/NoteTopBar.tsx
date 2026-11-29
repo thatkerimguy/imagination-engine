@@ -1,6 +1,7 @@
 // The note editor's slim top bar: Back, `118w · Saved`, Undo, Redo and the ⋯ menu.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { SaveStatus } from '../editor/SaveStatus.tsx';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { PopoverMenu, type MenuItem } from '../ui/PopoverMenu.tsx';
@@ -19,6 +20,7 @@ export interface NoteTopBarProps {
 }
 
 export function NoteTopBar({ draft, ...p }: NoteTopBarProps): ReactNode {
+  const { t, formatNumber } = useI18n();
   return (
     <TopBar
       scrolled={p.scrolled}
@@ -35,10 +37,13 @@ export function NoteTopBar({ draft, ...p }: NoteTopBarProps): ReactNode {
             alignSelf: 'flex-start',
           }}
           accessibilityRole="button"
-          accessibilityLabel={`${p.words} words. Open text analysis`}
+          accessibilityLabel={t('note.statsA11y', { n: formatNumber(p.words) })}
           testID="stats-pill"
         >
-          <Txt variant="meta" color="inkMuted">{`${p.words.toLocaleString('en-US')}w · `}</Txt>
+          <Txt
+            variant="meta"
+            color="inkMuted"
+          >{`${t('note.wordsShort', { n: formatNumber(p.words) })} · `}</Txt>
           <SaveStatus status={draft.status} />
         </Press>
       }
@@ -46,19 +51,19 @@ export function NoteTopBar({ draft, ...p }: NoteTopBarProps): ReactNode {
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <IconBtn
             icon="rotate-ccw"
-            accessibilityLabel="Undo"
+            accessibilityLabel={t('note.undo')}
             onPress={draft.undo}
             disabled={!draft.canUndo}
             testID="undo-button"
           />
           <IconBtn
             icon="rotate-cw"
-            accessibilityLabel="Redo"
+            accessibilityLabel={t('note.redo')}
             onPress={draft.redo}
             disabled={!draft.canRedo}
             testID="redo-button"
           />
-          <PopoverMenu items={p.menu} accessibilityLabel="More" testID="editor-menu" />
+          <PopoverMenu items={p.menu} accessibilityLabel={t('note.more')} testID="editor-menu" />
         </View>
       }
     />

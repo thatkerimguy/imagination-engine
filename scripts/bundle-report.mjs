@@ -1,14 +1,14 @@
-// Acceptance gate (OVERHAUL-04): the reader's initial JS must stay <= 16 KB gzipped (hard cap
-// 20 KB), three.js / cannon-es only in chunks reachable from the lazy bespoke-3d engine, every
-// non-3D engine chunk <= 6 KB, and zod in NO chunk.
+// Acceptance gate (OVERHAUL-04, tightened in 07B): the reader's initial JS must stay <= 13 KB
+// gzipped (CLAUDE.md §7), three.js / cannon-es only in chunks reachable from the lazy bespoke-3d engine, every
+// non-3D engine chunk <= 6 KB, and zod / @noble / signed .knpack.json in NO chunk.
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../apps/reader/dist/', import.meta.url));
-const BUDGET = 20 * 1024;
-const TARGET = 16 * 1024;
+const BUDGET = 13 * 1024;
+const TARGET = 13 * 1024;
 const ENGINE_BUDGET = 6 * 1024;
 const ENGINES =
   /^(frame-hud|chat-thread|text-alchemy|artifact-doc|tactile-reveal|telemetry-meter|kinetic-prose|margin-note|spatial-layout|screen-fx|particle-field|audio-bed|audio-stinger)-/;
@@ -95,6 +95,16 @@ const zod = maps('assets').filter((m) =>
 console.log(`
 Zod in reader chunks: ${zod.length ? '❌ ' + zod.join(', ') : 'none ✅'}`);
 if (zod.length) failed = true;
+// Pack signing / pack data belong to the Writer and factory, never the reader (CLAUDE.md §7).
+const signing = maps('assets').filter((m) =>
+  JSON.parse(readFileSync(join(DIST, m), 'utf8')).sources.some((src) =>
+    /[\\/]@noble[\\/]|\.knpack\.json$/.test(src),
+  ),
+);
+console.log(
+  `@noble / .knpack.json in reader chunks: ${signing.length ? '❌ ' + signing.join(', ') : 'none ✅'}`,
+);
+if (signing.length) failed = true;
 if (failed) {
   console.error('\nBundle budget failed.');
   process.exit(1);

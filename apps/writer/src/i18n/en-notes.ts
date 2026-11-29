@@ -30,4 +30,8 @@ export const enNotes = {
   'note.meta.items.other': '{{n}} items',
   'note.meta.words.one': '{{n}} word',
   'note.meta.words.other': '{{n}} words',
+  'note.untitled': 'Untitled note',
+  'editor.blankTitle': 'A blank page',
+  'editor.blankHint': 'Use the toolbar below to add prose, dialogue or a scene break.',
+  'editor.blankHintCues': 'Use the toolbar below to add prose, dialogue, a scene break or a gimmick.',
 } as const;

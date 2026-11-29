@@ -6,6 +6,7 @@ import type { Block } from '@kn/core';
 import { memo, useMemo, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ChapterStyles } from '../store/chapter-styles.ts';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { EmptyState } from '../ui/Page.tsx';
 import { BlockStrip } from './BlockStrip.tsx';
 import { BlockView, type BlockViewProps } from './BlockView.tsx';
@@ -49,9 +50,6 @@ export function isStandaloneProse(b: ProseBlock, styles: ChapterStyles): boolean
   return !!s && Object.entries(s).some(([k, v]) => k !== 'raw' && v !== undefined);
 }
 
-const emptyBody = (cues: boolean): string =>
-  `Use the toolbar below to add prose, dialogue${cues ? ', a scene break or a gimmick' : ' or a scene break'}.`;
-
 const AtomicRow = memo(function AtomicRow({
   onLayout,
   ...p
@@ -76,10 +74,7 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
   );
   tools.setRuns(runs);
 
-  if (blocks.length === 0)
-    return (
-      <EmptyState icon="edit-3" title="A blank page" body={p.emptyBody ?? emptyBody(includeCues)} />
-    );
+  if (blocks.length === 0) return <BlankPage body={p.emptyBody} cues={includeCues} />;
   return segments.map((seg) => {
     if (seg.kind === 'prose-run') {
       const forcedBlockId = seg.blockIds.find((id) => p.forcedSelection(id));
@@ -138,4 +133,10 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
       />
     );
   });
+}
+
+function BlankPage(p: { body?: string; cues: boolean }): ReactNode {
+  const { t } = useI18n();
+  const hint = p.body ?? t(p.cues ? 'editor.blankHintCues' : 'editor.blankHint');
+  return <EmptyState icon="edit-3" title={t('editor.blankTitle')} body={hint} />;
 }

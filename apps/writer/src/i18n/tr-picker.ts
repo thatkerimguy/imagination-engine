@@ -13,6 +13,7 @@ export const trPicker: Record<keyof typeof enPicker, string> = {
   'catalog.hub.packsMeta': '{{n}} doğrulandı',
   'catalog.hub.cardA11y': '{{label}}, {{n}} efekt',
   'catalog.back': 'Geri',
+  'catalog.searchAllTitle': 'Tüm efektlerde ara',
   'catalog.clearSearch': 'Aramayı temizle',
   'catalog.searchResults.one': '{{n}} sonuç',
   'catalog.searchResults.other': '{{n}} sonuç',

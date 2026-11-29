@@ -6,6 +6,7 @@ import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FolioNavRail } from '../components/FolioNavRail.tsx';
 import { FolioTabBar } from '../components/FolioTabBar.tsx';
+import { ensureCatalogSeeded } from '../gimmicks/catalog-seed.ts';
 import { useCrashReporting } from '../observability/reporter.ts';
 import { LockGate } from '../security/LockGate.tsx';
 import { I18nProvider, useI18n } from '../i18n/I18nProvider.tsx';
@@ -18,6 +19,7 @@ import { THEATER_BG } from '../ui/theater.ts';
 import { StackTopBar } from '../ui/TopBar.tsx';
 import { usesRail } from '../ui/layout-class.ts';
 import { useLayoutClass } from '../ui/use-layout-class.ts';
+import { runAfterInteractions } from '../ui/after-interactions.ts';
 import { useNavigationBarStyle } from '../ui/system-bars.ts';
 import { useReduceMotion } from '../ui/use-reduce-motion.ts';
 import { installWebFocusReset } from '../ui/web-focus.ts';
@@ -60,6 +62,14 @@ function ThemedStack(): ReactNode {
   const repo = useRepository();
   useEffect(() => {
     void recordActiveDayAsync(repo);
+  }, [repo]);
+  // Quiet post-boot warm-up (RN 0.88 has no InteractionManager): verify + seed the signed packs once first paint settles, so Insert
+  // Cue opens instantly. Same shared promise the Cue Picker awaits; full Ed25519 checks still run.
+  useEffect(() => {
+    const task = runAfterInteractions(() => {
+      ensureCatalogSeeded(repo.db).catch((e: unknown) => console.warn('[Packs] pre-warm failed', e));
+    });
+    return () => task.cancel();
   }, [repo]);
   const rail = usesRail(useLayoutClass());
   const reduced = useReduceMotion();

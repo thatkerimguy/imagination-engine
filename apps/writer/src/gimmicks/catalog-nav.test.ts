@@ -1,12 +1,15 @@
 import { ENGINE_IDS } from '@kn/core/gimmicks';
 import { DNA_ARCHETYPE_IDS, dnaCategoryOf } from '@kn/core/dna/archetypes';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { t } from '../i18n/i18n.ts';
 import {
+  backAction,
   backRoute,
   canGoBack,
   defaultCategory,
   familiesInRows,
   filterForRoute,
+  headerTitleKey,
   HUB,
   orderByIds,
   recallRoute,
@@ -100,5 +103,24 @@ describe('routes', () => {
     expect(recallRoute()).toEqual(HUB);
     rememberRoute({ page: 'recent' });
     expect(recallRoute()).toEqual({ page: 'recent' });
+  });
+});
+
+describe('sub-page global search header (OVERHAUL-06A)', () => {
+  const seals: CatalogRoute = { page: 'family', familyId: 'documents' };
+
+  it('flips a sub-page title to "Search all gimmicks" while a query is active', () => {
+    expect(headerTitleKey(seals, '')).toBe('catalog.family.documents');
+    expect(headerTitleKey(seals, 'barometer')).toBe('catalog.searchAllTitle');
+    expect(headerTitleKey(HUB, '  ')).toBe('catalog.title');
+    expect(t(headerTitleKey(seals, 'barometer'))).toBe('Search all gimmicks');
+    expect(t(headerTitleKey(seals, 'barometer'), undefined, 'tr')).toBe('Tüm efektlerde ara');
+  });
+
+  it('Back clears the search first and keeps the exact sub-page, then pops to the hub', () => {
+    expect(backAction(seals, 'barometer')).toBe('clear-search');
+    expect(backAction(seals, '')).toBe('hub');
+    expect(backAction(HUB, 'barometer')).toBe('clear-search');
+    expect(backAction(HUB, '')).toBe('close');
   });
 });

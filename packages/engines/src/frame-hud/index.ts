@@ -45,7 +45,8 @@ export const frameHudEngine: GimmickEngine = {
       el(
         'div',
         { class: c('hdr') },
-        classical ? null : el('i', { class: 'kn-status-dot', 'aria-hidden': 'true' }),
+        // Ceremonial cards carry the ◆ / arcana ornament instead: never a status dot under it.
+        ceremonial ? null : el('i', { class: 'kn-status-dot', 'aria-hidden': 'true' }),
         el('span', { class: c('htxt') }, header),
         ceremonial ? null : badgeEl,
       ),

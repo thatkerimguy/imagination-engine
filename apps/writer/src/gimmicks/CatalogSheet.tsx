@@ -12,12 +12,13 @@ import { Field } from '../ui/Field.tsx';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { radius, space, withAlpha } from '../ui/tokens.ts';
-import type { StringKey } from '../i18n/i18n.ts';
 import { useTheme } from '../ui/theme.tsx';
 import {
+  backAction,
   backRoute,
   canGoBack,
   defaultCategory,
+  headerTitleKey,
   recallRoute,
   rememberRoute,
   type CatalogRoute,
@@ -25,7 +26,6 @@ import {
 import { CatalogHub } from './CatalogHub.tsx';
 import { CatalogListPage } from './CatalogListPage.tsx';
 import { CatalogSearchView } from './CatalogSearchView.tsx';
-import { familyById } from './effect-families.ts';
 import { useCatalog } from './use-catalog.ts';
 import { PackManagerSheet } from '../packs/PackManagerSheet.tsx';
 
@@ -34,23 +34,6 @@ export interface CatalogSheetProps {
   novelId: string;
   onPick(bp: GimmickBlueprint): void;
   onClose(): void;
-}
-
-function pageTitle(route: CatalogRoute): StringKey {
-  switch (route.page) {
-    case 'genre':
-      return `catalog.genreTitle.${route.genre}` as StringKey;
-    case 'family':
-      return familyById(route.familyId).labelKey;
-    case 'favorites':
-      return 'catalog.hub.favorites';
-    case 'recent':
-      return 'catalog.hub.recent';
-    case 'all':
-      return 'catalog.hub.all';
-    default:
-      return 'catalog.title';
-  }
 }
 
 export function CatalogSheet(p: CatalogSheetProps): ReactNode {
@@ -82,22 +65,21 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
     if (p.visible) setRoute(recallRoute());
   }, [p.visible]);
   const searching = cat.text.trim().length > 0;
+  // Back clears a search first (landing on the exact sub-page it started from), then pops.
   const back = useCallback(() => {
-    cat.setText('');
-    go(backRoute());
-  }, [cat, go]);
-  const onRequestClose = useCallback(() => {
-    if (searching) cat.setText('');
-    else if (canGoBack(route)) go(backRoute());
+    const act = backAction(route, cat.text);
+    if (act === 'clear-search') cat.setText('');
+    else if (act === 'hub') go(backRoute());
     else p.onClose();
-  }, [searching, cat, route, go, p]);
+  }, [cat, route, go, p]);
+  const showBack = searching || canGoBack(route);
   const listProps = { dna, look, onInsert: insert, onToggleFavorite: toggleFavorite };
   const subtitle = searching
     ? tn('catalog.searchResults', cat.searchResults.length)
     : tn('catalog.items', route.page === 'hub' ? cat.total : pageCount);
 
   return (
-    <Modal visible={p.visible} transparent animationType="slide" onRequestClose={onRequestClose}>
+    <Modal visible={p.visible} transparent animationType="slide" onRequestClose={back}>
       <KeyboardAvoidingView
         style={styles.root}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -120,7 +102,7 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
           testID="catalog-sheet"
         >
           <View style={styles.header}>
-            {canGoBack(route) ? (
+            {showBack ? (
               <IconBtn
                 icon="arrow-left"
                 accessibilityLabel={t('catalog.back')}
@@ -128,9 +110,14 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
                 testID="catalog-back"
               />
             ) : null}
-            <View style={[styles.title, canGoBack(route) ? null : styles.titleFirst]}>
-              <Txt variant="heading" numberOfLines={2} accessibilityRole="header">
-                {t(pageTitle(route))}
+            <View style={[styles.title, showBack ? null : styles.titleFirst]}>
+              <Txt
+                variant="heading"
+                numberOfLines={2}
+                accessibilityRole="header"
+                testID="catalog-title"
+              >
+                {t(headerTitleKey(route, cat.text))}
               </Txt>
               <Txt variant="meta" color="inkSecondary" numberOfLines={1}>
                 {subtitle}

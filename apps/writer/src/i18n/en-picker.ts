@@ -12,6 +12,7 @@ export const enPicker = {
   'catalog.hub.packsMeta': '{{n}} verified',
   'catalog.hub.cardA11y': '{{label}}, {{n}} gimmicks',
   'catalog.back': 'Back',
+  'catalog.searchAllTitle': 'Search all gimmicks',
   'catalog.clearSearch': 'Clear search',
   'catalog.searchResults.one': '{{n}} result',
   'catalog.searchResults.other': '{{n}} results',

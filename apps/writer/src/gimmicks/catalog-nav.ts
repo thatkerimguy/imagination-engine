@@ -3,6 +3,7 @@
 // No React here; CatalogSheet owns a `CatalogRoute` in state and renders from these helpers.
 import { dnaCategoryOf, isDnaArchetypeId } from '@kn/core/dna/archetypes';
 import type { CatalogQuery } from '../db/port.ts';
+import type { StringKey } from '../i18n/strings-en.ts';
 import { CATALOG_LIMIT } from './catalog-model.ts';
 import {
   EFFECT_FAMILY_IDS,
@@ -59,6 +60,31 @@ export const canGoBack = (route: CatalogRoute): boolean => route.page !== 'hub';
 
 /** Every sub-page is one level deep, so Back always lands on the hub. */
 export const backRoute = (): CatalogRoute => HUB;
+
+/** Header title: an active query searches the whole catalog, so it never wears a sub-page name. */
+export function headerTitleKey(route: CatalogRoute, query: string): StringKey {
+  if (query.trim().length > 0) return 'catalog.searchAllTitle';
+  switch (route.page) {
+    case 'genre':
+      return `catalog.genreTitle.${route.genre}` as StringKey;
+    case 'family':
+      return familyById(route.familyId).labelKey;
+    case 'favorites':
+      return 'catalog.hub.favorites';
+    case 'recent':
+      return 'catalog.hub.recent';
+    case 'all':
+      return 'catalog.hub.all';
+    default:
+      return 'catalog.title';
+  }
+}
+
+/** Back (arrow or hardware): clear an active search first and stay on the sub-page. */
+export function backAction(route: CatalogRoute, query: string): 'clear-search' | 'hub' | 'close' {
+  if (query.trim().length > 0) return 'clear-search';
+  return canGoBack(route) ? 'hub' : 'close';
+}
 
 /** Same route with its sub-filter changed (no-op on routes without one). */
 export function withSubFilter(route: CatalogRoute, value: string): CatalogRoute {

@@ -8,6 +8,7 @@ import { enGimmicks } from './en-gimmicks.ts';
 import { enHelp } from './en-help.ts';
 import { enNotes } from './en-notes.ts';
 import { enPacks } from './en-packs.ts';
+import { enMetrics } from './en-metrics.ts';
 import { enPicker } from './en-picker.ts';
 import { enScreens } from './en-screens.ts';
 
@@ -22,6 +23,7 @@ export const en = {
   ...enHelp,
   ...enNotes,
   ...enPicker,
+  ...enMetrics,
 } as const;
 
 export type StringKey = keyof typeof en;

@@ -92,6 +92,42 @@ describe('05A frame-hud', () => {
   });
 });
 
+describe('06A centred bounty / tarot frame-hud', () => {
+  function mountLayout(layout: 'bounty' | 'tarot'): HTMLElement {
+    t = createTestContext('high');
+    const host = document.createElement('div');
+    document.body.append(host);
+    const base = BATCH_A.find((b) => b.id === 'system-notification')!;
+    const bp = { ...base, visual: { ...base.visual, layout } };
+    const res = resolveBlueprintProps(bp, {});
+    if (!res.ok) throw new Error(res.errors.join(';'));
+    frameHudEngine.mount(host, bp, res.props, t.ctx);
+    return host.firstElementChild as HTMLElement;
+  }
+  it.each(['bounty', 'tarot'] as const)('%s: no status dot under the ornament', (layout) => {
+    const d = mountLayout(layout);
+    expect(d.getAttribute('data-layout')).toBe(layout);
+    expect(d.querySelector('.kn-status-dot')).toBeNull();
+    t?.dispose();
+    t = null;
+  });
+  it('swaps the detached left rail for hairline dividers and hides any dot by CSS', () => {
+    for (const l of ['bounty', 'tarot']) {
+      const sel = `.kn-e-frame-hud[data-layout=${l}] .kn-e-frame-hud__line`;
+      expect(HUD_CSS).toContain(sel);
+      expect(HUD_CSS).toContain(`.kn-e-frame-hud[data-layout=${l}] .kn-status-dot`);
+    }
+    expect(HUD_CSS).toMatch(
+      /data-layout=tarot\] \.kn-e-frame-hud__line\{\s*border-left:none;padding-left:0;text-align:center;padding-block:5px;border-top:1px solid var\(--dna-rule\)\}/,
+    );
+    expect(HUD_CSS).toMatch(/data-layout=tarot\] \.kn-status-dot\{display:none\}/);
+  });
+  it('keeps the status dot on bar layouts', () => {
+    const d = mount(frameHudEngine, 'system-notification');
+    expect(d.querySelector('.kn-e-frame-hud__hdr .kn-status-dot')).not.toBeNull();
+  });
+});
+
 describe('05A chat-thread', () => {
   it('renders no channel meta unless one is named', () => {
     const d = mount(chatThreadEngine, 'sms-intercept', { encryption: 'open' });

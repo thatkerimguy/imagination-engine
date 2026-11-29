@@ -1,4 +1,4 @@
-// Compact kind filter strip for the Notes workspace: All | Notes | Characters | Locations | Lore.
+// Compact kind filter strip for the Notes workspace: All | Characters | Locations | Lore | Folders.
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
@@ -8,14 +8,17 @@ import { Press } from '../ui/Press.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { radius, space } from '../ui/tokens.ts';
 import { useTheme } from '../ui/theme.tsx';
-import { KIND_META, STORY_KINDS, type StoryKind } from './kind-meta.ts';
+import { KIND_META } from './kind-meta.ts';
+import { FILTER_VALUES, type KindFilterValue } from './note-filter.ts';
 
-export type KindFilterValue = 'all' | StoryKind;
+export type { KindFilterValue };
 
-const OPTIONS: readonly { value: KindFilterValue; labelKey: StringKey }[] = [
-  { value: 'all', labelKey: 'kinds.all' },
-  ...STORY_KINDS.map((k) => ({ value: k, labelKey: KIND_META[k].pluralKey })),
-];
+const labelKey = (v: KindFilterValue): StringKey =>
+  v === 'all' ? 'kinds.all' : v === 'folder' ? 'notes.filter.folders' : KIND_META[v].pluralKey;
+
+const OPTIONS: readonly { value: KindFilterValue; labelKey: StringKey }[] = FILTER_VALUES.map(
+  (value) => ({ value, labelKey: labelKey(value) }),
+);
 
 /** Pills are 32 dp tall; hitSlop grows the touch target to 48 dp without changing visuals. */
 const PILL_SLOP = hitSlopFor(64, 32);

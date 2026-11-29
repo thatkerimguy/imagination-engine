@@ -68,3 +68,23 @@ export function recentItems(input: RecentInput, limit = 5): RecentItem[] {
   ];
   return all.sort((a, b) => b.at - a.at).slice(0, limit);
 }
+
+/**
+ * The chapter behind the Library's `Continue writing` card: the most recently edited chapter
+ * (by `updatedAt`, ties keep the earlier input). Null when the author has no chapters. Pure.
+ */
+export function latestChapter(chapters: RecentInput['chapters']): RecentItem | null {
+  let best: RecentInput['chapters'][number] | null = null;
+  for (const c of chapters) if (!best || c.updatedAt > best.updatedAt) best = c;
+  if (!best) return null;
+  return {
+    id: best.id,
+    kind: 'chapter',
+    title: best.title,
+    book: best.book,
+    at: best.updatedAt,
+    locked: false,
+    novelId: best.novelId,
+    seasonId: best.seasonId,
+  };
+}

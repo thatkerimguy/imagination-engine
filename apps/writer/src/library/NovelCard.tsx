@@ -4,11 +4,12 @@ import { StyleSheet, View } from 'react-native';
 import { BookCoverThumb } from '../components/BookCoverThumb.tsx';
 import type { NovelSummary } from '../store/repository.ts';
 import { Press } from '../ui/Press.tsx';
-import { PopoverMenu, type MenuItem } from '../ui/PopoverMenu.tsx';
+import { PopoverMenu } from '../ui/PopoverMenu.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import { useTheme } from '../ui/theme.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
+import { novelMenuItems } from './novel-menu.ts';
 import { relativeTime } from './relative-time.ts';
 
 export function NovelCard({
@@ -26,27 +27,7 @@ export function NovelCard({
 }): ReactNode {
   const { colors } = useTheme();
   const { t, tn, locale, formatNumber } = useI18n();
-  const items: MenuItem[] = [
-    {
-      label: t('library.menu.export'),
-      icon: 'share',
-      onPress: onExport,
-      testID: `novel-export-${novel.id}`,
-    },
-    {
-      label: t('library.menu.settings'),
-      icon: 'settings',
-      onPress: onSettings,
-      testID: `novel-settings-${novel.id}`,
-    },
-    {
-      label: t('library.menu.trash'),
-      icon: 'trash-2',
-      destructive: true,
-      onPress: onDelete,
-      testID: `novel-delete-${novel.id}`,
-    },
-  ];
+  const items = novelMenuItems(t, novel.id, { onExport, onSettings, onDelete });
   const meta = [
     tn(`count.${novel.sectionLabel}`, novel.seasonCount),
     tn('count.chapter', novel.chapterCount),

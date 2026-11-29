@@ -63,7 +63,8 @@ function loadRecent(repo: NovelRepository): Promise<RecentItem[]> {
   });
 }
 
-async function readRecent(repo: NovelRepository): Promise<RecentItem[]> {
+/** Every visible (non-trashed) chapter with its book title; shared with the Library resume card. */
+export async function readChapterInputs(repo: NovelRepository): Promise<RecentInput['chapters']> {
   const chapters: RecentInput['chapters'] = [];
   const books = new Map<string, string>();
   const all = await repo.db.listNodes({ includeDeleted: true });
@@ -80,6 +81,11 @@ async function readRecent(repo: NovelRepository): Promise<RecentItem[]> {
       updatedAt: Date.parse(n.updatedAt) || 0,
     });
   }
+  return chapters;
+}
+
+async function readRecent(repo: NovelRepository): Promise<RecentItem[]> {
+  const chapters = await readChapterInputs(repo);
   const docs = (await listAllDocs(repo)).map((d) => ({
     id: d.id,
     title: d.title,

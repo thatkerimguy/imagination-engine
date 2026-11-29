@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, isAbsolute, relative, resolve } from 'node:path';
 
-const EXTS = new Set(['.ts', '.tsx', '.js', '.mjs', '.json', '.md']);
+const EXTS = new Set(['.ts', '.tsx', '.js', '.mjs', '.json', '.md', '.css']);
 const root = resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
 setTimeout(() => process.exit(0), 5000).unref();
 

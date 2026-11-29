@@ -38,3 +38,9 @@ apps/writer/.keystore/
 *.knkey
 kn-pack-*.key
 scripts/gimmick-factory/drafts/
+
+# Local visual atlas output (attached to handoffs, never committed).
+debug-audit/
+# Never commit private keys.
+*.key
+*.pem

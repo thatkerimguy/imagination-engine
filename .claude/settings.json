@@ -10,7 +10,15 @@
       "Read(**/*.keystore)",
       "Edit(**/*.keystore)",
       "Read(**/google-services.json)",
-      "Edit(**/google-services.json)"
+      "Edit(**/google-services.json)",
+      "Read(**/*.knkey)",
+      "Edit(**/*.knkey)",
+      "Read(**/*.key)",
+      "Edit(**/*.key)",
+      "Read(**/*.pem)",
+      "Edit(**/*.pem)",
+      "Read(**/*prod-2026*)",
+      "Edit(**/*prod-2026*)"
     ]
   },
   "hooks": {

@@ -23,7 +23,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['antiphonal', 'measured'],
     tags: ['epigraph', 'dual-voice', 'columns', 'poet', 'critic'],
     name: 'Dual-Voice Epigraph',
-    tagline: 'A poet and her critic quoted side by side, answering each other line for line.',
+    tagline: 'A poet and a critic quoted side by side, line against line.',
     fields: spatialFields,
     defaultProps: {
       layout: 'dual-pov',
@@ -60,7 +60,7 @@ export const PART_B: GimmickBlueprint[] = [
     tags: ['thesis', 'draft', 'revision', 'staggered', 'advisor'],
     name: 'Struck-Through Thesis',
     tagline:
-      'An abstract revised in the advisor’s red ink, each line stepping further from the claim.',
+      'An abstract revised in red ink, each line moving further from the claim.',
     fields: spatialFields,
     defaultProps: {
       layout: 'staggered-echo',
@@ -95,7 +95,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['doubtful', 'intimate'],
     tags: ['gaslight', 'memory', 'revision', 'narrator', 'recollection'],
     name: 'Unreliable Memory Revision',
-    tagline: 'A remembered afternoon that rewrites itself the moment the narrator is questioned.',
+    tagline: 'A remembered scene that rewrites itself when the narrator is questioned.',
     fields: alchemyFields,
     defaultProps: {
       mode: 'gaslight',
@@ -124,7 +124,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['quiet', 'orderly'],
     tags: ['dewey', 'checkout', 'typewriter', 'catalogue-card', 'due-date'],
     name: 'Dewey Checkout Card',
-    tagline: 'A catalogue card typed key by key: call number, borrower, and a date stamped late.',
+    tagline: 'A library card typed key by key: call number, borrower and a late stamp.',
     fields: proseFields,
     defaultProps: {
       text: 'Call no. 823.8 TRO. Borrower: Marguerite Ellis, Hall C, room 12. Due back by the fourteenth of May.',
@@ -149,7 +149,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['studious', 'sheltered'],
     tags: ['library', 'rain', 'reading-room', 'window', 'ambience'],
     name: 'Quiet Library Rain',
-    tagline: 'Rain on tall windows and a radiator ticking beyond the long study tables.',
+    tagline: 'Rain on windows and a ticking radiator in a library reading room.',
     fields: bedFields,
     defaultProps: {
       scene: 'rain-tin',
@@ -176,7 +176,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['gentle', 'final'],
     tags: ['library', 'bell', 'closing-time', 'desk-bell', 'chime'],
     name: 'Library Clock Chime',
-    tagline: 'A single desk bell and a distant clock striking five before the doors lock.',
+    tagline: 'A desk bell followed by a distant clock striking five.',
     fields: stingerFields,
     defaultProps: {
       foley: 'typewriter-bell',

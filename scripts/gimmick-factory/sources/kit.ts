@@ -68,3 +68,17 @@ export const look = (layout: string, over: Partial<BlueprintVisual> = {}): Bluep
   motionPreset: 'fade',
   ...over,
 });
+
+/** Optional tactile-reveal seal style (the Reader engine picks the cover art from this). */
+export const SEAL_FIELD: BlueprintFieldSpec = {
+  key: 'seal',
+  label: 'Seal style',
+  type: 'select',
+  optional: true,
+  options: [
+    { value: 'wax', label: 'Wax seal' },
+    { value: 'manila-string', label: 'Manila string' },
+    { value: 'pressed-vellum', label: 'Pressed vellum' },
+    { value: 'linen-flap', label: 'Linen flap' },
+  ],
+};

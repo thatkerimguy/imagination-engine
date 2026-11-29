@@ -10,4 +10,4 @@ export const SEED_MS_KEY = 'catalog/seed-ms';
 
 // prettier-ignore
 export const BUNDLED_PACK_STAMP =
-  '2:pack-litrpg-system@2.0.0#4bcf9b8d7436,pack-cyber-scifi@2.0.0#33439ef70b00,pack-fantasy-myth@2.0.0#a9124d7f56de,pack-horror-thriller@2.0.0#3659e1eebd7c,pack-mystery-noir@2.0.0#a21fcc8514dd,pack-historical-epistolary@2.0.0#762df745da3f,pack-literary-academic@2.0.0#0b66fe138178,pack-romance-cozy@2.0.0#80461c68d5c6';
+  '2:pack-litrpg-system@2.0.0#8e5b3ba51bd8,pack-cyber-scifi@2.0.0#750387e722a8,pack-fantasy-myth@2.0.0#af8bb7f8525a,pack-horror-thriller@2.0.0#fdfc74496fc1,pack-mystery-noir@2.0.0#86a64d946b30,pack-historical-epistolary@2.0.0#6e8aaacbf080,pack-literary-academic@2.0.0#7e56c2898d28,pack-romance-cozy@2.0.0#8b6d66ad2df8';

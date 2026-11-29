@@ -25,7 +25,7 @@ const SCIFI_A: GimmickBlueprint[] = [
     mood: ['clinical', 'tense'],
     tags: ['burn', 'orbit', 'delta-v', 'terminal'],
     name: 'Orbital Burn Advisory',
-    tagline: 'A flight-computer printout counting down to a burn nobody wants to make.',
+    tagline: 'A flight-computer printout counting down to an engine burn.',
     fields: HUD_FIELDS,
     defaultProps: {
       header: 'NAV ADVISORY 0417',
@@ -62,7 +62,7 @@ const SCIFI_A: GimmickBlueprint[] = [
     mood: ['claustrophobic', 'urgent'],
     tags: ['oxygen', 'airlock', 'eva', 'countdown'],
     name: 'Airlock O2 Telemetry',
-    tagline: 'Oxygen draining from a suit while the airlock cycles too slowly.',
+    tagline: 'An oxygen gauge draining while the airlock cycles.',
     fields: METER_FIELDS,
     defaultProps: {
       label: 'Suit O2 reserve',
@@ -101,7 +101,7 @@ const SCIFI_A: GimmickBlueprint[] = [
     mood: ['tense', 'terse'],
     tags: ['intercom', 'crew', 'bridge', 'comms'],
     name: 'Crew Intercom',
-    tagline: 'Clipped bulkhead-to-bulkhead calls as the hull starts to complain.',
+    tagline: 'Short intercom calls between bulkheads as the hull creaks.',
     fields: CHAT_FIELDS,
     defaultProps: {
       channel: 'Deck 4 to Bridge',
@@ -138,7 +138,7 @@ const SCIFI_A: GimmickBlueprint[] = [
     mood: ['clinical', 'ominous'],
     tags: ['black-box', 'recorder', 'redact', 'inquiry'],
     name: 'Redacted Black-Box Log',
-    tagline: 'A flight-recorder transcript with the last forty seconds struck out.',
+    tagline: 'A flight-recorder transcript with the last forty seconds blacked out.',
     fields: ALCHEMY_FIELDS,
     defaultProps: {
       mode: 'redact',

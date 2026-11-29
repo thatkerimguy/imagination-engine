@@ -14,7 +14,7 @@ export const SCIFI_B: GimmickBlueprint[] = [
     mood: ['calm', 'lonely'],
     tags: ['bridge', 'hum', 'reactor', 'night-watch'],
     name: 'Starship Bridge Hum',
-    tagline: 'Reactor drone, a relay ticking, and one sleeper breathing on a bench.',
+    tagline: 'A reactor drone, a ticking relay and slow breathing in the background.',
     fields: BED_FIELDS,
     defaultProps: {
       scene: 'starship-bridge',
@@ -46,7 +46,7 @@ export const SCIFI_B: GimmickBlueprint[] = [
     mood: ['urgent', 'fierce'],
     tags: ['alert', 'cockpit', 'pulse', 'klaxon'],
     name: 'Cockpit Red-Alert Pulse',
-    tagline: 'A slow red throb at the screen edges, one beat per klaxon.',
+    tagline: 'A slow red pulse at the screen edges, one beat per alarm.',
     fields: FX_FIELDS,
     defaultProps: {
       effect: 'blood-pulse',
@@ -77,7 +77,7 @@ export const SCIFI_B: GimmickBlueprint[] = [
     mood: ['wistful', 'bureaucratic'],
     tags: ['boarding-pass', 'manifest', 'ticket', 'transit'],
     name: 'Crew Boarding Pass',
-    tagline: 'A thermal-print manifest ticket for a ship that does not list a return.',
+    tagline: 'A thermal-printed boarding pass with no return leg listed.',
     fields: DOC_FIELDS,
     defaultProps: {
       docType: 'ticket',

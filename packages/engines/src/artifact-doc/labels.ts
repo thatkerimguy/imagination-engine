@@ -1,7 +1,13 @@
 // artifact-doc chrome strings (en / tr / es), keyed by the reader locale. Author text is never translated.
 import { readerLocale } from '../shared/i18n-reader.ts';
 
-const T = {
+interface DocLabels {
+  prev: string;
+  next: string;
+  page: (n: number, t: number) => string;
+}
+
+const T: Record<'en' | 'tr' | 'es', DocLabels> = {
   en: { prev: 'Previous', next: 'Next', page: (n: number, t: number) => `Page ${n} of ${t}` },
   tr: { prev: 'Önceki', next: 'Sonraki', page: (n: number, t: number) => `Sayfa ${n} / ${t}` },
   es: {
@@ -9,6 +15,6 @@ const T = {
     next: 'Siguiente',
     page: (n: number, t: number) => `Página ${n} de ${t}`,
   },
-} as const;
+};
 
-export const docLabels = (): (typeof T)['en'] => T[readerLocale()];
+export const docLabels = (): DocLabels => T[readerLocale()];

@@ -1,22 +1,50 @@
 // Field specs and export templates per engine for this pack (pure data, mirrors the props each
 // engine reads). Shared by the 4 grounded packs.
-import { list, multi, opts, select, sound, text } from './kit.ts';
+import { SEAL_FIELD, list, multi, opts, select, sound, text } from './kit.ts';
 import type { BlueprintExports, BlueprintFieldSpec } from './kit.ts';
 import type { BlueprintRecord } from '../../../packages/core/src/gimmicks/types.ts';
 
 export const v = (...values: string[]): string[] => values;
-export const num = (key: string, label: string, min: number, max: number, step: number, unit?: string) =>
-  ({ key, label, type: 'number', min, max, step, ...(unit ? { unit } : {}) }) as const;
+export const num = (
+  key: string,
+  label: string,
+  min: number,
+  max: number,
+  step: number,
+  unit?: string,
+) => ({ key, label, type: 'number', min, max, step, ...(unit ? { unit } : {}) }) as const;
 const detail = list('meta', 'Details', 'Detail', 6);
 
 export const docFields: BlueprintFieldSpec[] = [
-  select('docType', 'Document', v('dossier', 'diary', 'newsprint', 'ticket', 'contract')),
+  select(
+    'docType',
+    'Document',
+    v('dossier', 'diary', 'newsprint', 'ticket', 'contract', 'manifest-ledger', 'program-folio'),
+  ),
   text('referenceNo', 'Reference number'),
   text('stamp', 'Stamp', true),
   text('heading', 'Heading'),
   detail,
   list('body', 'Paragraphs', 'Paragraph', 8),
   text('signature', 'Signature', true),
+];
+
+/** Optional multi-page case file: each page is a heading plus body text. */
+export const docFieldsPaged: BlueprintFieldSpec[] = [
+  ...docFields,
+  {
+    key: 'pages',
+    label: 'File pages',
+    type: 'records',
+    optional: true,
+    minItems: 0,
+    maxItems: 5,
+    itemLabel: 'Page',
+    columns: [
+      { key: 'heading', label: 'Heading', type: 'text', optional: true },
+      { key: 'body', label: 'Page text', type: 'text' },
+    ],
+  },
 ];
 
 const DOC_BODY =
@@ -28,6 +56,22 @@ export const docExports = (paper = 'f4efe4', ink = '2a2620'): BlueprintExports =
   summary: '{{heading}}, {{referenceNo}}',
   epubXhtml: `<section class="kn-doc"><header><small>{{referenceNo}}</small><h3>{{heading}}</h3></header>${DOC_BODY}</section>`,
   royalRoadHtml: `<div style="background-color:#${paper};color:#${ink};border:1px solid #${ink};padding:10px"><p><small>{{referenceNo}}</small></p><p><b>{{heading}}</b></p>${DOC_BODY}</div>`,
+});
+
+/** Adds the optional `pages` loop to a document's four export templates. */
+export const withPages = (e: BlueprintExports): BlueprintExports => ({
+  transcript: `${e.transcript}
+{{#each pages}}{{heading}} {{body}}
+{{/each}}`,
+  summary: e.summary,
+  epubXhtml: e.epubXhtml.replace(
+    /<\/section>$/,
+    '{{#each pages}}<p><strong>{{heading}}</strong> {{body}}</p>{{/each}}</section>',
+  ),
+  royalRoadHtml: e.royalRoadHtml.replace(
+    /<\/div>$/,
+    '{{#each pages}}<p><b>{{heading}}</b> {{body}}</p>{{/each}}</div>',
+  ),
 });
 
 const MESSAGE_COLUMNS = [
@@ -93,6 +137,7 @@ export const revealFields: BlueprintFieldSpec[] = [
   { key: 'revealedTitle', label: 'Revealed title', type: 'text', maxLength: 60 },
   { key: 'revealedBody', label: 'Revealed text', type: 'list', minItems: 1, maxItems: 6 },
   select('mechanism', 'Mechanism', v('wax-seal', 'scratch-off', 'biometric-hold', 'fog-wipe')),
+  SEAL_FIELD,
   sound,
 ];
 export const revealExports: BlueprintExports = {
@@ -123,7 +168,9 @@ export const meterFields: BlueprintFieldSpec[] = [
       { key: 'max', label: 'Maximum', type: 'number' },
     ],
   },
-  select('style', 'Style', v('bars', 'countdown', 'ekg', 'radar', 'compass')),
+  select('style', 'Style', v('bars', 'countdown', 'ekg', 'radar', 'compass', 'dial')),
+  text('statusLabel', 'Badge when past threshold', true),
+  text('steadyLabel', 'Badge otherwise', true),
   sound,
 ];
 export const meterExports: BlueprintExports = {
@@ -135,4 +182,3 @@ export const meterExports: BlueprintExports = {
   royalRoadHtml:
     '<div style="border:1px solid #888;padding:8px"><p><b>{{label}}</b>: {{value}} {{unit}} <small>of {{max}}</small></p><ul>{{#each items}}<li>{{name}}: {{value}} / {{max}}</li>{{/each}}</ul></div>',
 };
-

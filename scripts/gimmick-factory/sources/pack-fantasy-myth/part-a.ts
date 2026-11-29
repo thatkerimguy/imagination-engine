@@ -25,7 +25,7 @@ export const FANTASY_A: GimmickBlueprint[] = [
     mood: ['solemn', 'awe'],
     tags: ['breakthrough', 'realm', 'cultivation', 'heaven'],
     name: 'Realm Breakthrough Decree',
-    tagline: 'Heaven records a cultivator crossing into a new realm, in jade script.',
+    tagline: 'A decree panel announcing a cultivator’s new realm in jade-green script.',
     fields: HUD_FIELDS,
     defaultProps: {
       header: 'Heaven Has Witnessed',
@@ -65,7 +65,7 @@ export const FANTASY_A: GimmickBlueprint[] = [
     mood: ['reverent', 'secretive'],
     tags: ['jade', 'slip', 'technique', 'inheritance'],
     name: 'Inscribed Jade Slip',
-    tagline: 'A technique slip pressed to the brow, readable only while the jade is warm.',
+    tagline: 'A jade technique slip with origin, grade and a warning on it.',
     fields: DOC_FIELDS,
     defaultProps: {
       docType: 'dossier',
@@ -102,7 +102,7 @@ export const FANTASY_A: GimmickBlueprint[] = [
     mood: ['regal', 'ominous'],
     tags: ['seal', 'wax', 'sovereign', 'edict'],
     name: 'Sovereign Wax Seal',
-    tagline: 'A dragon-stamped seal that cracks under the reader’s thumb.',
+    tagline: 'A dragon-stamped wax seal the reader presses to crack open.',
     fields: REVEAL_FIELDS,
     defaultProps: {
       prompt: 'The court courier will not meet your eyes. The seal bears five claws.',
@@ -139,7 +139,7 @@ export const FANTASY_A: GimmickBlueprint[] = [
     mood: ['focused', 'strained'],
     tags: ['qi', 'dantian', 'meridian', 'cultivation'],
     name: 'Dantian Qi Meridian',
-    tagline: 'Qi pooling in the lower dantian while three meridians strain at their limit.',
+    tagline: 'A qi gauge with three meridian bars and a strained or steady badge.',
     fields: METER_FIELDS,
     defaultProps: {
       label: 'Lower dantian qi',
@@ -153,10 +153,14 @@ export const FANTASY_A: GimmickBlueprint[] = [
         { name: 'Thrusting vessel', value: 41, max: 100 },
       ],
       style: 'bars',
+      statusLabel: 'STRAINED',
+      steadyLabel: 'STEADY',
       sound: false,
     },
     sampleProps: {
       label: 'Sea of qi',
+      statusLabel: 'STRAINED',
+      steadyLabel: 'STEADY',
       unit: 'zhu',
       value: 120,
       max: 400,
@@ -175,7 +179,7 @@ export const FANTASY_A: GimmickBlueprint[] = [
     mood: ['intimate', 'secretive'],
     tags: ['telepathy', 'sect', 'voice-sending', 'elder'],
     name: 'Sect Telepathy',
-    tagline: 'Spirit-sense messages that arrive in the skull without a sound.',
+    tagline: 'Silent spirit-sense messages shown as a chat thread.',
     fields: TELEPATHY_FIELDS,
     defaultProps: {
       channel: 'Spirit sense, Qinghe Sect',

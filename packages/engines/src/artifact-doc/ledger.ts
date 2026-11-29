@@ -9,7 +9,7 @@ export const splitCols = (row: string): string[] =>
   row
     .split(/\s\|\s|\t/)
     .map((s) => s.trim())
-    .filter((s, i, a) => s || a.length > 1);
+    .filter((s, _i, a) => s || a.length > 1);
 
 /** Ruled rows; the last column of a multi-column row is right-aligned mono figures. */
 export function ledgerRows(entries: readonly string[]): HTMLElement[] {

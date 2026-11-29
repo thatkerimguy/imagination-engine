@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // OVERHAUL-07B: multi-view cards, new doc types, dial gauge, seals, audio strips, contained sepia, cipher frame.
-import type { BlueprintProps, EngineTier, GimmickEngine } from '@kn/core/gimmicks';
+import type { BlueprintProps, BlueprintRecord, EngineTier, GimmickEngine } from '@kn/core/gimmicks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STARTER_BLUEPRINT_LIST } from './blueprints/index.ts';
 import { artifactDocEngine } from './artifact-doc/index.ts';
@@ -43,7 +43,7 @@ function gliding(root: HTMLElement): ReturnType<typeof vi.fn> {
   return animate;
 }
 
-const VIEWS = [
+const VIEWS: BlueprintRecord[] = [
   { label: 'Stats', lines: 'HP 10\nMP 4', badge: 'LV 1' },
   { label: 'Gear', lines: 'Sword\nShield' },
 ];
@@ -92,7 +92,11 @@ describe('frame-hud multi-view', () => {
 
 describe('artifact-doc 07B', () => {
   it('pages: Next / Previous and Page n of N', () => {
-    const pages = [{ body: 'one' }, { heading: 'Two', body: 'two' }, { body: 'three' }];
+    const pages: BlueprintRecord[] = [
+      { body: 'one' },
+      { heading: 'Two', body: 'two' },
+      { body: 'three' },
+    ];
     const root = mount(artifactDocEngine, { pages }, 'lite', 'police-dossier');
     const [prev, next] = [...root.querySelectorAll<HTMLButtonElement>('.kn-e-artifact-doc__pgbtn')];
     const pageno = root.querySelector('.kn-e-artifact-doc__pageno')!;

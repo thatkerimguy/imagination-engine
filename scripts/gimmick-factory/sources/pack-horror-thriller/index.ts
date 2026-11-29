@@ -27,7 +27,7 @@ const HORROR_A: GimmickBlueprint[] = [
     mood: ['dread', 'intimate'],
     tags: ['fog', 'wipe', 'glass', 'window'],
     name: 'Wipe Condensation Fog',
-    tagline: 'Drag a thumb across fogged glass and find out who is already outside.',
+    tagline: 'Wipe fogged glass with a thumb to reveal who is outside.',
     fields: REVEAL_FIELDS,
     defaultProps: {
       prompt: 'The bathroom mirror has fogged over, and you did not run the shower.',
@@ -56,7 +56,7 @@ const HORROR_A: GimmickBlueprint[] = [
     mood: ['isolated', 'desperate'],
     tags: ['shortwave', 'radio', 'distress', 'static'],
     name: 'Shortwave Distress Radio',
-    tagline: 'A hand-cranked radio relaying a voice that keeps repeating the wrong coordinates.',
+    tagline: 'A radio chat where a voice repeats the wrong coordinates.',
     fields: CHAT_FIELDS,
     defaultProps: {
       channel: 'Shortwave 6.2 MHz',
@@ -93,7 +93,7 @@ const HORROR_A: GimmickBlueprint[] = [
     mood: ['tense', 'barren'],
     tags: ['geiger', 'radiation', 'sweep', 'survey'],
     name: 'Geiger Radiation Sweep',
-    tagline: 'A radar sweep that lights up wherever the ground is quietly lethal.',
+    tagline: 'A radar sweep that lights up dangerous ground.',
     fields: METER_FIELDS,
     defaultProps: {
       label: 'Counter, cellar door',
@@ -132,7 +132,7 @@ const HORROR_A: GimmickBlueprint[] = [
     mood: ['bleak', 'quiet'],
     tags: ['ash', 'cinder', 'fallout', 'drift'],
     name: 'Ash and Cinder Drift',
-    tagline: 'Grey flakes sifting down over a town that burned weeks ago.',
+    tagline: 'Grey ash flakes falling over a burned town.',
     fields: PARTICLE_FIELDS,
     defaultProps: {
       preset: 'ash',
@@ -144,12 +144,12 @@ const HORROR_A: GimmickBlueprint[] = [
       fullBleed: false,
     },
     sampleProps: {
-      preset: 'embers',
+      preset: 'ash',
       density: 12,
       wind: -0.1,
       speed: 0.5,
       colorRole: 'warning',
-      caption: 'The last cinders went up like small wrong stars.',
+      caption: 'Fine grey ash covered the cars.',
     },
     visual: look('ash', { ornament: 'minimal', accentRole: 'neutral', borderStyle: 'none' }),
     exports: particleExports,

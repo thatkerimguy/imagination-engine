@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updatedAt": "2026-11-29T04:21:09Z",
+  "updatedAt": "2026-11-29T22:46:59Z",
   "packs": [
     {
       "packId": "pack-litrpg-system",
@@ -9,8 +9,8 @@
       "title": "LitRPG & System",
       "category": "speculative",
       "count": 14,
-      "bytes": 29179,
-      "sha256": "3d902cbbf03caba39d6d67b0b09f481bfdfba331c0e149798fa58f7766bbb151",
+      "bytes": 31509,
+      "sha256": "d1886ee6c734136f6d1951a6e02ab306dbd38b92bace48fd8b4b030a2ba0fa9a",
       "url": "./pack-litrpg-system.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -21,8 +21,8 @@
       "title": "Cyber & Sci-Fi",
       "category": "speculative",
       "count": 14,
-      "bytes": 28572,
-      "sha256": "a9bc1af622e040e5124823b52904f76f1f76591218a9f1509631abb7fb116acc",
+      "bytes": 28842,
+      "sha256": "a5bdb0eda8869f0848ee024614f5637a0aea6b5d559c4d783dabb191e8298cf6",
       "url": "./pack-cyber-scifi.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -33,8 +33,8 @@
       "title": "Fantasy & Myth",
       "category": "speculative",
       "count": 14,
-      "bytes": 29030,
-      "sha256": "453513e499cb760f9f4c94d2fdf4a1aafd7d00c3d48e073dc883276a9b89bad1",
+      "bytes": 29610,
+      "sha256": "88a8ee0e69fe3a6c3d8bbee019870ed921eb69ae3c9204f118423f1c721cddc2",
       "url": "./pack-fantasy-myth.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -45,8 +45,8 @@
       "title": "Horror & Thriller",
       "category": "speculative",
       "count": 12,
-      "bytes": 24730,
-      "sha256": "80e2ef7b2432dd7d1cc501de89a9b89228303b56d09b12813a9e2c2a4b002668",
+      "bytes": 25274,
+      "sha256": "141d0d2932545c4ea3b613bc089f4bba76f0dcce989c18230f902463b7503d4e",
       "url": "./pack-horror-thriller.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -57,8 +57,8 @@
       "title": "Mystery & Noir",
       "category": "grounded",
       "count": 12,
-      "bytes": 27243,
-      "sha256": "5922a5ccbd7b02228667ebc42ccce1dde814df79a25e8a5c8c7e4eda6a613758",
+      "bytes": 28932,
+      "sha256": "b368d27cc6cb8213ca00c5ff5bbe378e935b5b7fff952205792566f6f527f65a",
       "url": "./pack-mystery-noir.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -69,8 +69,8 @@
       "title": "Historical & Epistolary",
       "category": "grounded",
       "count": 12,
-      "bytes": 25623,
-      "sha256": "f0d542eb5b1ad657a7c04a7e5e6e3c50e6ed2b7307b9927b7e5a75a260e0bcd7",
+      "bytes": 26064,
+      "sha256": "8eee4b0c203031704d2b3ebffca73ba67d566f855037f60eea7266cc73645b25",
       "url": "./pack-historical-epistolary.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -81,8 +81,8 @@
       "title": "Literary & Academic",
       "category": "grounded",
       "count": 11,
-      "bytes": 22390,
-      "sha256": "1a923c764a7bdb51d4050635678f1a579f278c5b2d95cb0a498dcaf0b8e029bb",
+      "bytes": 22700,
+      "sha256": "052af65331d6f8d87c3bcb7522e72a64a789b416fb0c42337e561c5f13ea6813",
       "url": "./pack-literary-academic.knpack.json",
       "keyId": "dev-2026-01"
     },
@@ -93,8 +93,8 @@
       "title": "Romance & Cozy",
       "category": "grounded",
       "count": 11,
-      "bytes": 22979,
-      "sha256": "49e37148cc3c2beae9248215644dc7ae686576e9718d5c1e44d20e12db1cf9a9",
+      "bytes": 23572,
+      "sha256": "99f7ec84b49ab45069293570c2e3ef72c47d8d48a1525b12c6fd93535a59b5da",
       "url": "./pack-romance-cozy.knpack.json",
       "keyId": "dev-2026-01"
     }

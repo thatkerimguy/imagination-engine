@@ -22,7 +22,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['hushed', 'damp'],
     tags: ['mist', 'sea-fog', 'harbor', 'drift', 'morning'],
     name: 'Sea Mist',
-    tagline: 'Pale salt haze sliding in off the water and thinning around the lamps.',
+    tagline: 'Pale sea haze drifting across the page and thinning near the text.',
     fields: particleFields,
     defaultProps: {
       preset: 'snow',
@@ -80,7 +80,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['fond', 'faded'],
     tags: ['sepia', 'memory', 'photograph', 'fade', 'flashback'],
     name: 'Sepia Memory Fade',
-    tagline: 'The page warms to the tone of an old albumen print, then clears.',
+    tagline: 'The page tints sepia like an old photograph, then clears.',
     fields: fxFields,
     defaultProps: {
       effect: 'sepia-flash',
@@ -107,7 +107,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['curious', 'meticulous'],
     tags: ['survey', 'specimen', 'field-notes', 'naturalist', 'cataloguing'],
     name: 'Coastal Survey Specimen Note',
-    tagline: 'A naturalist card pinned beside the prose: where it was found, and at what tide.',
+    tagline: 'A naturalist card beside the prose noting where a specimen was found.',
     fields: noteFields,
     defaultProps: {
       anchorText: 'the sea-wrack',

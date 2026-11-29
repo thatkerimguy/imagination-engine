@@ -11,8 +11,21 @@ export const DIST_DIR = join(FACTORY_DIR, 'dist');
 export const PACK_VERSION = '2.0.0';
 
 const imp = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
+const { STARTER_PATCHES: patches } = await imp('scripts/gimmick-factory/sources/starter-overrides.ts');
 
 export const taxonomy = () => JSON.parse(readFileSync(join(FACTORY_DIR, 'taxonomy.json'), 'utf8'));
+
+/** Applies sources/starter-overrides.ts (sample/default fixes, extra fields) to a starter. */
+function patchStarter(b) {
+  const o = patches[b.id];
+  if (!o) return b;
+  return {
+    ...b,
+    fields: [...b.fields, ...(o.extraFields ?? [])],
+    defaultProps: { ...b.defaultProps, ...o.defaultProps },
+    sampleProps: { ...b.sampleProps, ...o.sampleProps },
+  };
+}
 
 /** Starter + grounded preview blueprints by id (from @kn/engines, the 04B source of truth). */
 async function starterMap() {
@@ -34,7 +47,7 @@ export async function loadPackDrafts({ only } = {}) {
     const fromStarters = p.starters.flatMap((id) => {
       const b = starters.get(id);
       if (!b) errors.push(`starter "${id}" not found in @kn/engines/blueprints`);
-      return b ? [{ ...b, genre: p.genre }] : [];
+      return b ? [{ ...patchStarter(b), genre: p.genre }] : [];
     });
     let authored = [];
     try {

@@ -23,7 +23,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['tender', 'sleepy'],
     tags: ['sms', 'late-night', 'texting', 'typing-dots', 'flirting'],
     name: 'Late-Night Text Thread',
-    tagline: 'Two people who should be asleep, and the pause before one finally says it.',
+    tagline: 'A late-night text thread with a long pause before the key message.',
     fields: chatFields,
     defaultProps: {
       channel: 'Noor',
@@ -60,7 +60,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['shy', 'rueful'],
     tags: ['unsent', 'draft', 'whisper', 'rewrite', 'confession'],
     name: 'Unsent Draft Rewrite',
-    tagline: 'The brave message she typed, and the polite one she actually sent.',
+    tagline: 'A typed message that rewrites into the polite one she actually sent.',
     fields: alchemyFields,
     defaultProps: {
       mode: 'whisper',
@@ -87,7 +87,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['hopeful', 'everyday'],
     tags: ['train-ticket', 'receipt', 'cafe', 'pocket-keepsake', 'platform'],
     name: 'Train Ticket and Cafe Receipt',
-    tagline: 'A punched ticket to Whitby and a receipt for two teas, kept in a coat pocket.',
+    tagline: 'A punched train ticket and a cafe receipt for two teas.',
     fields: docFields,
     defaultProps: {
       docType: 'ticket',
@@ -129,7 +129,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['warm', 'nervous'],
     tags: ['linen', 'envelope', 'scratch-off', 'flap', 'unsealed'],
     name: 'Unsealed Linen Envelope',
-    tagline: 'A cream linen envelope with the flap tucked, not glued. Rub the paper to read it.',
+    tagline: 'A linen envelope with a tucked flap. Rub the paper to read the letter.',
     fields: revealFields,
     defaultProps: {
       prompt: 'The flap was never licked. She had wanted him to read it.',
@@ -140,9 +140,11 @@ export const PART_A: GimmickBlueprint[] = [
         'I stand in the garden at six and pretend you are late.',
       ],
       mechanism: 'scratch-off',
+      seal: 'linen-flap',
       sound: true,
     },
     sampleProps: {
+      seal: 'linen-flap',
       prompt: 'Handwritten on the inside of the flap.',
       label: 'Rub to read',
       revealedTitle: 'P.S.',
@@ -166,7 +168,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['gentle', 'devoted'],
     tags: ['pressed-flower', 'seal', 'wax', 'violet', 'keepsake'],
     name: 'Pressed-Flower Seal',
-    tagline: 'A violet pressed under wax. Lift the seal and the letter beneath comes loose.',
+    tagline: 'A pressed violet sealed with wax. Lift it to read the letter beneath.',
     fields: revealFields,
     defaultProps: {
       prompt: 'A single violet, flat as a leaf, set in lilac wax.',
@@ -177,9 +179,11 @@ export const PART_A: GimmickBlueprint[] = [
         'Wait for me at the lych-gate on Sunday, after the bells.',
       ],
       mechanism: 'wax-seal',
+      seal: 'pressed-vellum',
       sound: true,
     },
     sampleProps: {
+      seal: 'pressed-vellum',
       prompt: 'Cornflower, pressed in a hymnal for ten years.',
       label: 'Lift the seal',
       revealedTitle: 'Still yours',

@@ -15,8 +15,8 @@ const BASE = 'http://localhost:4173/';
 export const SHEETS_DIR = join(ROOT, 'qa-shots-overhaul05', 'sheets');
 const PER_PAGE = 20;
 const THEMES = ['dark', 'light'];
-/** margin-note is an inline footnote anchor by design (one text line); every other card >= 36. */
-const minHeight = (engine) => (engine === 'margin-note' ? 20 : 36);
+/** margin-note is an inline footnote anchor (one text line, 20); bespoke-3d objects need room (110); others 36. */
+const minHeight = (engine) => (engine === 'margin-note' ? 20 : engine === 'bespoke-3d' ? 110 : 36);
 
 /** Per-card facts, measured in the page. */
 const measure = (page) =>

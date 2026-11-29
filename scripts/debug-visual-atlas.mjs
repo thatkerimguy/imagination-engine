@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable max-lines -- OVERHAUL-07B: standalone debug audit tool (capture + canvas + HTML report in one file); split tracked as debt in HANDOFF-OVERHAUL-07B. */
 /**
  * debug-visual-atlas.mjs — Live Project Visual Snapshot & Master Canvas Composer
  *

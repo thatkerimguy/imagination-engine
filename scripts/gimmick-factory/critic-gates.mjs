@@ -127,6 +127,20 @@ function gate2(bp, pack, variants) {
   return errs;
 }
 
+/** G3 (05A): sci-fi channel copy must not leak into packs whose genres have no ciphers. */
+const NO_SCIFI_PACKS = new Set([
+  'pack-fantasy-myth',
+  'pack-historical-epistolary',
+  'pack-romance-cozy',
+  'pack-literary-academic',
+]);
+const SCIFI_LEAK_RE = /AES-Q|ENCRYPTED/i;
+function sciFiLeak(bp, packId) {
+  if (!NO_SCIFI_PACKS.has(packId)) return [];
+  const props = `${JSON.stringify(bp.sampleProps ?? {})} ${JSON.stringify(bp.defaultProps ?? {})}`;
+  return SCIFI_LEAK_RE.test(props) ? ['G3: sci-fi copy (AES-Q / ENCRYPTED) leaks into props'] : [];
+}
+
 function gate4(bp) {
   const errs = [];
   for (const fmt of ['transcript', 'summary', 'royalRoadHtml', 'epubXhtml']) {
@@ -212,6 +226,7 @@ export function runStaticGates(drafts, tax) {
       if (EMOJI_RE.test(textBlob)) errs.push('G1: emoji in blueprint text/props (monochrome only)');
       errs.push(...gate2(bp, d.spec, tax.variants));
       for (const re of BANNED_SLOP) if (re.test(textBlob)) errs.push(`G3: banned cliche ${re}`);
+      errs.push(...sciFiLeak(bp, d.spec.packId));
       const tokens = tokenize(bp);
       const peers = byEngine.get(bp.engine) ?? [];
       for (const peer of peers) {

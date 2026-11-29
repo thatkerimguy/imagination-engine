@@ -36,7 +36,7 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
       footer: 'Marta is watching the road.',
       accentRole: 'warning',
     },
-    visual: look('decree', { borderStyle: 'double', motionPreset: 'stamp' }),
+    visual: look('system', { borderStyle: 'double', motionPreset: 'stamp' }),
     sound: { patch: 'seal-crack', gain: 0.5 },
     haptics: 'heavy',
     exports: blueBoxExports('[QUEST] '),

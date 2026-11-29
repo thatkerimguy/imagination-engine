@@ -29,7 +29,7 @@ export const esDnaPresets: Record<keyof typeof enDnaPresets, string> = {
   'dna.sub.celestial-ink': 'Tinta de cielo nocturno con muescas rúnicas',
   'dna.sub.cosmic-eldritch': 'Luz de vacío pálida y líneas dobles inquietas',
   'dna.sub.xianxia-jade': 'Jade frío, papel de arroz y sellos tallados',
-  'dna.sub.cozy-botanical': 'Verdes suaves, hojas prensadas y esquinas dulces',
+  'dna.sub.cozy-botanical': 'Verdes suaves, hojas prensadas y calma',
   'dna.sub.hard-scifi-orbital': 'Rejillas orbitales, miras y aleación fría',
   'dna.sub.wasteland-salvage': 'Óxido, remaches y chatarra con plantilla',
   'dna.sub.dark-academia': 'Piedra y láminas de archivo',

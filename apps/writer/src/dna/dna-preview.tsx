@@ -64,8 +64,8 @@ function Panel({ dna, theme }: { dna: BookVisualDna; theme: DnaTheme }): ReactNo
         </Txt>
         <Txt
           color={c['--dna-muted'] as `#${string}`}
-          style={{ fontFamily: fontFamilyFor(dna.typography.prose), fontSize: 13, lineHeight: 18 }}
-          numberOfLines={3}
+          style={{ fontFamily: fontFamilyFor(dna.typography.prose), fontSize: 12.5, lineHeight: 17 }}
+          testID={`dna-preview-prose-${theme}`}
         >
           {t('dna.sampleProse')}
         </Txt>

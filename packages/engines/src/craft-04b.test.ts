@@ -82,7 +82,7 @@ describe('04B archetypes: batch A', () => {
     expect(r.classList.contains('kn-arch-artifact')).toBe(true);
     const count = r.querySelector('.kn-e-text-alchemy__count')!;
     expect(count.textContent).toBe('0 / 3 revealed');
-    const bar = r.querySelector<HTMLButtonElement>('button[aria-pressed=false]')!;
+    const bar = r.querySelector<HTMLElement>('[role="button"][aria-pressed=false]')!;
     bar.click();
     expect(bar.getAttribute('aria-pressed')).toBe('true');
     expect(count.textContent).toBe('1 / 3 revealed');

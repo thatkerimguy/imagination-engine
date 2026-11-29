@@ -105,6 +105,7 @@ export function PresetCard(p: {
         color={c['--dna-ink'] as `#${string}`}
         numberOfLines={2}
         style={{ opacity: 0.7 }}
+        testID={`dna-sub-${p.id}`}
       >
         {sub}
       </Txt>

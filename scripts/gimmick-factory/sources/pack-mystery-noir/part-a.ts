@@ -107,7 +107,7 @@ export const PART_A: GimmickBlueprint[] = [
     defaultProps: {
       mode: 'redact',
       initialText:
-        'TO: [[Deputy Commissioner Aldous Penn]]. RE: the Linden Avenue pawnshop. Informant [[Source 14]] places the shipment at [[Dock 6, Thursday midnight]].',
+        'TO: [[Deputy Dir. K. Morrow]] — RE: the Linden Avenue pawnshop. Informant [[H. Vance]] places the shipment at [[Pier 4 Escrow Vault]].',
       alteredText: 'Released in part under FOIA request 88-0412. Exemption 7(D) applied.',
       hint: 'Tap a bar to lift it.',
     },

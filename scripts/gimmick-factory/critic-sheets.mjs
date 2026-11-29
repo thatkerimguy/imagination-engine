@@ -1,8 +1,10 @@
 // Gate 5 of the Quality Critic: batched 20-up Playwright renders of every pack at 360 px cells in
 // Dark AND Light, through the reader sandbox `?sheet=pack` route (pack injected at runtime, so no
 // blueprint enters a reader chunk). Needs `pnpm build` first. Per card it asserts 0 console /
-// page errors, 0 horizontal overflow and a non-collapsed height >= 36 px, and writes one contact
-// sheet per pack and theme to qa-shots-overhaul05/sheets/<packId>-<theme>.png.
+// page errors, 0 horizontal overflow and a non-collapsed height >= 36 px, plus three DOM-geometry
+// rules (05A): no artifact-doc stamp overlapping its heading / ref / meta, text-alchemy redaction
+// bars truly inline (never giant blocks), and the audio-bed status on a single line. Writes one
+// contact sheet per pack and theme to qa-shots-overhaul05/sheets/<packId>-<theme>.png.
 import { existsSync, mkdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -29,8 +31,43 @@ const measure = (page) =>
         const r = n.getBoundingClientRect();
         return r.width > 0 && r.right > cellBox.right + 1;
       });
+      const geo = [];
+      const overlap = (a, b) =>
+        a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+      // (a) artifact-doc stamp vs heading / ref / meta.
+      const stamp = card.querySelector('.kn-e-artifact-doc__stamp');
+      if (stamp && stamp.getBoundingClientRect().width > 0) {
+        const sr = stamp.getBoundingClientRect();
+        for (const sel of ['__heading', '__ref', '__meta']) {
+          const t = card.querySelector(`.kn-e-artifact-doc${sel}`);
+          const tr = t?.getBoundingClientRect();
+          if (tr && tr.width > 0 && overlap(sr, tr)) geo.push(`stamp overlaps ${sel}`);
+        }
+      }
+      // (b) text-alchemy redaction bars: display inline (not a button box) and never a giant block.
+      for (const bar of card.querySelectorAll('.kn-e-text-alchemy__bar')) {
+        const cs = getComputedStyle(bar);
+        const lh = parseFloat(cs.lineHeight) || 22;
+        const h = bar.getBoundingClientRect().height;
+        if (cs.display !== 'inline' || bar.tagName === 'BUTTON') {
+          geo.push(`redaction bar ${bar.tagName.toLowerCase()} display=${cs.display}`);
+        }
+        if (h > lh * 2.5) geo.push(`redaction bar too tall (${Math.round(h)}px)`);
+      }
+      // (c) audio-bed status ("sound off" / "crossfade 4 s") on one line.
+      const st = card.querySelector('.kn-e-audio-bed__status');
+      if (st && st.textContent) {
+        const lh = parseFloat(getComputedStyle(st).lineHeight) || 18;
+        const h = st.getBoundingClientRect().height;
+        if (h > lh * 1.45) geo.push(`audio status wrapped (${Math.round(h)}px)`);
+      }
+      const geoTargets = card.querySelectorAll(
+        '.kn-e-artifact-doc__stamp,.kn-e-text-alchemy__bar,.kn-e-audio-bed__status',
+      ).length;
       return {
         id: slot.dataset.sheetSlot,
+        geo,
+        geoTargets,
         scroll: card.scrollWidth,
         client: card.clientWidth,
         engine: card.dataset?.engine ?? '',
@@ -64,6 +101,7 @@ export async function runSheets({ only, outDir = SHEETS_DIR } = {}) {
   const browser = await chromium.launch();
   let bad = 0;
   let renders = 0;
+  let geoChecked = 0;
   try {
     const page = await browser.newPage({ viewport: { width: 1560, height: 900 } });
     const errors = [];
@@ -92,13 +130,18 @@ export async function runSheets({ only, outDir = SHEETS_DIR } = {}) {
           await page.waitForTimeout(1200);
           const cards = await measure(page);
           const failed = cards.filter(
-            (c) => c.scroll > c.client + 1 || c.spill || c.height < minHeight(c.engine),
+            (c) =>
+              c.scroll > c.client + 1 ||
+              c.spill ||
+              c.height < minHeight(c.engine) ||
+              c.geo.length > 0,
           );
           renders += cards.length;
+          geoChecked += cards.filter((c) => c.geoTargets > 0).length;
           for (const c of failed) {
             bad++;
             console.error(
-              `❌ G5 ${d.spec.packId}/${theme} ${c.id}: scroll ${c.scroll}/${c.client}, spill ${c.spill}, h ${Math.round(c.height)}`,
+              `❌ G5 ${d.spec.packId}/${theme} ${c.id}: scroll ${c.scroll}/${c.client}, spill ${c.spill}, h ${Math.round(c.height)}${c.geo.length ? `, ${c.geo.join('; ')}` : ''}`,
             );
           }
           for (const e of errors) {
@@ -122,6 +165,8 @@ export async function runSheets({ only, outDir = SHEETS_DIR } = {}) {
     await browser.close();
     stop();
   }
-  console.log(`Gate 5: ${renders} renders at 360 px (dark + light), ${bad} problem(s)`);
+  console.log(
+    `Gate 5: ${renders} renders at 360 px (dark + light), ${geoChecked} with stamp / redaction / audio geometry checks, ${bad} problem(s)`,
+  );
   return bad;
 }

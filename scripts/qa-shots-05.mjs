@@ -1,14 +1,11 @@
-// OVERHAUL-05 QA pack (5 PNGs) with automated gates. Needs `pnpm build`, `pnpm build:preview-bundle`,
-// `pnpm writer:export` and `node scripts/gimmick-factory/critic.mjs` (Gate 5 sheets) first.
-// Usage: node scripts/qa-shots-05.mjs [--shots <dir>]
-//   01 / 02 speculative / grounded pack contact sheets (Dark | Light) from Gate 5
-//   03 Writer Cue Picker: "100 gimmicks", More genre overflow open | FTS "barometer"
-//   04 Gimmick Packs sheet (8 verified packs) | a newly authored grounded cue (foia-memo) in Live Preview
-//   05 04B polish: grouped ornament tabs + Dark Academia subtitle | cooled grounded light headers |
-//      lifted dark felt dice plaque
+// OVERHAUL-05/05A QA pack (5 uncropped PNGs) + gates. Needs `pnpm build`, `pnpm build:preview-bundle`,
+// `pnpm writer:export` and `pnpm factory:critic` (Gate 5 sheets). Usage: node scripts/qa-shots-05.mjs
+// [--shots <dir>]. 01/02 pack contact sheets · 03 Cue Picker More grid | FTS · 04 Packs | foia-memo
+// preview · 05 DNA Studio preview + presets | ornament tabs | grounded light headers | felt plaque
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
+import { dnaTruncationGate, shotAround, stitch } from './lib/qa-stitch.mjs';
 import { serveSpa } from './lib/spa-server.mjs';
 import { skipOnboarding } from './lib/writer-fixtures.mjs';
 import { startPreviewServer } from './smoke-server.mjs';
@@ -31,25 +28,6 @@ const WRITER = 'http://127.0.0.1:8099/';
 const fail = (m) => ((process.exitCode = 1), console.error(`❌ ${m}`));
 const ok = (m) => console.log(`✅ ${m}`);
 const errors = [];
-
-/** Lays PNG buffers side by side at a common height (scratch tab, dark matte). */
-async function stitch(browser, bufs, path, height = 900) {
-  const tab = await browser.newPage({ deviceScaleFactor: 1 });
-  await tab.setViewportSize({ width: 2400, height: height + 32 });
-  const imgs = bufs.map(
-    (b) => `<img src="data:image/png;base64,${b.toString('base64')}" style="height:${height}px">`,
-  );
-  await tab.setContent(
-    `<body style="margin:0;padding:16px;display:inline-flex;gap:16px;background:#0b0c10">${imgs.join('')}</body>`,
-  );
-  await tab.waitForTimeout(300);
-  const box = await tab.locator('body').boundingBox();
-  await tab.screenshot({
-    path,
-    clip: { x: 0, y: 0, width: Math.ceil(box.width), height: height + 32 },
-  });
-  await tab.close();
-}
 
 const sheet = (name) => readFileSync(join(SHEETS, `${name}.png`));
 
@@ -77,21 +55,24 @@ async function readerPass(browser) {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-    for (const [name, theme] of [
-      ['grounded', 'light'],
-      ['arch', 'dark'],
-    ]) {
-      await page.goto(`${BASE}sandbox/?sheet=${name}&theme=${theme}&tier=high&dna=noir-rain`);
-      await page.locator('body[data-ready]').waitFor({ timeout: 90000 });
-      await page.waitForTimeout(1500);
-      shots.push(await page.screenshot({ fullPage: true }));
-    }
-    const felt = await page.evaluate(() => {
-      const n = document.querySelector('[data-plaque=felt]');
-      return n ? getComputedStyle(n).borderTopColor : '';
-    });
+    // Panel 3: cooled grounded light headers, both DNA rows (Literary Folio + Domestic Tension).
+    await page.setViewportSize({ width: 1600, height: 1750 });
+    await page.goto(`${BASE}sandbox/?sheet=grounded&theme=light&tier=high&dna=noir-rain`);
+    await page.locator('body[data-ready]').waitFor({ timeout: 90000 });
+    await page.waitForTimeout(1500);
+    shots.push(await page.screenshot());
+    await page.setViewportSize({ width: 1600, height: 900 });
+    // Panel 4: lifted dark felt dice plaque, cropped around the plaque.
+    await page.goto(`${BASE}sandbox/?sheet=arch&theme=dark&tier=high&dna=noir-rain`);
+    await page.locator('body[data-ready]').waitFor({ timeout: 90000 });
+    await page.waitForTimeout(1500);
+    const plaque = page.locator('[data-plaque=felt]').first();
+    const felt = (await plaque.count())
+      ? await plaque.evaluate((n) => getComputedStyle(n).borderTopColor)
+      : '';
     if (felt) ok(`dark felt plaque hairline border ${felt}`);
     else fail('no felt plaque on the arch sheet');
+    shots.push(felt ? await shotAround(page, plaque, 40) : await page.screenshot());
     await page.close();
   } finally {
     stop();
@@ -122,8 +103,26 @@ async function writerPass(browser, readerShots) {
     await tid('catalog-sheet').waitFor({ timeout: 10000 });
     await page.getByText('100 gimmicks').waitFor({ timeout: 15000 });
     ok('Cue Picker shows "100 gimmicks"');
+    const sheetBox = await tid('catalog-sheet').boundingBox();
+    const inside = async (id) => {
+      const b = await tid(id).boundingBox();
+      return b && b.x >= sheetBox.x - 0.5 && b.x + b.width <= sheetBox.x + sheetBox.width + 0.5;
+    };
+    const fixed = ['catalog-chip-all', 'catalog-chip-favorites', 'catalog-chip-more'];
+    const clippedChips = [];
+    for (const id of fixed) if (!(await inside(id))) clippedChips.push(id);
+    if (!clippedChips.length)
+      ok('All, Favorites and More (N) fully inside the sheet, 0 px clipped');
+    else fail(`Cue Picker chips clipped: ${clippedChips.join(', ')}`);
     await tid('catalog-chip-more').click();
     await tid('catalog-more-genres').waitFor({ timeout: 3000 });
+    const genreIds = await page
+      .locator('[data-testid^="catalog-chip-"]')
+      .evaluateAll((ns) => ns.map((n) => n.dataset.testid));
+    const clippedOpen = [];
+    for (const id of genreIds) if (!(await inside(id))) clippedOpen.push(id);
+    if (!clippedOpen.length) ok(`expanded genre grid: ${genreIds.length} chips, 0 clipped`);
+    else fail(`expanded genre chips clipped: ${clippedOpen.join(', ')}`);
     const over = await page.evaluate(
       () => document.scrollingElement.scrollWidth - window.innerWidth,
     );
@@ -182,19 +181,24 @@ async function writerPass(browser, readerShots) {
       1600,
     );
 
-    // 05: grouped ornament picker + untruncated Dark Academia subtitle.
+    // 05: untruncated LIVE BOOK PREVIEW + preset subtitles (all 3 tabs, 390 dp), ornament tabs.
+    await page.setViewportSize({ width: 390, height: 1100 });
     await page.goto(`${WRITER}novel/vertical-slice/visual-dna`);
     await tid('dna-studio').waitFor({ timeout: 15000 });
-    await tid('dna-cat-genre').click();
+    await dnaTruncationGate(page, ok, fail);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
-    const sub = page.getByText('Candlelit stone & archival plates');
-    await sub.scrollIntoViewIfNeeded();
-    const clipped = await sub.evaluate(
-      (n) => n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1,
-    );
-    if (!clipped) ok('Dark Academia subtitle untruncated');
-    else fail('Dark Academia subtitle still truncated');
-    const presets = await page.screenshot();
+    const studioTop = await tid('dna-studio').boundingBox();
+    const academia = await tid('dna-archetype-dark-academia').boundingBox();
+    const presets = await page.screenshot({
+      fullPage: true,
+      clip: {
+        x: 0,
+        y: 0,
+        width: 390,
+        height: Math.max(800, Math.ceil(academia.y + academia.height - studioTop.y + 80)),
+      },
+    });
     const picker = tid('dna-ornament-picker');
     await picker.scrollIntoViewIfNeeded();
     await tid('dna-orn-tab-grounded').click();

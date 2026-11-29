@@ -7,10 +7,13 @@ import { signalBars } from './signal.ts';
 import { CSS } from './styles.ts';
 
 const LAYOUTS = ['cyber-link', 'sms', 'telepathy', 'intercom'] as const;
+// Channel meta labels. Rendered ONLY when the blueprint/props name one: no sci-fi fallback (05A).
 const ENC: Record<string, string> = {
   'aes-q': 'AES-Q ENCRYPTED',
   open: 'OPEN CHANNEL',
   spoofed: 'SIGNAL SPOOFED',
+  jade: 'JADE TRANSMISSION',
+  none: '',
 };
 const GLYPHS = '#%&@$*+=?<>/';
 const ARCH = {
@@ -32,14 +35,15 @@ export const chatThreadEngine: GimmickEngine = {
     injectEngineStyle('chat-thread', CSS);
     const layout = variantOf(blueprint, props, 'layout', LAYOUTS);
     const channel = propText(props, 'channel');
-    const enc = propText(props, 'encryption', 'open');
+    const enc = propText(props, 'encryption').trim();
+    const metaText = (ENC[enc] ?? enc).trim();
     const gap = Math.max(0.4, propNumber(props, 'lineDelay', 1.2)) * 1000;
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout,
       archetype: ARCH[layout],
       label: channel,
     });
-    root.dataset.enc = enc;
+    if (enc) root.dataset.enc = enc;
     const messages = propRecords(props, 'messages').map((m) => ({
       sender: String(m.sender ?? ''),
       text: String(m.text ?? ''),
@@ -70,7 +74,7 @@ export const chatThreadEngine: GimmickEngine = {
         { class: c('hdr') },
         layout === 'sms' ? signalBars() : null,
         el('span', { class: c('chan') }, channel),
-        el('span', { class: c('enc') }, ENC[enc] ?? enc),
+        metaText ? el('span', { class: c('enc') }, metaText) : null,
       ),
       list,
     );

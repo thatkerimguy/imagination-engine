@@ -77,6 +77,11 @@ export const CHAT_FIELDS: BlueprintFieldSpec[] = [
   sound,
 ];
 
+/** Xianxia telepathy: a diegetic channel seal instead of sci-fi encryption labels (05A). */
+export const TELEPATHY_FIELDS: BlueprintFieldSpec[] = CHAT_FIELDS.map((f) =>
+  f.key === 'encryption' ? select('encryption', 'Channel seal', ['jade', 'none']) : f,
+);
+
 export const chatExports = (lead = ''): BlueprintExports => ({
   transcript: `${lead}[{{channel}}]\n{{#each messages}}{{sender}}: {{text}}\n{{/each}}`,
   summary: 'Thread on {{channel}}',

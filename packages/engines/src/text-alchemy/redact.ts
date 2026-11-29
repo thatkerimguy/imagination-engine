@@ -1,5 +1,7 @@
 // redact: peelable ink bars inside an archival exhibit frame, with a live "n / N revealed" counter
 // and a Re-redact control. Bars keep `color: transparent !important` until aria-pressed="true".
+// Bars are `span[role=button]`, not `<button>`: a button always lays out as inline-block, so a
+// multi-word phrase became one giant block. A true inline span wraps with the prose (05A).
 import { actionButton, el } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { isStill } from '../shared/kit.ts';
@@ -26,13 +28,7 @@ export function redact(e: AlchemyEnv): ModeRun {
   e.initial.split(/\[\[(.+?)\]\]/g).forEach((part, i) => {
     if (i % 2 === 0) return void (part && para.append(part));
     if (still) return void para.append(el('span', { class: c('rev') }, part));
-    const bar = actionButton(
-      rt('revealRedacted'),
-      () => open(bar, part, false),
-      e.ctx.signal,
-      { class: c('bar'), 'aria-pressed': 'false' },
-      part,
-    );
+    const bar = inlineBar(part, () => open(bar, part, false), e.ctx.signal);
     bars.push({ bar, phrase: part });
     para.append(bar);
   });
@@ -65,4 +61,30 @@ export function redact(e: AlchemyEnv): ModeRun {
       e.body.querySelector(`.${c('exhibit')}`)?.remove();
     },
   };
+}
+
+/** Keyboard-operable inline toggle: Enter / Space / click activate, exactly like a button. */
+function inlineBar(phrase: string, onActivate: () => void, signal: AbortSignal): HTMLElement {
+  const bar = el(
+    'span',
+    {
+      class: c('bar'),
+      role: 'button',
+      tabindex: 0,
+      'aria-pressed': 'false',
+      'aria-label': rt('revealRedacted'),
+    },
+    phrase,
+  );
+  bar.addEventListener('click', onActivate, { signal });
+  bar.addEventListener(
+    'keydown',
+    (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      onActivate();
+    },
+    { signal },
+  );
+  return bar;
 }

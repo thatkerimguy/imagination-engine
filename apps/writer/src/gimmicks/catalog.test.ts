@@ -47,16 +47,16 @@ describe('catalog model', () => {
     expect(chips.find((c) => c.id === 'horror')?.count).toBe(3);
     expect(chips.at(-1)).toEqual({ id: 'zeta', count: 1 });
   });
-  it('keeps 6 genres inline and moves the rest behind More (active stays visible)', () => {
+  it('keeps 4 genres inline and moves the rest behind More (active stays visible)', () => {
     const facets = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((genre) => ({ genre, count: 2 }));
     const chips = genreChips(facets, 18, 0).filter((c) => c.count !== 0 || c.id === FAVORITES);
     const { row, overflow } = splitGenreChips(chips, ALL);
-    expect(row.map((c) => c.id)).toEqual([ALL, FAVORITES, 'a', 'b', 'c', 'd', 'e', 'f']);
-    expect(overflow.map((c) => c.id)).toEqual(['g', 'h', 'i']);
+    expect(row.map((c) => c.id)).toEqual([ALL, FAVORITES, 'a', 'b', 'c', 'd']);
+    expect(overflow.map((c) => c.id)).toEqual(['e', 'f', 'g', 'h', 'i']);
     const pinned = splitGenreChips(chips, 'h');
     expect(pinned.row.at(-1)?.id).toBe('h');
-    expect(pinned.overflow.map((c) => c.id)).toEqual(['g', 'i']);
-    expect(splitGenreChips(chips.slice(0, 9), ALL).overflow).toEqual([]);
+    expect(pinned.overflow.map((c) => c.id)).toEqual(['e', 'f', 'g', 'i']);
+    expect(splitGenreChips(chips.slice(0, 7), ALL).overflow).toEqual([]);
   });
   it('builds queries', () => {
     expect(catalogQuery(' ', ALL, [])).toEqual({ limit: 1500 });

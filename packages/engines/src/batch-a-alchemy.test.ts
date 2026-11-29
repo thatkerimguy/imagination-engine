@@ -53,14 +53,14 @@ describe('text-alchemy', () => {
 
   it('redact bars peel on click and show final text when reduced', () => {
     const { root } = setup('redacted-file');
-    const bars = root.querySelectorAll<HTMLButtonElement>(
-      'button[aria-label="Reveal redacted text"]',
+    const bars = root.querySelectorAll<HTMLElement>(
+      '[role="button"][aria-label="Reveal redacted text"]',
     );
     expect(bars.length).toBe(3);
     bars[0]!.click();
     expect(bars[0]!.hasAttribute('data-revealed')).toBe(true);
     t.setTier('reduced');
-    expect(root.querySelectorAll('button[aria-label="Reveal redacted text"]').length).toBe(0);
+    expect(root.querySelectorAll('[role="button"][aria-label="Reveal redacted text"]').length).toBe(0);
     expect(root.textContent).toContain('Pier 9');
   });
 

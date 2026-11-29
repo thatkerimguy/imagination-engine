@@ -35,6 +35,10 @@ export const frameHudEngine: GimmickEngine = {
     const lines = propList(props, 'lines');
     const badge = propText(props, 'badge');
     const classical = layout === 'decree';
+    // Canonical hierarchy: eyebrow -> title -> badge. Ceremonial (centred) layouts put the badge
+    // on its own row under the title; bar layouts keep it right-aligned inside the top bar.
+    const ceremonial = layout === 'bounty' || layout === 'tarot' || classical;
+    const badgeEl = el('span', { class: c('badge') }, badge);
     const footer = el('p', { class: c('ftr') }, propText(props, 'footer'));
     if (classical) footer.append(waxSeal());
     body.append(
@@ -43,10 +47,11 @@ export const frameHudEngine: GimmickEngine = {
         { class: c('hdr') },
         classical ? null : el('i', { class: 'kn-status-dot', 'aria-hidden': 'true' }),
         el('span', { class: c('htxt') }, header),
-        el('span', { class: c('badge') }, badge),
+        ceremonial ? null : badgeEl,
       ),
       ...(classical ? [diamondDivider()] : []),
       el('h3', { class: c('title') }, propText(props, 'title')),
+      ...(ceremonial && badge ? [el('p', { class: c('badgerow') }, badgeEl)] : []),
       el(
         'ul',
         { class: c('lines') },

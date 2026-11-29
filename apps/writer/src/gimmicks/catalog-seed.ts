@@ -46,7 +46,12 @@ export async function seedCatalog(
     if (p.source === 'legacy' && p.id.startsWith('starter-')) await db.deleteGimmickPack(p.id);
   }
   await db.setSetting(SEED_KEY, JSON.stringify(stamp));
-  await db.setSetting(SEED_MS_KEY, String(Date.now() - t0));
+  const ms = Date.now() - t0;
+  await db.setSetting(SEED_MS_KEY, String(ms));
+  const valid = signed(packs);
+  const total = valid.reduce((n, p) => n + p.blueprints.length, 0);
+  // One structured line per install / upgrade: Gate 5 reads Hermes cold-seed latency from logcat.
+  console.info(`[Packs] seeded ${valid.length} packs / ${total} blueprints in ${ms}ms`);
   return true;
 }
 

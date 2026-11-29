@@ -2,7 +2,7 @@ import { STARTER_BLUEPRINT_LIST, starterBlueprint } from '@kn/engines/blueprints
 import { describe, expect, it } from 'vitest';
 import { CatalogRepository } from '../db/catalog-repo.ts';
 import { createMemoryDatabase } from '../db/memory-driver.ts';
-import { ALL, catalogQuery, FAVORITES, genreChips, splitGenreChips } from './catalog-model.ts';
+import { searchQuery } from './catalog-model.ts';
 import { seedCatalog, seedStamp, SEED_KEY } from './catalog-seed.ts';
 import { buildCueBlock, cueFieldProps, cueSummary, isV2Cue, starterCueBlueprint } from './cue.ts';
 
@@ -34,35 +34,9 @@ describe('catalog seed', () => {
 });
 
 describe('catalog model', () => {
-  it('orders chips: All, Favorites, known genres, then extras', () => {
-    const chips = genreChips(
-      [
-        { genre: 'zeta', count: 1 },
-        { genre: 'horror', count: 3 },
-      ],
-      4,
-      2,
-    );
-    expect(chips.slice(0, 4).map((c) => c.id)).toEqual([ALL, FAVORITES, 'litrpg', 'scifi']);
-    expect(chips.find((c) => c.id === 'horror')?.count).toBe(3);
-    expect(chips.at(-1)).toEqual({ id: 'zeta', count: 1 });
-  });
-  it('keeps 4 genres inline and moves the rest behind More (active stays visible)', () => {
-    const facets = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((genre) => ({ genre, count: 2 }));
-    const chips = genreChips(facets, 18, 0).filter((c) => c.count !== 0 || c.id === FAVORITES);
-    const { row, overflow } = splitGenreChips(chips, ALL);
-    expect(row.map((c) => c.id)).toEqual([ALL, FAVORITES, 'a', 'b', 'c', 'd']);
-    expect(overflow.map((c) => c.id)).toEqual(['e', 'f', 'g', 'h', 'i']);
-    const pinned = splitGenreChips(chips, 'h');
-    expect(pinned.row.at(-1)?.id).toBe('h');
-    expect(pinned.overflow.map((c) => c.id)).toEqual(['e', 'f', 'g', 'i']);
-    expect(splitGenreChips(chips.slice(0, 7), ALL).overflow).toEqual([]);
-  });
-  it('builds queries', () => {
-    expect(catalogQuery(' ', ALL, [])).toEqual({ limit: 1500 });
-    expect(catalogQuery('hud', 'litrpg', [])).toMatchObject({ text: 'hud', genre: 'litrpg' });
-    expect(catalogQuery('', FAVORITES, [])).toBeNull();
-    expect(catalogQuery('', FAVORITES, ['a'])).toMatchObject({ ids: ['a'] });
+  it('builds the search query only for non-blank text', () => {
+    expect(searchQuery('  ')).toBeNull();
+    expect(searchQuery(' hud ')).toEqual({ limit: 1500, text: 'hud' });
   });
 });
 

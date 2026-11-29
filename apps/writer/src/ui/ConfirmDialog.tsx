@@ -3,6 +3,7 @@
 // `if (await confirm({...}))` without managing state.
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { ActionButton } from './ActionButton.tsx';
 import { Txt } from './Txt.tsx';
 import { lift, radius, space, withAlpha } from './tokens.ts';
@@ -54,6 +55,7 @@ export function ConfirmDialog(
   p: ConfirmOptions & { onConfirm(): void; onCancel(): void },
 ): ReactNode {
   const { colors, dark } = useTheme();
+  const { t } = useI18n();
   return (
     <Modal visible transparent animationType="fade" onRequestClose={p.onCancel}>
       <View style={styles.center}>
@@ -64,7 +66,7 @@ export function ConfirmDialog(
           ]}
           onPress={p.onCancel}
           accessibilityRole="button"
-          accessibilityLabel="Dismiss dialog"
+          accessibilityLabel={t('common.dismiss')}
           focusable={false}
         />
         <View

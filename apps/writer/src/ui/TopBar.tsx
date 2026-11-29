@@ -6,6 +6,7 @@ import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { parentHref } from '../routes.ts';
 import { useHeaderScrolled } from './header-scroll.tsx';
 import { THEATER_BG, THEATER_THEME } from './theater.ts';
@@ -49,6 +50,7 @@ export interface TopBarProps {
 export function TopBar(p: TopBarProps): ReactNode {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { t } = useI18n();
   return (
     <View
       style={{
@@ -63,7 +65,7 @@ export function TopBar(p: TopBarProps): ReactNode {
         {p.onBack ? (
           <IconBtn
             icon="arrow-left"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('common.back')}
             onPress={p.onBack}
             testID="top-bar-back"
             color="ink"

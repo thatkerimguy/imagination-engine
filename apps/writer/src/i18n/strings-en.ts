@@ -5,7 +5,10 @@ import { enCore } from './en-core.ts';
 import { enDna } from './en-dna.ts';
 import { enDnaPresets } from './en-dna-presets.ts';
 import { enGimmicks } from './en-gimmicks.ts';
+import { enHelp } from './en-help.ts';
+import { enNotes } from './en-notes.ts';
 import { enPacks } from './en-packs.ts';
+import { enPicker } from './en-picker.ts';
 import { enScreens } from './en-screens.ts';
 
 export const en = {
@@ -16,6 +19,9 @@ export const en = {
   ...enDna,
   ...enDnaPresets,
   ...enPacks,
+  ...enHelp,
+  ...enNotes,
+  ...enPicker,
 } as const;
 
 export type StringKey = keyof typeof en;

@@ -3,6 +3,7 @@
 // Backlinks panel, over a note — no gimmicks, no preview.
 import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { useNoteEditorStyles } from './note-editor-styles.ts';
 import { FindReplaceBar } from '../editor/FindReplaceBar.tsx';
 import { FormattingToolbar } from '../editor/FormattingToolbar.tsx';
@@ -41,6 +42,7 @@ const NO_MODULES: readonly string[] = [];
 
 export function NoteEditor(p: NoteEditorProps): ReactNode {
   const { draft } = p;
+  const { t } = useI18n();
   const s = useNoteEditorStyles();
   const typo = useEditorTypography();
   const [prefs] = useWriterPrefs();
@@ -74,22 +76,32 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
   const { jump } = h;
   const menu: MenuItem[] = [
     {
-      label: 'Text Analysis',
+      label: t('note.menu.analysis'),
       icon: 'bar-chart-2',
       onPress: () => setSheet('analysis'),
       testID: 'menu-analysis',
     },
-    { label: 'Growth', icon: 'trending-up', onPress: p.onGrowth, testID: 'menu-growth' },
     {
-      label: 'Find & Replace',
+      label: t('note.menu.growth'),
+      icon: 'trending-up',
+      onPress: p.onGrowth,
+      testID: 'menu-growth',
+    },
+    {
+      label: t('note.menu.find'),
       icon: 'search',
       onPress: () => setFindOpen(true),
       testID: 'menu-find',
     },
-    { label: 'Outline', icon: 'list', onPress: () => setSheet('outline'), testID: 'menu-outline' },
-    { label: 'Tags & Color', icon: 'tag', onPress: () => setSheet('meta'), testID: 'menu-meta' },
     {
-      label: 'Promote to Chapter',
+      label: t('note.menu.outline'),
+      icon: 'list',
+      onPress: () => setSheet('outline'),
+      testID: 'menu-outline',
+    },
+    { label: t('menu.meta'), icon: 'tag', onPress: () => setSheet('meta'), testID: 'menu-meta' },
+    {
+      label: t('note.menu.promote'),
       icon: 'arrow-up-right',
       onPress: () => setSheet('promote'),
       testID: 'menu-promote',
@@ -145,7 +157,7 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
             value={draft.title}
             onChangeText={draft.setTitle}
             placeholder={draft.autoTitle}
-            accessibilityLabel={`Title: ${shownTitle}`}
+            accessibilityLabel={t('note.titleA11y', { title: shownTitle })}
             returnKeyType="done"
             disableFullscreenUI
             testID="note-title"

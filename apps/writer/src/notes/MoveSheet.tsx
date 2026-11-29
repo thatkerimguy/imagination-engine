@@ -2,6 +2,7 @@
 // moved into itself or any of its own sub-folders.
 import { useMemo, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { FolderRecord } from '../store/folders.ts';
 import { Glyph } from '../ui/Glyph.tsx';
 import { Press } from '../ui/Press.tsx';
@@ -51,6 +52,8 @@ export interface MoveSheetProps {
 }
 
 export function MoveSheet(p: MoveSheetProps): ReactNode {
+  const { t } = useI18n();
+  const rowTitle = (r: FolderTreeRow): string => (r.id === null ? t('note.rootFolder') : r.title);
   const rows = useMemo(
     () => folderTree(p.folders, new Set(p.movingFolderId ? [p.movingFolderId] : [])),
     [p.folders, p.movingFolderId],
@@ -58,7 +61,7 @@ export function MoveSheet(p: MoveSheetProps): ReactNode {
   return (
     <Sheet
       visible={p.visible}
-      title="Move to Folder"
+      title={t('menu.move')}
       subtitle={p.itemTitle}
       onClose={p.onClose}
       testID="move-sheet"
@@ -69,7 +72,7 @@ export function MoveSheet(p: MoveSheetProps): ReactNode {
             key={r.id ?? 'root'}
             disabled={r.disabled || r.id === p.currentParentId}
             accessibilityRole="button"
-            accessibilityLabel={`Move to ${r.title}`}
+            accessibilityLabel={t('note.moveTo', { title: rowTitle(r) })}
             onPress={() => p.onPick(r.id)}
             testID={`move-to-${r.id ?? 'root'}`}
             style={{
@@ -82,7 +85,7 @@ export function MoveSheet(p: MoveSheetProps): ReactNode {
           >
             <Glyph name={r.id === null ? 'home' : 'folder'} size={16} color="inkSecondary" />
             <Txt variant="body" numberOfLines={1} style={{ flex: 1 }}>
-              {r.title}
+              {rowTitle(r)}
             </Txt>
             {r.id === p.currentParentId ? <Glyph name="check" size={16} color="inkMuted" /> : null}
           </Press>

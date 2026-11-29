@@ -37,3 +37,35 @@ export async function skipOnboarding(target) {
   await enableQa(target);
   await initSetting(target, 'setting/onboarding', { dismissedAt: 1 });
 }
+
+/** Seeds one plain note straight into the v2 schema (each Playwright context is a fresh DB). */
+export const seedNote = (page, noteId) =>
+  page.evaluate(async (id) => {
+    const now = new Date().toISOString();
+    const text = 'Fog on the river, lamps low.';
+    const node = {
+      id,
+      kind: 'note',
+      parentId: null,
+      bookId: null,
+      title: 'Fog',
+      subtitle: null,
+      position: 0,
+      workspaceMode: null,
+      coverAssetId: null,
+      locked: false,
+      deletedAt: null,
+      wordCount: 6,
+      createdAt: now,
+      updatedAt: now,
+      metaJson: null,
+    };
+    const blocks = [{ id: '01M7WD7TGC00000000000OV061', kind: 'prose', text }];
+    const body = {
+      nodeId: id,
+      blocksJson: JSON.stringify(blocks),
+      plainText: text,
+      updatedAt: now,
+    };
+    await globalThis.__knWriterDb.putNodes([{ node, body, links: [] }]);
+  }, noteId);

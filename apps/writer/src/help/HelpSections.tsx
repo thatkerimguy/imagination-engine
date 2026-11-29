@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import { SectionLabel } from '../ui/Page.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
-import { BACKUP_CARDS, WHATS_NEW } from './help-content.ts';
+import { BACKUP_CARDS, WHATS_NEW_KEYS } from './help-content.ts';
 
 export function BackupSection(): ReactNode {
   const { t } = useI18n();
@@ -16,12 +16,12 @@ export function BackupSection(): ReactNode {
       <SectionLabel>{t('help.backup')}</SectionLabel>
       <CardGroup>
         {BACKUP_CARDS.map((c) => (
-          <View key={c.title} style={styles.row}>
+          <View key={c.titleKey} style={styles.row}>
             <Glyph name={c.icon} size={20} color="accent" />
             <View style={styles.text}>
-              <Txt variant="bodyStrong">{c.title}</Txt>
+              <Txt variant="bodyStrong">{t(c.titleKey)}</Txt>
               <Txt variant="meta" color="inkSecondary">
-                {c.body}
+                {t(c.bodyKey)}
               </Txt>
             </View>
           </View>
@@ -36,9 +36,9 @@ export function WhatsNewSection(): ReactNode {
   return (
     <View style={styles.section}>
       <SectionLabel>{t('help.whatsNew')}</SectionLabel>
-      {WHATS_NEW.map((line) => (
-        <Txt key={line} variant="meta" color="inkSecondary">
-          {`• ${line}`}
+      {WHATS_NEW_KEYS.map((key) => (
+        <Txt key={key} variant="meta" color="inkSecondary">
+          {`• ${t(key)}`}
         </Txt>
       ))}
     </View>

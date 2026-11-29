@@ -33,7 +33,10 @@ const measure = (page) =>
       });
       const geo = [];
       const overlap = (a, b) =>
-        a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        a.left < b.right - 1 &&
+        a.right > b.left + 1 &&
+        a.top < b.bottom - 1 &&
+        a.bottom > b.top + 1;
       // (a) artifact-doc stamp vs heading / ref / meta.
       const stamp = card.querySelector('.kn-e-artifact-doc__stamp');
       if (stamp && stamp.getBoundingClientRect().width > 0) {

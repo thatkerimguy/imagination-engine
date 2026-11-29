@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import { SectionLabel } from '../ui/Page.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
-import { MARKUP_NOTE, MARKUP_ROWS } from './help-content.ts';
+import { MARKUP_NOTE_KEY, MARKUP_ROWS } from './help-content.ts';
 
 export function FormattingSection(p: { onOpenShortcuts(): void; onReplayTour(): void }): ReactNode {
   const { t } = useI18n();
@@ -21,26 +21,26 @@ export function FormattingSection(p: { onOpenShortcuts(): void; onReplayTour(): 
               {r.syntax}
             </Txt>
             <Txt variant="meta" color="inkSecondary">
-              {r.result}
+              {t(r.resultKey)}
             </Txt>
           </View>
         ))}
       </CardGroup>
       <Txt variant="meta" color="inkMuted">
-        {MARKUP_NOTE}
+        {t(MARKUP_NOTE_KEY)}
       </Txt>
       <View style={styles.actions}>
         <ActionButton
           variant="secondary"
           icon="command"
-          label="Keyboard shortcuts"
+          label={t('help.body.shortcuts')}
           onPress={p.onOpenShortcuts}
           testID="help-open-shortcuts"
         />
         <ActionButton
           variant="secondary"
           icon="refresh-cw"
-          label="Replay welcome tour"
+          label={t('help.body.replayTour')}
           onPress={p.onReplayTour}
           testID="help-replay-tour"
         />

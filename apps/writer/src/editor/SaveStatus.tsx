@@ -1,16 +1,19 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '../i18n/I18nProvider.tsx';
+import type { StringKey } from '../i18n/i18n.ts';
 import type { ChapterDraft } from '../store/use-chapter-draft.ts';
 import { Txt } from '../ui/Txt.tsx';
 
-const LABELS: Record<ChapterDraft['status'], string> = {
-  saved: 'Saved',
-  saving: 'Saving…',
-  pending: 'Edited',
-  error: 'Save failed',
+const LABELS: Record<ChapterDraft['status'], StringKey> = {
+  saved: 'common.saved',
+  saving: 'note.save.saving',
+  pending: 'note.save.edited',
+  error: 'note.save.failed',
 };
 
 /** Plain muted word; only a failed save is coloured. */
 export function SaveStatus({ status }: { status: ChapterDraft['status'] }): ReactNode {
+  const { t } = useI18n();
   return (
     <Txt
       variant="meta"
@@ -18,7 +21,7 @@ export function SaveStatus({ status }: { status: ChapterDraft['status'] }): Reac
       testID="save-status"
       accessibilityLiveRegion="polite"
     >
-      {LABELS[status]}
+      {t(LABELS[status])}
     </Txt>
   );
 }

@@ -2,6 +2,7 @@
 // trigger (measured in window coordinates), hairline-separated rows with optional Feather glyphs.
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { Glyph, type GlyphName } from './Glyph.tsx';
 import { IconBtn } from './IconBtn.tsx';
 import { Press } from './Press.tsx';
@@ -31,6 +32,7 @@ const ROW = 44;
 
 export function PopoverMenu(p: PopoverMenuProps): ReactNode {
   const { colors, dark } = useTheme();
+  const { t } = useI18n();
   const win = useWindowDimensions();
   const anchor = useRef<ComponentRef<typeof View>>(null);
   const [at, setAt] = useState<{ top: number; left: number } | null>(null);
@@ -58,7 +60,7 @@ export function PopoverMenu(p: PopoverMenuProps): ReactNode {
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={() => setAt(null)}
-            accessibilityLabel="Close menu"
+            accessibilityLabel={t('common.closeMenu')}
           />
           {at ? (
             <View

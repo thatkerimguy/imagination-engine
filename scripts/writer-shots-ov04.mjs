@@ -64,7 +64,9 @@ async function catalog(page, { WRITER, packAt, ok, fail, tid }) {
   await last.click();
   await tid('tool-addGimmick').click();
   await tid('catalog-sheet').waitFor({ timeout: 10000 });
-  await tid('catalog-chip-all').waitFor();
+  await tid('catalog-hub').waitFor();
+  await tid('catalog-hub-all').click();
+  await tid('catalog-list').waitFor();
   const rows = await page.locator('[data-testid^="blueprint-card-"]').count();
   await tid('catalog-search').fill('rain');
   await page.waitForTimeout(500);
@@ -73,7 +75,9 @@ async function catalog(page, { WRITER, packAt, ok, fail, tid }) {
     ok(`Catalog Browser: ${rows} rows, FTS “rain” → ${hits} hit(s)`);
   else fail(`Catalog Browser rows ${rows}, “rain” hits ${hits}`);
   await tid('catalog-search').fill('');
-  await tid('catalog-chip-litrpg').click();
+  await tid('catalog-back').click();
+  await tid('catalog-genre-card-litrpg').click();
+  await tid('catalog-page-genre').waitFor();
   await page.waitForTimeout(400);
   const browser = await page.screenshot();
   const over = await overflowX(page);

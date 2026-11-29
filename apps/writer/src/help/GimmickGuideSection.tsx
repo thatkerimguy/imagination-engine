@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { engineGlyph } from '../gimmicks/engine-look.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
+import type { StringKey, Translate } from '../i18n/i18n.ts';
+import { en } from '../i18n/strings-en.ts';
 import { CardGroup } from '../ui/CardGroup.tsx';
 import { Glyph } from '../ui/Glyph.tsx';
 import { SectionLabel } from '../ui/Page.tsx';
@@ -16,6 +18,10 @@ const label = (s: string): string =>
     .split('-')
     .map((w) => (w === 'litrpg' ? 'LitRPG' : w.charAt(0).toUpperCase() + w.slice(1)))
     .join(' ');
+
+/** Translated genre / engine label when the dictionary has one, else the title-cased id. */
+const localized = (t: Translate, key: string, id: string): string =>
+  key in en ? t(key as StringKey) : label(id);
 
 export function GimmickGuideSection(): ReactNode {
   const { t } = useI18n();
@@ -29,7 +35,7 @@ export function GimmickGuideSection(): ReactNode {
             <View style={styles.text}>
               <Txt variant="bodyStrong">{bp.name}</Txt>
               <Txt variant="caption" color="inkMuted">
-                {`${label(bp.genre)} · ${label(bp.engine)}`}
+                {`${localized(t, `catalog.genre.${bp.genre}`, bp.genre)} · ${localized(t, `engine.${bp.engine}`, bp.engine)}`}
               </Txt>
               <Txt variant="meta" color="inkSecondary">
                 {bp.tagline}

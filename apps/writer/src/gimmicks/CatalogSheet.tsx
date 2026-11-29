@@ -1,17 +1,9 @@
-// Faceted Gimmick Catalog browser: instant search, genre chips, Recent strip and a virtualized
-// list. Opens from Interactive Studio's Insert Cue; one tap on a row inserts the cue.
+// Cue Picker shell (OVERHAUL-06): Hub -> collection sub-page navigator with a persistent search
+// field. Opens from Interactive Studio's Insert Cue; one tap on a card inserts the cue.
 import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import { resolveVisualDna } from '@kn/core/dna';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dnaFromNovel } from '../dna/dna-store.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
@@ -20,13 +12,22 @@ import { Field } from '../ui/Field.tsx';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { radius, space, withAlpha } from '../ui/tokens.ts';
+import type { StringKey } from '../i18n/i18n.ts';
 import { useTheme } from '../ui/theme.tsx';
-import { BlueprintCard, CARD_HEIGHT } from './BlueprintCard.tsx';
-import { FAVORITES } from './catalog-model.ts';
-import { GenreChips, RecentStrip } from './CatalogChips.tsx';
+import {
+  backRoute,
+  canGoBack,
+  defaultCategory,
+  recallRoute,
+  rememberRoute,
+  type CatalogRoute,
+} from './catalog-nav.ts';
+import { CatalogHub } from './CatalogHub.tsx';
+import { CatalogListPage } from './CatalogListPage.tsx';
+import { CatalogSearchView } from './CatalogSearchView.tsx';
+import { familyById } from './effect-families.ts';
 import { useCatalog } from './use-catalog.ts';
 import { PackManagerSheet } from '../packs/PackManagerSheet.tsx';
-import type { CatalogEntry } from '../db/catalog-repo.ts';
 
 export interface CatalogSheetProps {
   visible: boolean;
@@ -35,10 +36,25 @@ export interface CatalogSheetProps {
   onClose(): void;
 }
 
-const keyOf = (e: CatalogEntry): string => e.row.id;
+function pageTitle(route: CatalogRoute): StringKey {
+  switch (route.page) {
+    case 'genre':
+      return `catalog.genreTitle.${route.genre}` as StringKey;
+    case 'family':
+      return familyById(route.familyId).labelKey;
+    case 'favorites':
+      return 'catalog.hub.favorites';
+    case 'recent':
+      return 'catalog.hub.recent';
+    case 'all':
+      return 'catalog.hub.all';
+    default:
+      return 'catalog.title';
+  }
+}
 
 export function CatalogSheet(p: CatalogSheetProps): ReactNode {
-  const { t } = useI18n();
+  const { t, tn } = useI18n();
   const { colors, dark } = useTheme();
   const insets = useSafeAreaInsets();
   const cat = useCatalog(p.visible);
@@ -48,7 +64,7 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
   );
   const dna = useMemo(() => dnaFromNovel(novel ?? { id: p.novelId }), [novel, p.novelId]);
   const look = useMemo(() => resolveVisualDna(dna, dark ? 'dark' : 'light'), [dna, dark]);
-  const { pushRecent, toggleFavorite, favorites } = cat;
+  const { pushRecent, toggleFavorite } = cat;
   const insert = useCallback(
     (bp: GimmickBlueprint) => {
       pushRecent(bp.id);
@@ -56,25 +72,32 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
     },
     [pushRecent, p],
   );
-  const render = useCallback(
-    ({ item }: { item: CatalogEntry }) =>
-      item.blueprint ? (
-        <BlueprintCard
-          blueprint={item.blueprint}
-          dna={dna}
-          look={look}
-          favorite={favorites.has(item.row.id)}
-          onInsert={insert}
-          onToggleFavorite={toggleFavorite}
-        />
-      ) : null,
-    [dna, look, favorites, insert, toggleFavorite],
-  );
-  const total = cat.chips[0]?.count ?? 0;
-  const favMode = cat.chip === FAVORITES && !cat.text.trim();
+  const [route, setRoute] = useState<CatalogRoute>(recallRoute);
+  const [pageCount, setPageCount] = useState(0);
+  const go = useCallback((r: CatalogRoute) => {
+    rememberRoute(r);
+    setRoute(r);
+  }, []);
+  useEffect(() => {
+    if (p.visible) setRoute(recallRoute());
+  }, [p.visible]);
+  const searching = cat.text.trim().length > 0;
+  const back = useCallback(() => {
+    cat.setText('');
+    go(backRoute());
+  }, [cat, go]);
+  const onRequestClose = useCallback(() => {
+    if (searching) cat.setText('');
+    else if (canGoBack(route)) go(backRoute());
+    else p.onClose();
+  }, [searching, cat, route, go, p]);
+  const listProps = { dna, look, onInsert: insert, onToggleFavorite: toggleFavorite };
+  const subtitle = searching
+    ? tn('catalog.searchResults', cat.searchResults.length)
+    : tn('catalog.items', route.page === 'hub' ? cat.total : pageCount);
 
   return (
-    <Modal visible={p.visible} transparent animationType="slide" onRequestClose={p.onClose}>
+    <Modal visible={p.visible} transparent animationType="slide" onRequestClose={onRequestClose}>
       <KeyboardAvoidingView
         style={styles.root}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -97,20 +120,22 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
           testID="catalog-sheet"
         >
           <View style={styles.header}>
-            <View style={styles.title}>
-              <Txt variant="heading" numberOfLines={1} accessibilityRole="header">
-                {t('catalog.title')}
+            {canGoBack(route) ? (
+              <IconBtn
+                icon="arrow-left"
+                accessibilityLabel={t('catalog.back')}
+                onPress={back}
+                testID="catalog-back"
+              />
+            ) : null}
+            <View style={[styles.title, canGoBack(route) ? null : styles.titleFirst]}>
+              <Txt variant="heading" numberOfLines={2} accessibilityRole="header">
+                {t(pageTitle(route))}
               </Txt>
               <Txt variant="meta" color="inkSecondary" numberOfLines={1}>
-                {t('catalog.count', { n: total })}
+                {subtitle}
               </Txt>
             </View>
-            <IconBtn
-              icon="package"
-              accessibilityLabel={t('packs.open')}
-              onPress={() => setPacksOpen(true)}
-              testID="catalog-packs"
-            />
             <IconBtn
               icon="x"
               accessibilityLabel={t('catalog.close')}
@@ -118,7 +143,7 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
               testID="catalog-close"
             />
           </View>
-          <View style={styles.pad}>
+          <View style={styles.search}>
             <Field
               dense
               value={cat.text}
@@ -130,47 +155,42 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
               returnKeyType="search"
               testID="catalog-search"
             />
+            {cat.text ? (
+              <View style={styles.clear}>
+                <IconBtn
+                  icon="x"
+                  size={16}
+                  accessibilityLabel={t('catalog.clearSearch')}
+                  onPress={() => cat.setText('')}
+                  testID="catalog-search-clear"
+                />
+              </View>
+            ) : null}
           </View>
-          <GenreChips chips={cat.chips} active={cat.chip} onPick={cat.setChip} />
-          {cat.recent.length > 0 && !cat.text.trim() && cat.chip === 'all' ? (
-            <RecentStrip items={cat.recent} onPick={insert} />
-          ) : null}
           {!cat.ready ? (
             <Txt color="inkSecondary" style={styles.pad}>
               {t('catalog.loading')}
             </Txt>
-          ) : cat.results.length === 0 ? (
-            <View style={[styles.pad, styles.empty]} testID="catalog-empty">
-              <Txt variant="bodyStrong">
-                {t(favMode && cat.favorites.size === 0 ? 'catalog.emptyFavs' : 'catalog.empty')}
-              </Txt>
-              <Txt variant="meta" color="inkSecondary">
-                {t(
-                  favMode && cat.favorites.size === 0
-                    ? 'catalog.emptyFavsHint'
-                    : 'catalog.emptyHint',
-                )}
-              </Txt>
-            </View>
+          ) : searching ? (
+            <CatalogSearchView
+              results={cat.searchResults}
+              favorites={cat.favorites}
+              {...listProps}
+            />
+          ) : route.page === 'hub' ? (
+            <CatalogHub
+              cat={cat}
+              initialCategory={defaultCategory(novel?.visualDna)}
+              onGo={go}
+              onOpenPacks={() => setPacksOpen(true)}
+            />
           ) : (
-            <FlatList
-              data={cat.results}
-              renderItem={render}
-              keyExtractor={keyOf}
-              getItemLayout={(_, index) => ({
-                length: CARD_HEIGHT,
-                offset: CARD_HEIGHT * index,
-                index,
-              })}
-              initialNumToRender={10}
-              maxToRenderPerBatch={12}
-              windowSize={7}
-              removeClippedSubviews
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.pad}
-              style={styles.list}
-              testID="catalog-list"
-              accessibilityLabel={t('catalog.count', { n: cat.results.length })}
+            <CatalogListPage
+              route={route}
+              cat={cat}
+              onRoute={go}
+              onCount={setPageCount}
+              {...listProps}
             />
           )}
         </View>
@@ -193,28 +213,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingTop: space.xs,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: space.lg,
-    paddingRight: space.xxs,
-  },
+  header: { flexDirection: 'row', alignItems: 'center', paddingRight: space.xxs },
   title: { flex: 1, gap: 1 },
+  titleFirst: { paddingLeft: space.lg },
   pad: { paddingHorizontal: space.lg, gap: space.xs },
-  chipScroll: { flexGrow: 0, minHeight: 52 },
-  chips: {
-    paddingHorizontal: space.lg,
-    gap: space.xs,
-    alignItems: 'center',
-    paddingVertical: space.xs,
-  },
-  chip: {
-    minHeight: 36,
-    justifyContent: 'center',
-    paddingHorizontal: space.sm,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-  },
-  list: { flex: 1 },
-  empty: { paddingVertical: space.xl },
+  search: { paddingHorizontal: space.lg, justifyContent: 'center' },
+  clear: { position: 'absolute', right: space.xs },
 });

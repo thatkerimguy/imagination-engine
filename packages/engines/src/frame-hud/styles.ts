@@ -32,7 +32,8 @@ color:var(--dna-ink);padding:8px;border-radius:var(--dna-radius,6px);font-weight
 .kn-e-frame-hud--tarot .kn-e-body{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%}
 .kn-e-frame-hud--tarot .kn-e-frame-hud__hdr{flex-direction:column;justify-content:center}
 .kn-e-frame-hud--tarot .kn-e-frame-hud__badge{min-width:2.6em;font-size:.85em;padding:2px 12px;letter-spacing:.14em}
-.kn-e-frame-hud--tarot .kn-e-frame-hud__title{font-family:var(--dna-font-display,serif);font-size:1.4em}
+.kn-e-frame-hud--bounty .kn-e-frame-hud__title{text-align:center}
+.kn-e-frame-hud--tarot .kn-e-frame-hud__title{font-family:var(--dna-font-display,serif);font-size:1.4em;text-align:center}
 .kn-e-frame-hud--decree{font-family:var(--dna-font-prose,serif);padding:22px 24px;
 outline:1px solid var(--dna-border-strong);outline-offset:-7px;box-shadow:inset 0 0 0 5px var(--dna-paper-bg,var(--dna-surface)),inset 0 0 0 6px var(--dna-border),0 6px 20px rgba(0,0,0,.16)}
 .kn-e-frame-hud--decree .kn-e-frame-hud__hdr{margin:0 0 8px;padding:0;background:none;border:0;justify-content:center;

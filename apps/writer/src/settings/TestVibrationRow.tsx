@@ -51,7 +51,7 @@ export function TestVibrationRow(): ReactNode {
     <ListRow
       icon="zap"
       title={t('settings.testVibration')}
-      subtitle={noteKey ? t(noteKey) : undefined}
+      subtitle={t(noteKey ?? 'settings.testVibrationSub')}
       subtitleLines={3}
       last
       testID="settings-haptics-test"

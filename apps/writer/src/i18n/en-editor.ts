@@ -41,4 +41,9 @@ export const enEditor = {
   'help.cues.body':
     'Add styled panels, documents, sound, and motion to chapters. Every cue exports cleanly to print and e-books.',
   'help.cues.button': 'View cue types',
+  'preview.draft': 'Draft preview',
+  'preview.saved': 'Saved chapter',
+  'preview.custom': 'Custom reader',
+  'preview.connecting': 'Connecting…',
+  'preview.notConnected': 'Not connected',
 } as const;

@@ -9,8 +9,6 @@ export const trPicker: Record<keyof typeof enPicker, string> = {
   'catalog.hub.favorites': 'Favoriler',
   'catalog.hub.recent': 'Son kullanılan',
   'catalog.hub.all': 'Tüm efektler',
-  'catalog.hub.packs': 'Efekt paketleri',
-  'catalog.hub.packsMeta': '{{n}} doğrulandı',
   'catalog.hub.cardA11y': '{{label}}, {{n}} efekt',
   'catalog.back': 'Geri',
   'catalog.searchAllTitle': 'Tüm efektlerde ara',

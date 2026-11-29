@@ -57,8 +57,6 @@ export const trMetrics: Record<keyof typeof enMetrics, string> = {
   'metric.ari.short': 'ARI',
   'metric.dialogueShare': 'Diyalog oranı',
   'metric.dialogueShare.short': 'DİYALOG',
-  'metrics.show': 'Metrikleri göster',
-  'metrics.hide': 'Metrikleri gizle',
   'metrics.customize': 'Metrikleri özelleştir',
   'metrics.title': 'Metrikler',
   'metrics.moveUp': '{{name}} yukarı taşı',

@@ -8,8 +8,6 @@ export const enPicker = {
   'catalog.hub.favorites': 'Favorites',
   'catalog.hub.recent': 'Recent',
   'catalog.hub.all': 'All gimmicks',
-  'catalog.hub.packs': 'Gimmick packs',
-  'catalog.hub.packsMeta': '{{n}} verified',
   'catalog.hub.cardA11y': '{{label}}, {{n}} gimmicks',
   'catalog.back': 'Back',
   'catalog.searchAllTitle': 'Search all gimmicks',

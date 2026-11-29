@@ -42,4 +42,9 @@ export const trEditor: Record<keyof typeof enEditor, string> = {
   'help.cues.body':
     'Bölümlere şık paneller, belgeler, ses ve hareket ekleyin. Her efekt baskıya ve e-kitaba temiz şekilde aktarılır.',
   'help.cues.button': 'Efekt türlerini gör',
+  'preview.draft': 'Taslak önizleme',
+  'preview.saved': 'Kayıtlı bölüm',
+  'preview.custom': 'Özel okuyucu',
+  'preview.connecting': 'Bağlanıyor…',
+  'preview.notConnected': 'Bağlı değil',
 };

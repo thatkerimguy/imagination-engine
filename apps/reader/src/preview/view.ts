@@ -57,7 +57,7 @@ export function startPreview(v: ViewContext): void {
         startBlockId,
         tier,
         reducedMotion: reducedMotion || calm,
-        footerLink: h('span', { class: 'kn-card-sub' }, 'End of draft preview'),
+        footerLink: h('span', { class: 'kn-card-sub' }, 'End of chapter'),
         preview: {
           curtain: !audioUnlocked,
           onAudioUnlocked: () => (audioUnlocked = true),

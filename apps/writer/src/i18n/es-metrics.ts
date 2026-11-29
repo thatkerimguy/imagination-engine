@@ -57,8 +57,6 @@ export const esMetrics: Record<keyof typeof enMetrics, string> = {
   'metric.ari.short': 'ARI',
   'metric.dialogueShare': 'Proporción de diálogo',
   'metric.dialogueShare.short': 'DIÁLOGO',
-  'metrics.show': 'Mostrar métricas',
-  'metrics.hide': 'Ocultar métricas',
   'metrics.customize': 'Personalizar métricas',
   'metrics.title': 'Métricas',
   'metrics.moveUp': 'Subir {{name}}',

@@ -134,7 +134,6 @@ export const trCore: Record<keyof typeof enCore, string> = {
   'teaser.preset.midnight-ink': 'Gece Mürekkebi',
   'teaser.preset.warm-paper': 'Sıcak Kâğıt',
   'teaser.preset.system-glow': 'Sistem Işıltısı',
-  'legacy.cue': 'Eski v1 işaret. Sil ve yerine v2 işareti ekle.',
-  'legacy.delete': 'Sil',
   'settings.testVibrationSub': 'Kısa bir test titreşimi gönder',
+  'legacy.delete': 'Sil',
 };

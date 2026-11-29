@@ -126,7 +126,6 @@ export const esCore: Record<keyof typeof enCore, string> = {
   'teaser.preset.midnight-ink': 'Tinta nocturna',
   'teaser.preset.warm-paper': 'Papel cálido',
   'teaser.preset.system-glow': 'Brillo del sistema',
-  'legacy.cue': 'Señal v1 heredada. Elimínala y añade una señal v2.',
-  'legacy.delete': 'Eliminar',
   'settings.testVibrationSub': 'Envía un pulso de prueba corto',
+  'legacy.delete': 'Eliminar',
 };

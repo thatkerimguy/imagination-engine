@@ -42,4 +42,9 @@ export const esEditor: Record<keyof typeof enEditor, string> = {
   'help.cues.body':
     'Añade paneles, documentos, sonido y movimiento a tus capítulos. Cada señal se exporta limpia a impresión y libros electrónicos.',
   'help.cues.button': 'Ver tipos de señal',
+  'preview.draft': 'Vista previa del borrador',
+  'preview.saved': 'Capítulo guardado',
+  'preview.custom': 'Lector personalizado',
+  'preview.connecting': 'Conectando…',
+  'preview.notConnected': 'Sin conexión',
 };

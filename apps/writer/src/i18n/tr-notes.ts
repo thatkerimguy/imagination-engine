@@ -33,7 +33,4 @@ export const trNotes: Record<keyof typeof enNotes, string> = {
   'note.meta.words.one': '{{n}} kelime',
   'note.meta.words.other': '{{n}} kelime',
   'note.untitled': 'Adsız not',
-  'editor.blankTitle': 'Boş bir sayfa',
-  'editor.blankHint': 'Düzyazı, diyalog veya sahne arası eklemek için aşağıdaki araç çubuğunu kullanın.',
-  'editor.blankHintCues': 'Düzyazı, diyalog, sahne arası veya efekt eklemek için aşağıdaki araç çubuğunu kullanın.',
 };

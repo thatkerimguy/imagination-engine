@@ -130,7 +130,6 @@ export const enCore = {
   'teaser.preset.midnight-ink': 'Midnight Ink',
   'teaser.preset.warm-paper': 'Warm Paper',
   'teaser.preset.system-glow': 'System Glow',
-  'legacy.cue': 'Legacy v1 cue. Delete it and add a v2 cue instead.',
   'legacy.delete': 'Delete',
   'settings.testVibrationSub': 'Send a short test pulse',
 } as const;

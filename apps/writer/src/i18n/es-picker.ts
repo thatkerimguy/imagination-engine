@@ -9,8 +9,6 @@ export const esPicker: Record<keyof typeof enPicker, string> = {
   'catalog.hub.favorites': 'Favoritos',
   'catalog.hub.recent': 'Recientes',
   'catalog.hub.all': 'Todos los efectos',
-  'catalog.hub.packs': 'Paquetes de efectos',
-  'catalog.hub.packsMeta': '{{n}} verificados',
   'catalog.hub.cardA11y': '{{label}}, {{n}} efectos',
   'catalog.back': 'Atrás',
   'catalog.searchAllTitle': 'Buscar en todos los efectos',

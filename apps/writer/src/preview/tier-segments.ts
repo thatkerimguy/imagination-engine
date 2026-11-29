@@ -1,12 +1,12 @@
-// Live Preview quality-tier segments (Auto / High / Lite / Reduced).
+// Live Preview quality-tier segments (Auto / Full / Light / Calm; internal tiers unchanged).
 import type { SegmentOption } from '../ui/SegmentControl.tsx';
 import { PREVIEW_TIERS, type PreviewTier } from './protocol.ts';
 
 const TIER_LABEL: Record<PreviewTier, string> = {
   auto: 'Auto',
-  high: 'High',
-  lite: 'Lite',
-  reduced: 'Reduced',
+  high: 'Full',
+  lite: 'Light',
+  reduced: 'Calm',
 };
 
 export const TIER_SEGMENTS: readonly SegmentOption<PreviewTier>[] = PREVIEW_TIERS.map((t) => ({

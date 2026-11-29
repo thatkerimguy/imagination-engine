@@ -73,6 +73,9 @@ export const trCore: Record<keyof typeof enCore, string> = {
   'settings.testVibrationSent':
     'Titreşim gönderildi. Hissetmediyseniz Rahatsız Etmeyin veya titreşim ayarlarını kontrol edin.',
   'settings.testVibrationUnsupported': 'Bu cihaz titreşemiyor.',
+  'settings.vibrationNoMotor': 'Bu telefonda titreşim motoru yok.',
+  'settings.vibrationSilent': 'Telefon sessizde. Titreşim kapalı olabilir.',
+  'settings.vibrationDnd': 'Rahatsız Etmeyin açık. Titreşim kapalı olabilir.',
   'settings.privacy': 'Gizlilik ve bütünlük',
   'settings.lock': 'Ana kilit',
   'settings.lockSub': 'PIN, biyometrik kilit açma ve kurtarma kodu',

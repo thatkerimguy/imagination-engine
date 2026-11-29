@@ -71,6 +71,9 @@ export const enCore = {
   'settings.testVibrationSent':
     'Vibration sent. If nothing pulsed, check Do Not Disturb or your vibration settings.',
   'settings.testVibrationUnsupported': 'This device cannot vibrate.',
+  'settings.vibrationNoMotor': 'This phone has no vibration motor.',
+  'settings.vibrationSilent': 'Phone is on silent. Vibration may be muted.',
+  'settings.vibrationDnd': 'Do Not Disturb is on. Vibration may be muted.',
   'settings.privacy': 'Privacy & integrity',
   'settings.lock': 'Master Lock',
   'settings.lockSub': 'PIN, biometric unlock and recovery code',

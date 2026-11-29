@@ -68,6 +68,9 @@ export const esCore: Record<keyof typeof enCore, string> = {
   'settings.testVibrationSent':
     'Vibración enviada. Si no notaste nada, revisa No molestar o los ajustes de vibración.',
   'settings.testVibrationUnsupported': 'Este dispositivo no puede vibrar.',
+  'settings.vibrationNoMotor': 'Este teléfono no tiene motor de vibración.',
+  'settings.vibrationSilent': 'El teléfono está en silencio. La vibración puede estar apagada.',
+  'settings.vibrationDnd': 'No molestar está activado. La vibración puede estar apagada.',
   'settings.privacy': 'Privacidad e integridad',
   'settings.lock': 'Bloqueo maestro',
   'settings.lockSub': 'PIN, desbloqueo biométrico y código de recuperación',

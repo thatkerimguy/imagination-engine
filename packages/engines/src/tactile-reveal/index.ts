@@ -10,7 +10,8 @@ import {
 import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { cue, isStill, mountFrame, variantOf } from '../shared/kit.ts';
-import { ID, MECHANISMS, ringSvg, sealSvg } from './mechanisms.ts';
+import { glideHeight } from '../shared/stage-glide.ts';
+import { buildSeal, ID, MECHANISMS, ringSvg, SEALS } from './mechanisms.ts';
 import { CSS } from './styles.ts';
 import { capturePointer, createWipe } from './wipe.ts';
 
@@ -41,7 +42,7 @@ export const tactileRevealEngine: GimmickEngine = {
     const rid = `kn-tr-${++uid}`;
     const wipe = mech === 'scratch-off' || mech === 'fog-wipe';
     const cover = el('div', { class: cls(ID, 'cover'), 'aria-hidden': 'true' });
-    const seal = mech === 'wax-seal' ? sealSvg() : null;
+    const seal = mech === 'wax-seal' ? buildSeal(variantOf(blueprint, props, 'seal', SEALS)) : null;
     const stage = el(
       'div',
       { class: cls(ID, 'stage') },
@@ -106,10 +107,16 @@ export const tactileRevealEngine: GimmickEngine = {
       syncTouch();
       cancelHold();
       endCue?.();
-      btn.setAttribute('aria-expanded', 'true');
-      region.hidden = false;
-      root.dataset.state = 'done';
-      root.classList.add('is-open');
+      glideHeight(
+        root,
+        () => {
+          btn.setAttribute('aria-expanded', 'true');
+          region.hidden = false;
+          root.dataset.state = 'done';
+          root.classList.add('is-open');
+        },
+        ctx.tier,
+      );
       cue(ctx, blueprint, props);
     };
     const startHold = (): void => {

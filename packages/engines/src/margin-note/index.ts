@@ -9,6 +9,7 @@ import {
 import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { cue, isStill, mountFrame, variantOf } from '../shared/kit.ts';
+import { glideHeight } from '../shared/stage-glide.ts';
 import { CSS } from './styles.ts';
 
 const ID = 'margin-note';
@@ -72,9 +73,15 @@ export const marginNoteEngine: GimmickEngine = {
     body.append(el('p', { class: cls(ID, 'line') }, word, anchor), callout);
 
     const setOpen = (open: boolean, refocus = false): void => {
-      callout.hidden = !open;
-      anchor.setAttribute('aria-expanded', String(open));
-      root.dataset.state = open ? 'open' : 'idle';
+      glideHeight(
+        root,
+        () => {
+          callout.hidden = !open;
+          anchor.setAttribute('aria-expanded', String(open));
+          root.dataset.state = open ? 'open' : 'idle';
+        },
+        ctx.tier,
+      );
       if (open) cue(ctx, blueprint, props);
       else if (refocus) anchor.focus();
     };

@@ -31,6 +31,8 @@ export const telemetryMeterEngine: GimmickEngine = {
     const value = Math.max(0, propNumber(props, 'value', 0));
     const max = Math.max(1, propNumber(props, 'max', 100));
     const threshold = typeof props.threshold === 'number' ? props.threshold : null;
+    const statusLabel = propText(props, 'statusLabel') || 'UNSTABLE';
+    const steadyLabel = propText(props, 'steadyLabel') || 'STEADY';
     const items: MeterItem[] = propRecords(props, 'items').map((r) => ({
       name: String(r.name ?? '').slice(0, 24),
       value: Math.max(0, Number(r.value) || 0),
@@ -71,7 +73,7 @@ export const telemetryMeterEngine: GimmickEngine = {
           : el(
               'span',
               { class: cls(ID, 'badge'), 'data-over': String(over) },
-              over ? 'UNSTABLE' : 'STEADY',
+              over ? statusLabel : steadyLabel,
             ),
       ),
       readout,

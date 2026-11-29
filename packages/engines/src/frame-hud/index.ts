@@ -9,9 +9,11 @@ import {
 } from '@kn/core/gimmicks';
 import { accentVar, cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { cue, mountFrame, stagger, variantOf } from '../shared/kit.ts';
+import { readActions, readViews } from '../shared/multi-view.ts';
 import { createBeat } from './beat.ts';
 import { diamondDivider, waxSeal } from './heraldry.ts';
 import { CSS } from './styles.ts';
+import { buildActions, buildTabs } from './views.ts';
 
 const LAYOUTS = ['system', 'bounty', 'tarot', 'decree', 'terminal'] as const;
 const STEP_MS = 50;
@@ -41,6 +43,17 @@ export const frameHudEngine: GimmickEngine = {
     const badgeEl = el('span', { class: c('badge') }, badge);
     const footer = el('p', { class: c('ftr') }, propText(props, 'footer'));
     if (classical) footer.append(waxSeal());
+    const makeLine = (text: string, i: number): HTMLElement => {
+      const li = el('li', { class: c('line') }, text);
+      li.style.setProperty('--d', `${stagger(ctx, i, STEP_MS)}ms`);
+      return li;
+    };
+    const views = readViews(props);
+    const actions = readActions(props);
+    const firstView = views[0];
+    const shown = firstView ? firstView.lines : lines;
+    const ul = el('ul', { class: c('lines') }, ...shown.map(makeLine));
+    const tabs = views.length ? buildTabs(views, ctx, root, ul, badgeEl, makeLine) : null;
     body.append(
       el(
         'div',
@@ -53,15 +66,9 @@ export const frameHudEngine: GimmickEngine = {
       ...(classical ? [diamondDivider()] : []),
       el('h3', { class: c('title') }, propText(props, 'title')),
       ...(ceremonial && badge ? [el('p', { class: c('badgerow') }, badgeEl)] : []),
-      el(
-        'ul',
-        { class: c('lines') },
-        ...lines.map((text, i) => {
-          const li = el('li', { class: c('line') }, text);
-          li.style.setProperty('--d', `${stagger(ctx, i, STEP_MS)}ms`);
-          return li;
-        }),
-      ),
+      ...(tabs ? [tabs.bar] : []),
+      ul,
+      ...(actions.length ? [buildActions(actions, ctx, root)] : []),
       footer,
     );
     root.append(

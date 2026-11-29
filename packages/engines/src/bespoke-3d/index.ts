@@ -26,6 +26,10 @@ import { isCanvasSpectacle, SPECTACLES, type Running } from './types.ts';
 const ID = 'bespoke-3d';
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1).replace('-', ' ');
 const GO = { 'dice-throw': 'rollDice', 'zippo-lighter': 'strikeLighter' } as const;
+/** No real WebGL frame by then -> settled plaque (OVERHAUL-07B handset fix). */
+export const WATCHDOG_MS = 1200;
+/** Internal: the high path was abandoned (unmount, Calm or watchdog) after the chunk loaded. */
+class Skip extends Error {}
 
 export const bespoke3dEngine: GimmickEngine = {
   id: ID,
@@ -66,8 +70,14 @@ export const bespoke3dEngine: GimmickEngine = {
         el(
           'span',
           { class: cls(ID, 'line') },
-          `${count}× D6 ${cap(material)} settle on `,
-          el('span', { class: cls(ID, 'vals') }, `[${vals.join(', ')}]`),
+          `${count}× D6 ${cap(material)} settle `,
+          // 'on [6, 6]' never breaks apart, so the pill cannot orphan on a 360 dp phone.
+          el(
+            'span',
+            { class: cls(ID, 'tail') },
+            'on ',
+            el('span', { class: cls(ID, 'vals') }, `[${vals.join(', ')}]`),
+          ),
         ),
         ...(outcome ? [el('span', { class: cls(ID, 'sub') }, outcome)] : []),
       ];
@@ -146,10 +156,21 @@ export const bespoke3dEngine: GimmickEngine = {
       const holdSeconds = Math.min(6, Math.max(0.3, propNumber(props, 'holdSeconds', 1.5)));
       let lostVals: number[] | null = null;
       if (ctx.tier === 'high') {
+        // First-frame watchdog: a chunk that never loads, a context that never paints or a GPU
+        // that silently drops frames must never leave a blank plaque. Paused clocks pause it too.
+        let tripped = false;
+        const cancelDog = ctx.timeout(() => {
+          if (running?.framed) return;
+          tripped = true;
+          console.warn(
+            `[bespoke-3d] no WebGL frame within ${WATCHDOG_MS} ms, using the settled plaque`,
+          );
+          running?.stop();
+        }, WATCHDOG_MS);
         try {
           if (dice) {
             const m = await import('./dice/high.ts');
-            if (destroyed || isStill(ctx)) return;
+            if (destroyed || isStill(ctx) || tripped) throw new Skip();
             const throwFrom = propText(props, 'throwFrom', 'right');
             const from = throwFrom === 'left' || throwFrom === 'bottom' ? throwFrom : 'right';
             running = m.playDiceHigh(
@@ -159,17 +180,24 @@ export const bespoke3dEngine: GimmickEngine = {
             );
           } else {
             const m = await import('./zippo/high.ts');
-            if (destroyed || isStill(ctx)) return;
+            if (destroyed || isStill(ctx) || tripped) throw new Skip();
             const finish = material === 'obsidian' ? 'obsidian' : 'brass';
             running = m.playZippoHigh(ctx, { finish, holdSeconds, sound });
           }
           await running.done;
-          if (!running.lost) return land(running.values ?? roll());
-          console.warn('[bespoke-3d] WebGL lost before the first frame, using lite tier');
+          if (!running.lost && !tripped) return land(running.values ?? roll());
+          if (running.lost)
+            console.warn('[bespoke-3d] WebGL lost before the first frame, using lite tier');
           lostVals = running.values ?? null;
         } catch (err) {
-          console.warn('[bespoke-3d] WebGL unavailable, using lite tier', err);
+          if (!(err instanceof Skip))
+            console.warn('[bespoke-3d] WebGL unavailable, using lite tier', err);
+        } finally {
+          cancelDog();
         }
+        if (destroyed || isStill(ctx)) return;
+        // Watchdog trip: tear down was instant; land the full settled faces with no second wait.
+        if (tripped) return land(lostVals ?? fixed ?? roll());
       }
       if (destroyed || isStill(ctx)) return;
       const vals = lostVals ?? roll();

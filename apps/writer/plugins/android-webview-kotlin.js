@@ -3,6 +3,7 @@
 // /reader and /reader/ -> /reader/index.html, stray root paths re-prefixed under /reader/) before
 // WebViewAssetLoader sees it; a miss is logged with the exact asset path and that path is forwarded
 // in the kn-native-load-error event so a 404 is diagnosable instead of a blind "HTTP 404".
+// OVERHAUL-07B: WebChromeClient console bridge (Log.e / Log.w + kn-native-console-error).
 const managerKt = (pkg) => `package ${pkg}
 
 import android.annotation.SuppressLint
@@ -90,12 +91,23 @@ class KnReaderWebViewManager : SimpleViewManager<WebView>() {
         return true
       }
     }
-    // Reader warnings / errors reach logcat (tag KnReaderWebView); info logs stay quiet.
+    // OVERHAUL-07B console bridge: reader errors -> Log.e, warnings -> Log.w (tag KnReaderWebView,
+    // with source + line), info stays quiet. The first few errors per view are also forwarded to JS
+    // telemetry so WebGL / lazy-chunk failures on real handsets are never silent.
     view.webChromeClient = object : WebChromeClient() {
+      private var forwarded = 0
       override fun onConsoleMessage(m: ConsoleMessage): Boolean {
-        val level = m.messageLevel()
-        if (level == ConsoleMessage.MessageLevel.ERROR || level == ConsoleMessage.MessageLevel.WARNING) {
-          Log.w(NAME, level.name + ": " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")")
+        val line = m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")"
+        when (m.messageLevel()) {
+          ConsoleMessage.MessageLevel.ERROR -> {
+            Log.e(NAME, "console error: " + line)
+            if (forwarded < MAX_FORWARDED) {
+              forwarded++
+              emit(context, view, native("kn-native-console-error", "message", line.take(500)))
+            }
+          }
+          ConsoleMessage.MessageLevel.WARNING -> Log.w(NAME, "console warn: " + line)
+          else -> Unit
         }
         return true
       }
@@ -146,6 +158,7 @@ class KnReaderWebViewManager : SimpleViewManager<WebView>() {
     const val NAME = "KnReaderWebView"
     const val DOMAIN = "appassets.androidplatform.net"
     const val POST_MESSAGE = 1
+    const val MAX_FORWARDED = 5
     const val ROOT = "/reader/"
 
     /** Mirrors normalizeReaderPath() in android-webview-kotlin.js (unit-tested there). */

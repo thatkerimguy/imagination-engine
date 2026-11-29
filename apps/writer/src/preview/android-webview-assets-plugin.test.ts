@@ -47,6 +47,13 @@ describe('android-webview-assets plugin', () => {
     expect(kt).toContain('"wasm" to "application/wasm"');
   });
 
+  it('bridges reader console errors to logcat and capped JS telemetry (07B)', () => {
+    expect(kt).toContain('Log.e(NAME, "console error: "');
+    expect(kt).toContain('Log.w(NAME, "console warn: "');
+    expect(kt).toMatch(/forwarded < MAX_FORWARDED[\s\S]*?kn-native-console-error/);
+    expect(kt).toContain('m.sourceId()');
+  });
+
   it('accepts string and integer postMessage commands and destroys the view on drop', () => {
     expect(kt).toContain('mutableMapOf("postMessage" to POST_MESSAGE)');
     expect(kt).toContain('override fun receiveCommand(view: WebView, commandId: Int');

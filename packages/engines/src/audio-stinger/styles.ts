@@ -3,7 +3,7 @@ export const CSS = `
 .kn-e.kn-e-audio-stinger{padding:6px 0;margin:.8em 0;background:transparent;border:0}
 .kn-e-audio-stinger .kn-e-body{display:flex;flex-direction:column}
 .kn-e-audio-stinger__beat{order:1;display:flex;align-items:center;gap:10px;color:var(--dna-muted,#b4b4b4)}
-.kn-e-audio-stinger__wave{flex:none}
+.kn-e-audio-stinger__glyph{flex:none;max-width:40px;height:16px}
 .kn-e-audio-stinger__cap{order:2;display:flex;justify-content:center;align-items:center;gap:8px;margin-top:4px;min-width:0;font-size:.85em;font-style:italic;color:var(--dna-muted,#b4b4b4)}
 .kn-e-audio-stinger__ico{flex:none;display:inline-flex;color:var(--dna-muted,#b4b4b4);font-style:normal}
 .kn-e-audio-stinger__hair{flex:1;height:1px;background:var(--dna-rule,var(--dna-border));overflow:hidden}

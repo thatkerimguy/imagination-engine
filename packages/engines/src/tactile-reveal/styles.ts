@@ -49,4 +49,23 @@ box-shadow:inset 0 4px 14px var(--dna-recessed,rgba(0,0,0,.6)),inset 0 0 0 1px v
 [data-tier=high].is-holding .kn-e-tactile-reveal__bar{transition:stroke-dashoffset 650ms linear}
 [data-tier=high] .kn-e-tactile-reveal__cover{transition:opacity var(--dna-dur,240ms) var(--dna-ease,ease-out)}
 [data-tier=high].is-cue .kn-e-tactile-reveal__btn{animation:kn-tr-cue 600ms ease-in-out 1}
-@keyframes kn-tr-cue{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}`;
+@keyframes kn-tr-cue{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+/* 07B seals: tokens only. */
+.kn-e-tactile-reveal__string{fill:none;stroke:var(--dna-muted);stroke-width:2.4;stroke-linecap:round}
+.kn-e-tactile-reveal__button{fill:var(--dna-paper-bg,var(--dna-surface-alt));stroke:var(--dna-border-strong);stroke-width:2}
+.kn-e-tactile-reveal__clasp-manila-string .kn-e-tactile-reveal__half{fill:none}
+.kn-e-tactile-reveal__tabline{fill:var(--dna-paper-edge,var(--dna-surface));stroke:var(--dna-border-strong);stroke-width:1}
+.kn-e-tactile-reveal__vellum{fill:color-mix(in srgb,var(--dna-paper-bg,var(--dna-surface-alt)) 52%,transparent);stroke:var(--dna-border);stroke-width:1}
+.kn-e-tactile-reveal__deckle{fill:none;stroke:var(--dna-border);stroke-width:.8;stroke-dasharray:3 3}
+.kn-e-tactile-reveal__petal{fill:var(--kn-e-accent);fill-opacity:.8;stroke:var(--dna-border-strong);stroke-width:.8}
+.kn-e-tactile-reveal__pistil{fill:var(--dna-paper-bg,var(--dna-surface));stroke:var(--dna-border-strong);stroke-width:1.2}
+.kn-e-tactile-reveal__stem{fill:none;stroke:var(--dna-muted);stroke-width:2;stroke-linecap:round}
+.kn-e-tactile-reveal__clasp-pressed-vellum .kn-e-tactile-reveal__half{fill:none}
+.kn-e-tactile-reveal__weave{stroke:var(--dna-border);stroke-width:.7;fill:none;opacity:.55}
+.kn-e-tactile-reveal__linen-weave,.kn-e-tactile-reveal__flap-weave{pointer-events:none}
+.kn-e-tactile-reveal__linen-flap{fill:var(--dna-paper-edge,var(--dna-surface));stroke:var(--dna-border-strong);stroke-width:1.2}
+.kn-e-tactile-reveal__tab{fill:var(--dna-surface-alt);stroke:var(--dna-border-strong);stroke-width:1.6}
+.kn-e-tactile-reveal__clasp-linen-flap .kn-e-tactile-reveal__gem{fill:var(--kn-e-accent);fill-opacity:1}
+.kn-e-tactile-reveal__clasp-linen-flap .kn-e-tactile-reveal__half{fill:none}
+.kn-e-tactile-reveal[data-tier=lite] .kn-e-tactile-reveal__half{transition:opacity .16s linear}
+`;

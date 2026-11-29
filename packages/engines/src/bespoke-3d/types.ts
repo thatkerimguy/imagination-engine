@@ -7,6 +7,8 @@ export interface Running {
   values?: number[];
   /** Set when the WebGL stage was lost before the beat could draw: replay it as lite. */
   lost?: boolean;
+  /** Set once the stage has drawn a real (non-empty) frame; the first-frame watchdog reads it. */
+  framed?: boolean;
 }
 
 export type Spectacle = 'dice-throw' | 'zippo-lighter' | 'heirloom-coin' | 'desk-compass';

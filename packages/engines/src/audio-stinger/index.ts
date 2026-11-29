@@ -10,7 +10,8 @@ import {
 import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { isStill, mountFrame, variantOf } from '../shared/kit.ts';
-import { iconFor, waveform } from './icons.ts';
+import { glyph } from './glyphs.ts';
+import { iconFor } from './icons.ts';
 import { CSS } from './styles.ts';
 import { FOLEYS, MAX_S, play, type Shot } from './synth.ts';
 
@@ -44,7 +45,7 @@ export const audioStingerEngine: GimmickEngine = {
         'div',
         { class: cls(ID, 'beat') },
         el('div', { class: cls(ID, 'hair'), 'aria-hidden': 'true' }, el('i')),
-        waveform(),
+        glyph(foley),
         el('div', { class: cls(ID, 'hair'), 'aria-hidden': 'true' }, el('i')),
       ),
     );

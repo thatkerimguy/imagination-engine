@@ -5,9 +5,20 @@ import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { cue, mountFrame, variantOf } from '../shared/kit.ts';
 import { createBeat } from '../frame-hud/beat.ts';
 import { deckle, folderTab } from './decor.ts';
+import { readPages } from '../shared/multi-view.ts';
+import { folioItems, ledgerRows } from './ledger.ts';
+import { buildPager } from './pages.ts';
 import { CSS } from './styles.ts';
 
-const DOC_TYPES = ['dossier', 'diary', 'newsprint', 'ticket', 'contract'] as const;
+const DOC_TYPES = [
+  'dossier',
+  'diary',
+  'newsprint',
+  'ticket',
+  'contract',
+  'manifest-ledger',
+  'program-folio',
+] as const;
 const c = (part: string): string => cls('artifact-doc', part);
 
 export const artifactDocEngine: GimmickEngine = {
@@ -25,6 +36,19 @@ export const artifactDocEngine: GimmickEngine = {
     const stamp = propText(props, 'stamp');
     const signature = propText(props, 'signature');
     const refNo = propText(props, 'referenceNo');
+    const entries = [...propList(props, 'body'), ...propList(props, 'lines')];
+    const paras = el('div', { class: c('paras') });
+    if (layout === 'manifest-ledger') {
+      paras.setAttribute('role', 'table');
+      paras.append(...ledgerRows(entries));
+    } else if (layout === 'program-folio') {
+      paras.append(...folioItems(entries));
+    } else {
+      paras.append(...propList(props, 'body').map((p) => el('p', {}, p)));
+    }
+    const pages =
+      layout === 'manifest-ledger' || layout === 'program-folio' ? [] : readPages(props);
+    const pager = pages.length ? buildPager(pages, ctx, root, paras) : null;
     const sections: Array<Node | null> = [
       layout === 'dossier' ? folderTab(refNo) : null,
       layout === 'diary' ? deckle(true) : null,
@@ -47,8 +71,9 @@ export const artifactDocEngine: GimmickEngine = {
           : null,
       ),
       el('div', { class: c('meta') }, ...propList(props, 'meta').map((m) => el('span', {}, m))),
-      el('div', { class: c('paras') }, ...propList(props, 'body').map((p) => el('p', {}, p))),
+      paras,
     ];
+    if (pager) sections.push(pager);
     if (signature) sections.push(el('p', { class: c('sig') }, signature));
     if (layout === 'diary') sections.push(deckle(false));
     body.append(...sections.filter((n): n is Node => n !== null));

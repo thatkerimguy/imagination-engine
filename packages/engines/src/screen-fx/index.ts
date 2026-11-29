@@ -94,11 +94,19 @@ export const screenFxEngine: GimmickEngine = {
       settle?.();
       settle = null;
     };
+    // Sepia is a memory tint of one card, never a screen wash: it lives and clips inside its stage.
+    const contained = effect === 'sepia-flash';
     const fire = (): void => {
       clear();
       const ov = el(
         'div',
-        { class: cls(ID, 'ov'), 'data-fx': effect, 'data-tier': ctx.tier, 'aria-hidden': 'true' },
+        {
+          class: cls(ID, 'ov'),
+          'data-fx': effect,
+          'data-scope': contained ? 'stage' : 'screen',
+          'data-tier': ctx.tier,
+          'aria-hidden': 'true',
+        },
         el('div', { class: cls(ID, 'fx') }),
       );
       const cs = getComputedStyle(root);
@@ -108,7 +116,7 @@ export const screenFxEngine: GimmickEngine = {
       }
       ov.style.setProperty('--fx-i', String(intensity));
       ov.style.setProperty('--fx-dur', `${duration}ms`);
-      document.body.append(ov);
+      (contained ? root : document.body).append(ov);
       overlay = ov;
       root.dataset.state = 'playing';
       timers.push(ctx.timeout(clear, duration));

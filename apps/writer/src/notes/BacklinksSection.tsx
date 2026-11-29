@@ -29,6 +29,48 @@ export const backlinksHeader = (n: number, t?: Translate, locale: Locale = 'en')
     ? (t ?? translator(locale))('backlinks.none')
     : tn('backlinks.count', n, undefined, locale);
 
+/** Live backlinks of a story-bible node (shared by the section and the note header chip). */
+export function useBacklinks(targetId: string): Backlink[] {
+  const q = useRepoQuery<Backlink[]>(`backlinks:${targetId}`, (r) => listBacklinks(r, targetId));
+  return q.data ?? [];
+}
+
+export function BacklinkRows(p: {
+  links: readonly Backlink[];
+  onOpen(b: Backlink): void;
+}): ReactNode {
+  const { t } = useI18n();
+  return (
+    <>
+      {p.links.map((b) => (
+        <Press
+          key={b.sourceId}
+          accessibilityRole="button"
+          accessibilityLabel={t('backlinks.open', { title: b.sourceTitle })}
+          onPress={() => p.onOpen(b)}
+          style={styles.row}
+          testID={`backlink-${b.sourceId}`}
+        >
+          <Glyph name={iconOf(b)} size={16} color="inkMuted" />
+          <View style={styles.text}>
+            <Txt variant="body" numberOfLines={1}>
+              {b.sourceTitle}
+              {b.parentBookTitle ? (
+                <Txt variant="meta" color="inkMuted">{`  ${b.parentBookTitle}`}</Txt>
+              ) : null}
+            </Txt>
+            {b.excerpt ? (
+              <Txt variant="caption" color="inkMuted" numberOfLines={2}>
+                {b.excerpt}
+              </Txt>
+            ) : null}
+          </View>
+        </Press>
+      ))}
+    </>
+  );
+}
+
 export function BacklinksSection({
   targetId,
   onOpen,
@@ -37,8 +79,7 @@ export function BacklinksSection({
   const { colors } = useTheme();
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(defaultOpen ?? false);
-  const q = useRepoQuery<Backlink[]>(`backlinks:${targetId}`, (r) => listBacklinks(r, targetId));
-  const links = q.data ?? [];
+  const links = useBacklinks(targetId);
   const empty = links.length === 0;
   return (
     <View testID="backlinks-section" style={[styles.wrap, { borderTopColor: colors.hairline }]}>
@@ -58,33 +99,7 @@ export function BacklinksSection({
           <Glyph name={open ? 'chevron-up' : 'chevron-down'} size={16} color="inkMuted" />
         )}
       </Press>
-      {open && !empty
-        ? links.map((b) => (
-            <Press
-              key={b.sourceId}
-              accessibilityRole="button"
-              accessibilityLabel={t('backlinks.open', { title: b.sourceTitle })}
-              onPress={() => onOpen(b)}
-              style={styles.row}
-              testID={`backlink-${b.sourceId}`}
-            >
-              <Glyph name={iconOf(b)} size={16} color="inkMuted" />
-              <View style={styles.text}>
-                <Txt variant="body" numberOfLines={1}>
-                  {b.sourceTitle}
-                  {b.parentBookTitle ? (
-                    <Txt variant="meta" color="inkMuted">{`  ${b.parentBookTitle}`}</Txt>
-                  ) : null}
-                </Txt>
-                {b.excerpt ? (
-                  <Txt variant="caption" color="inkMuted" numberOfLines={2}>
-                    {b.excerpt}
-                  </Txt>
-                ) : null}
-              </View>
-            </Press>
-          ))
-        : null}
+      {open && !empty ? <BacklinkRows links={links} onOpen={onOpen} /> : null}
     </View>
   );
 }

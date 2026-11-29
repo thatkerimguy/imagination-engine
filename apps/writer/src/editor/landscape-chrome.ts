@@ -15,3 +15,9 @@ export function shouldAutoCollapseMetrics(i: LandscapeChromeInput): boolean {
     i.windowWidth > i.windowHeight && i.windowHeight < COMPACT_LANDSCAPE_MAX_HEIGHT;
   return i.keyboardVisible && compactLandscape ? true : i.userCollapsed;
 }
+
+/** Height of the metrics ribbon strip when open (dp). */
+export const RIBBON_HEIGHT = 44;
+
+/** Layout height the ribbon takes: collapsed is truly 0 (no stats, no customize button). */
+export const ribbonHeight = (collapsed: boolean): number => (collapsed ? 0 : RIBBON_HEIGHT);

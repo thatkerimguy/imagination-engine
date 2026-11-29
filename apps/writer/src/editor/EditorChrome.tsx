@@ -1,4 +1,4 @@
-// Chapter editor chrome: the slim 52dp top bar (Back, plain `118w · Saved` text, Undo, Redo, Play,
+// Chapter editor chrome: the slim 52dp top bar (Back, `118 words ▾` ribbon pill, Undo, Redo, Play,
 // ⋯ menu), the colour popover above the toolbar, and the comment sheet.
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -6,7 +6,6 @@ import type { SaveStatus as SaveState } from '../store/autosave.ts';
 import { ActionButton } from '../ui/ActionButton.tsx';
 import { Field } from '../ui/Field.tsx';
 import { IconBtn } from '../ui/IconBtn.tsx';
-import { Press } from '../ui/Press.tsx';
 import { PopoverMenu, type MenuItem } from '../ui/PopoverMenu.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { TopBar } from '../ui/TopBar.tsx';
@@ -15,7 +14,7 @@ import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import { makeStyles } from '../ui/theme.tsx';
 import { ColorSwatchRow } from './FormattingToolbar.tsx';
-import { SaveStatus } from './SaveStatus.tsx';
+import { WordPill } from './WordPill.tsx';
 
 export interface EditorTopBarProps {
   words: number;
@@ -26,6 +25,9 @@ export interface EditorTopBarProps {
   menu: readonly MenuItem[];
   onBack(): void;
   onStats(): void;
+  /** Word pill toggle for the metrics ribbon; omitted when the ribbon is switched off. */
+  ribbonOpen?: boolean;
+  onToggleRibbon?(): void;
   onUndo(): void;
   onRedo(): void;
   /** Live Preview; omitted (Classic Novel) hides the play button. */
@@ -54,19 +56,13 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
       onBack={p.onBack}
       testID="editor-top-bar"
       titleSlot={
-        <Press
-          onPress={p.onStats}
-          wash={null}
-          style={styles.stats}
-          accessibilityRole="button"
-          accessibilityLabel={`${p.words} words. Open text analysis`}
-          testID="stats-pill"
-        >
-          <Txt variant="meta" color="inkMuted">
-            {`${p.words.toLocaleString('en-US')}w · `}
-          </Txt>
-          <SaveStatus status={p.status} />
-        </Press>
+        <WordPill
+          words={p.words}
+          status={p.status}
+          ribbonOpen={p.ribbonOpen}
+          onToggleRibbon={p.onToggleRibbon}
+          onStats={p.onStats}
+        />
       }
       actions={
         <View style={styles.actions}>
@@ -109,7 +105,6 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', alignItems: 'center', minHeight: 44, alignSelf: 'flex-start' },
   actions: { flexDirection: 'row', alignItems: 'center' },
 });
 

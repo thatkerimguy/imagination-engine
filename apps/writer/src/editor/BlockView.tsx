@@ -75,11 +75,7 @@ function Body(p: BlockViewProps): ReactNode {
       );
     case 'module':
       return (
-        <GimmickPill
-          block={block}
-          onOpen={() => p.onOpenGimmick(block.id)}
-          onDelete={p.onDelete}
-        />
+        <GimmickPill block={block} onOpen={() => p.onOpenGimmick(block.id)} onDelete={p.onDelete} />
       );
   }
 }

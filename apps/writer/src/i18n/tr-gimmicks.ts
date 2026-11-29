@@ -3,7 +3,7 @@ import type { enGimmicks } from './en-gimmicks.ts';
 
 export const trGimmicks: Record<keyof typeof enGimmicks, string> = {
   // Catalog browser
-  'catalog.title': 'İşaret ekle',
+  'catalog.title': 'Efekt ekle',
   'catalog.count': '{{n}} efekt',
   'catalog.search': 'Efekt ara',
   'catalog.close': 'Kataloğu kapat',

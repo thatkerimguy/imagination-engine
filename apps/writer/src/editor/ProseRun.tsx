@@ -3,6 +3,7 @@
 // mentions and find & replace keep working per block, and maps forced selections back.
 import { memo, useCallback, useMemo, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { useTheme } from '../ui/theme.tsx';
 import { useEditorTypography } from '../ui/typography.ts';
 import type { Selection } from './inline-edit.ts';
@@ -18,6 +19,8 @@ export interface ProseRunProps {
   /** The block under the caret when it sits in this run (gets the accent rail). */
   selectedId: string | null;
   autoFocus: boolean;
+  /** Empty canvas: the surface fills this height so a tap anywhere focuses it. */
+  fillHeight?: number;
   samsungSafeIme?: boolean;
   /** Forced selection of one of the run's blocks, in that block's coordinates. */
   forcedBlockId?: string;
@@ -58,6 +61,7 @@ export function toRunSelection(
 function ProseRunImpl(p: ProseRunProps): ReactNode {
   const typo = useEditorTypography();
   const { colors } = useTheme();
+  const { t } = useI18n();
   const { run } = p;
   const forced = useMemo(
     () =>
@@ -103,10 +107,10 @@ function ProseRunImpl(p: ProseRunProps): ReactNode {
         value={run.markdown}
         rest={rest}
         {...(forced ? { selection: forced } : null)}
-        placeholder="Write…"
+        placeholder={t('editor.writeHere')}
         autoFocus={p.autoFocus}
         samsungSafeIme={p.samsungSafeIme}
-        minHeight={typo.lineHeight}
+        minHeight={p.fillHeight ?? typo.lineHeight}
         textStyle={blockTextStyle(undefined, typo)}
         testID={`prose-text-${run.id}`}
         onChangeText={(md) => p.onRunChange(run, md)}

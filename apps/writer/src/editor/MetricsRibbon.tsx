@@ -4,6 +4,7 @@ import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { METRICS, type DocumentMetrics } from '../analysis/metrics.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
+import { RIBBON_HEIGHT } from './landscape-chrome.ts';
 import { METRIC_IDS, type MetricId } from '../store/writer-prefs.ts';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -31,15 +32,15 @@ export function useThrottledValue<T>(value: T, ms = 250): T {
 export interface MetricsRibbonProps {
   metrics: DocumentMetrics;
   visible: MetricId[];
+  /** Collapsed renders nothing at all (0 dp); the top-bar word pill is the only toggle. */
   collapsed: boolean;
-  onToggleCollapsed(): void;
   onOpenAnalysis(): void;
   onCustomize(): void;
 }
 
 const useStyles = makeStyles((t) => ({
   bar: {
-    height: 44,
+    height: RIBBON_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: t.colors.canvas,
@@ -68,45 +69,34 @@ const useStyles = makeStyles((t) => ({
 function MetricsRibbonImpl(p: MetricsRibbonProps): ReactNode {
   const s = useStyles();
   const { t } = useI18n();
+  if (p.collapsed) return null;
   return (
     <View style={s.bar} testID="metrics-ribbon">
-      <IconBtn
-        icon={p.collapsed ? 'chevron-down' : 'chevron-up'}
-        box={32}
-        size={16}
-        accessibilityLabel={t(p.collapsed ? 'metrics.show' : 'metrics.hide')}
-        onPress={p.onToggleCollapsed}
-        testID="metrics-collapse"
-      />
-      {p.collapsed ? (
-        <View style={s.grow} />
-      ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.strip}
-          style={s.grow}
-        >
-          {p.visible.map((id) => (
-            <Pressable
-              key={id}
-              onPress={p.onOpenAnalysis}
-              onLongPress={p.onCustomize}
-              accessibilityRole="button"
-              accessibilityLabel={`${t(METRICS[id].label)} ${METRICS[id].format(p.metrics[id])}`}
-              style={s.col}
-              testID={`metric-${id}`}
-            >
-              <Txt variant="overline" color="inkMuted" style={s.label}>
-                {t(METRICS[id].short)}
-              </Txt>
-              <Txt color="ink" style={s.value}>
-                {METRICS[id].format(p.metrics[id])}
-              </Txt>
-            </Pressable>
-          ))}
-        </ScrollView>
-      )}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={s.strip}
+        style={s.grow}
+      >
+        {p.visible.map((id) => (
+          <Pressable
+            key={id}
+            onPress={p.onOpenAnalysis}
+            onLongPress={p.onCustomize}
+            accessibilityRole="button"
+            accessibilityLabel={`${t(METRICS[id].label)} ${METRICS[id].format(p.metrics[id])}`}
+            style={s.col}
+            testID={`metric-${id}`}
+          >
+            <Txt variant="overline" color="inkMuted" style={s.label}>
+              {t(METRICS[id].short)}
+            </Txt>
+            <Txt color="ink" style={s.value}>
+              {METRICS[id].format(p.metrics[id])}
+            </Txt>
+          </Pressable>
+        ))}
+      </ScrollView>
       <View style={s.sep} />
       <IconBtn
         icon="filter"
@@ -144,7 +134,12 @@ export function MetricPickerSheet(p: { visible: boolean; onClose(): void }): Rea
     update({ visibleMetrics: next });
   };
   return (
-    <Sheet visible={p.visible} title={t('metrics.title')} onClose={p.onClose} testID="metric-picker">
+    <Sheet
+      visible={p.visible}
+      title={t('metrics.title')}
+      onClose={p.onClose}
+      testID="metric-picker"
+    >
       <View>
         {sheetOrder(vis).map((id) => {
           const on = vis.includes(id);

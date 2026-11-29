@@ -14,7 +14,9 @@ import {
   orderByIds,
   recallRoute,
   rememberRoute,
+  HUB_TABS,
   routeQuery,
+  savedIds,
   subFilterOf,
   withSubFilter,
   type CatalogRoute,
@@ -34,6 +36,27 @@ describe('effect families', () => {
   it('counts blueprints per family', () => {
     const c = familyCounts([{ engine: 'frame-hud' }, { engine: 'chat-thread' }, { engine: 'x' }]);
     expect(c).toMatchObject({ panels: 1, messages: 1, prose: 1, documents: 0 });
+  });
+});
+
+describe('3-tab picker', () => {
+  it('has Genres | Effects | Saved tabs', () =>
+    expect(HUB_TABS).toEqual(['genres', 'effects', 'saved']));
+  it('Saved = favorites then non-favorite recents', () => {
+    expect(savedIds(['a', 'b'], ['c', 'a'])).toEqual(['a', 'b', 'c']);
+    expect(routeQuery({ page: 'saved' }, [], [])).toBeNull();
+    expect(routeQuery({ page: 'saved' }, ['a'], ['b'])).toMatchObject({ ids: ['a', 'b'] });
+    expect(headerTitleKey({ page: 'saved' }, '')).toBe('picker.tab.saved');
+  });
+  it('names the 6 effect families', () => {
+    expect(EFFECT_FAMILIES.map((f) => t(f.labelKey))).toEqual([
+      'Panels',
+      'Documents',
+      'Messages',
+      'Text & Notes',
+      'Meters & Mood',
+      'Audio & Props',
+    ]);
   });
 });
 

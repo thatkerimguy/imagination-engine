@@ -1,13 +1,11 @@
-// The note editor's slim top bar: Back, `118w · Saved`, Undo, Redo and the ⋯ menu.
+// The note editor's slim top bar: Back, `118 words ▾`, Undo, Redo and the ⋯ menu.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
-import { SaveStatus } from '../editor/SaveStatus.tsx';
+import { WordPill } from '../editor/WordPill.tsx';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { PopoverMenu, type MenuItem } from '../ui/PopoverMenu.tsx';
-import { Press } from '../ui/Press.tsx';
 import { TopBar } from '../ui/TopBar.tsx';
-import { Txt } from '../ui/Txt.tsx';
 import type { NoteDraft } from './use-note-draft.ts';
 
 export interface NoteTopBarProps {
@@ -17,35 +15,25 @@ export interface NoteTopBarProps {
   menu: readonly MenuItem[];
   onBack(): void;
   onStats(): void;
+  ribbonOpen?: boolean;
+  onToggleRibbon?(): void;
 }
 
 export function NoteTopBar({ draft, ...p }: NoteTopBarProps): ReactNode {
-  const { t, formatNumber } = useI18n();
+  const { t } = useI18n();
   return (
     <TopBar
       scrolled={p.scrolled}
       onBack={p.onBack}
       testID="editor-top-bar"
       titleSlot={
-        <Press
-          onPress={p.onStats}
-          wash={null}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            minHeight: 44,
-            alignSelf: 'flex-start',
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={t('note.statsA11y', { n: formatNumber(p.words) })}
-          testID="stats-pill"
-        >
-          <Txt
-            variant="meta"
-            color="inkMuted"
-          >{`${t('note.wordsShort', { n: formatNumber(p.words) })} · `}</Txt>
-          <SaveStatus status={draft.status} />
-        </Press>
+        <WordPill
+          words={p.words}
+          status={draft.status}
+          ribbonOpen={p.ribbonOpen}
+          onToggleRibbon={p.onToggleRibbon}
+          onStats={p.onStats}
+        />
       }
       actions={
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>

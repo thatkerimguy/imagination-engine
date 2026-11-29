@@ -11,7 +11,6 @@ import { Txt } from '../ui/Txt.tsx';
 import { useWriterPrefs } from '../ui/theme.tsx';
 import { useBackIntercept } from '../ui/use-back-intercept.ts';
 import { useLayoutClass } from '../ui/use-layout-class.ts';
-import { useToolbarCollapse } from '../ui/use-toolbar-collapse.ts';
 import { useEditorTypography } from '../ui/typography.ts';
 import { FOCUS_BOTTOM_PAD, useStyles } from './chapter-editor-styles.ts';
 import { ChapterFooter } from './ChapterFooter.tsx';
@@ -92,7 +91,6 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
     shortcuts: () => setSheet('shortcuts'),
     escape: () => (sheet ? setSheet(null) : void handleBackPress(layers, false)),
   });
-  const onCollapse = useToolbarCollapse();
   const openAnalysis = useCallback(() => setSheet('analysis'), []);
   const openMetrics = useCallback(() => setSheet('metrics'), []);
   const chrome = !focusMode;
@@ -107,6 +105,8 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
           canRedo={draft.canRedo}
           onBack={p.onBack}
           onStats={() => setSheet('analysis')}
+          ribbonOpen={!ribbon.collapsed}
+          onToggleRibbon={prefs.showMetricsRibbon ? ribbon.toggle : undefined}
           onUndo={draft.undo}
           onRedo={draft.redo}
           onPreview={preview}
@@ -129,7 +129,6 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
           metrics={metrics}
           visible={prefs.visibleMetrics}
           collapsed={ribbon.collapsed}
-          onToggleCollapsed={ribbon.toggle}
           onOpenAnalysis={openAnalysis}
           onCustomize={openMetrics}
         />
@@ -202,9 +201,7 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
               align={f.align}
               disabledText={!f.textSelected}
               onTool={u.onTool}
-              formatCollapsed={prefs.toolbarFormatCollapsed}
-              addCollapsed={prefs.toolbarAddCollapsed}
-              onCollapse={onCollapse}
+              onMention={bible.open}
               keyboardOpen={dock.keyboardOpen}
             />
           ) : null}

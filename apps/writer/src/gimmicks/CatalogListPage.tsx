@@ -13,6 +13,7 @@ import {
   filterForRoute,
   hasSubFilter,
   orderByIds,
+  savedIds,
   routeQuery,
   subFilterOf,
   withSubFilter,
@@ -35,6 +36,7 @@ export interface CatalogListPageProps extends Omit<
 function emptyKeys(page: CatalogRoute['page']): [StringKey, StringKey] {
   if (page === 'favorites') return ['catalog.emptyFavs', 'catalog.emptyFavsHint'];
   if (page === 'recent') return ['catalog.emptyRecent', 'catalog.emptyRecentHint'];
+  if (page === 'saved') return ['picker.emptySaved', 'picker.emptySavedHint'];
   return ['catalog.emptyFamily', 'catalog.emptyFamilyHint'];
 }
 
@@ -56,10 +58,12 @@ export function CatalogListPage(p: CatalogListPageProps): ReactNode {
       live = false;
     };
   }, [query, q, rev]);
-  const base = useMemo(
-    () => (route.page === 'recent' && rows ? orderByIds(rows, cat.recentIds) : (rows ?? [])),
-    [route.page, rows, cat.recentIds],
-  );
+  const base = useMemo(() => {
+    if (!rows) return [];
+    if (route.page === 'recent') return orderByIds(rows, cat.recentIds);
+    if (route.page === 'saved') return orderByIds(rows, savedIds(cat.favoriteIds, cat.recentIds));
+    return rows;
+  }, [route.page, rows, cat.recentIds, cat.favoriteIds]);
   const shown = useMemo(() => filterForRoute(route, base), [route, base]);
   useEffect(() => onCount(shown.length), [shown.length, onCount]);
 
@@ -110,6 +114,7 @@ export function CatalogListPage(p: CatalogListPageProps): ReactNode {
           favorites={cat.favorites}
           onInsert={p.onInsert}
           onToggleFavorite={p.onToggleFavorite}
+          onPreview={p.onPreview}
           testID="catalog-list"
           accessibilityLabel={tn('catalog.items', shown.length)}
         />

@@ -1,17 +1,26 @@
-// Folio formatting bar: a 48dp `surface` strip with a 1px top hairline, monochrome 18px glyphs and
-// the add-block tools pinned right. Buttons refuse focus so the keyboard and the TextInput
-// selection survive a tap.
+// The ONE docked 48dp Folio bar shared by chapters and notes: scrollable formatting on the left, a
+// hairline divider, then the pinned `+ Insert` popover and (Android, keyboard up) a Hide keyboard
+// button. Buttons refuse focus so the keyboard and the TextInput selection survive a tap.
 import { memo, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Keyboard, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { ToolId } from '../store/writer-prefs.ts';
 import { MIN_TOUCH } from '../ui/a11y.ts';
 import { Glyph, type GlyphName } from '../ui/Glyph.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { radius, space } from '../ui/tokens.ts';
 import { makeStyles } from '../ui/theme.tsx';
+import { InsertMenu } from './InsertBar.tsx';
 import { toolbarBottomPad } from './keyboard-offset.ts';
-import { ToolbarChevron, type ToolbarHalf } from './ToolbarCollapse.tsx';
+import {
+  ADD_TOOLS,
+  FACES,
+  LABELS,
+  nextHeadingTool,
+  stripTools,
+  TEXT_TOOLS,
+} from './toolbar-faces.ts';
 
 type Align = 'left' | 'center' | 'right';
 
@@ -22,90 +31,13 @@ export interface FormattingToolbarProps {
   align: Align;
   disabledText?: boolean;
   onTool(id: ToolId): void;
-  formatCollapsed?: boolean;
-  addCollapsed?: boolean;
-  /** Collapse (true) or expand (false) one toolbar half; the owner persists it. */
-  onCollapse?(half: ToolbarHalf, collapsed: boolean): void;
+  /** Shows the `@` Story Bible button (chapters only). */
+  onMention?(): void;
   /** Extra bottom margin so the bar rides on the keyboard (from useKeyboardDock). */
   keyboardOffset?: number;
   /** While open the keyboard covers the nav bar, so the safe-area padding is dropped. */
   keyboardOpen?: boolean;
 }
-
-type Face = { icon: GlyphName } | { text: string };
-
-const FACES: Readonly<Record<ToolId, Face>> = {
-  tab: { icon: 'chevrons-right' },
-  bold: { icon: 'bold' },
-  italic: { icon: 'italic' },
-  underline: { icon: 'underline' },
-  strike: { text: 'S' },
-  highlight: { icon: 'edit-2' },
-  h1: { text: 'H1' },
-  h2: { text: 'H2' },
-  h3: { text: 'H3' },
-  align: { icon: 'align-left' },
-  quote: { text: '\u201C' },
-  bullet: { icon: 'list' },
-  fgColor: { icon: 'type' },
-  bgColor: { icon: 'droplet' },
-  comment: { icon: 'message-circle' },
-  separator: { text: '\u2014' },
-  addProse: { icon: 'plus' },
-  addDialogue: { icon: 'message-square' },
-  addScene: { icon: 'more-horizontal' },
-  addGimmick: { icon: 'zap' },
-};
-
-/** Add-block tools sit pinned at the right edge, outside the scrolling strip. */
-const ADD_TOOLS: ReadonlySet<ToolId> = new Set<ToolId>([
-  'addProse',
-  'addDialogue',
-  'addScene',
-  'addGimmick',
-]);
-
-const LABELS: Readonly<Record<ToolId, string>> = {
-  tab: 'Tab',
-  bold: 'Bold',
-  italic: 'Italic',
-  underline: 'Underline',
-  strike: 'Strikethrough',
-  highlight: 'Highlight',
-  h1: 'Heading 1',
-  h2: 'Heading 2',
-  h3: 'Heading 3',
-  align: 'Alignment',
-  quote: 'Quote',
-  bullet: 'Bulleted list',
-  fgColor: 'Text colour',
-  bgColor: 'Background colour',
-  comment: 'Comment',
-  separator: 'Separator',
-  addProse: 'Add prose block',
-  addDialogue: 'Add dialogue block',
-  addScene: 'Add scene break',
-  addGimmick: 'Add gimmick',
-};
-
-const TEXT_TOOLS: ReadonlySet<ToolId> = new Set<ToolId>([
-  'tab',
-  'bold',
-  'italic',
-  'underline',
-  'strike',
-  'highlight',
-  'h1',
-  'h2',
-  'h3',
-  'align',
-  'quote',
-  'bullet',
-  'fgColor',
-  'bgColor',
-  'comment',
-  'separator',
-]);
 
 export const toolLabel = (id: ToolId): string => LABELS[id];
 
@@ -120,13 +52,7 @@ const useStyles = makeStyles((t) => ({
   },
   scroll: { flex: 1 },
   content: { paddingLeft: space.xxs, paddingRight: 12, alignItems: 'center' },
-  pinned: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: space.xxs,
-    borderLeftWidth: 1,
-    borderColor: t.colors.hairline,
-  },
+  divider: { width: 1, height: 24, backgroundColor: t.colors.hairline },
   btn: {
     minWidth: MIN_TOUCH,
     height: MIN_TOUCH,
@@ -141,9 +67,11 @@ const useStyles = makeStyles((t) => ({
 
 function FormattingToolbarImpl(p: FormattingToolbarProps): ReactNode {
   const s = useStyles();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
-  const tools = p.order.filter((id) => !p.hidden.includes(id));
-  const { formatCollapsed: fc, addCollapsed: ac, onCollapse } = p;
+  const strip = stripTools(p.order, p.hidden, p.onMention !== undefined);
+  const addTools = p.order.filter((id) => ADD_TOOLS.has(id) && !p.hidden.includes(id));
+  const headingOn = !!(p.active.h1 || p.active.h2 || p.active.h3);
   return (
     <View
       style={[
@@ -155,54 +83,87 @@ function FormattingToolbarImpl(p: FormattingToolbarProps): ReactNode {
       ]}
       testID="formatting-toolbar"
     >
-      {fc ? (
-        <>
-          <ToolbarChevron
-            half="format"
-            mode="expand"
-            onPress={() => onCollapse?.('format', false)}
-          />
-          <View style={s.scroll} />
-        </>
-      ) : (
-        <>
-          <ToolbarChevron
-            half="format"
-            mode="collapse"
-            onPress={() => onCollapse?.('format', true)}
-          />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="always"
-            style={s.scroll}
-            contentContainerStyle={s.content}
-          >
-            {tools
-              .filter((id) => !ADD_TOOLS.has(id))
-              .map((id) => (
-                <ToolButton key={id} id={id} {...p} />
-              ))}
-          </ScrollView>
-        </>
-      )}
-      {ac ? (
-        <ToolbarChevron half="add" mode="expand" onPress={() => onCollapse?.('add', false)} />
-      ) : (
-        <View style={s.pinned}>
-          {tools
-            .filter((id) => ADD_TOOLS.has(id))
-            .map((id) => (
-              <ToolButton key={id} id={id} {...p} />
-            ))}
-          <ToolbarChevron half="add" mode="collapse" onPress={() => onCollapse?.('add', true)} />
-        </View>
-      )}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="always"
+        style={s.scroll}
+        contentContainerStyle={s.content}
+      >
+        {strip.map((id) =>
+          id === 'heading' ? (
+            <Btn
+              key={id}
+              testID="tool-heading"
+              label={t('editor.heading')}
+              face={{ text: 'H' }}
+              on={headingOn}
+              disabled={!!p.disabledText}
+              onPress={() => p.onTool(nextHeadingTool(p.active))}
+            />
+          ) : id === 'mention' ? (
+            <Btn
+              key={id}
+              testID="tool-mention"
+              label={t('editor.mention')}
+              face={{ text: '@' }}
+              on={false}
+              onPress={() => p.onMention?.()}
+            />
+          ) : (
+            <ToolButton key={id} id={id} {...p} />
+          ),
+        )}
+      </ScrollView>
+      <View style={s.divider} />
+      <InsertMenu tools={addTools} onTool={p.onTool} />
+      {Platform.OS === 'android' && p.keyboardOpen ? (
+        <Btn
+          testID="hide-keyboard"
+          label={t('editor.hideKeyboard')}
+          face={{ icon: 'chevron-down' }}
+          on={false}
+          onPress={() => Keyboard.dismiss()}
+        />
+      ) : null}
     </View>
   );
 }
 
 export const FormattingToolbar = memo(FormattingToolbarImpl);
+
+interface BtnProps {
+  label: string;
+  face: { icon: GlyphName } | { text: string };
+  on: boolean;
+  disabled?: boolean;
+  testID: string;
+  onPress(): void;
+}
+
+function Btn(p: BtnProps): ReactNode {
+  const s = useStyles();
+  const color = p.on ? 'accent' : 'inkSecondary';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={p.label}
+      accessibilityState={{ selected: p.on, disabled: !!p.disabled }}
+      disabled={p.disabled}
+      focusable={false}
+      onPress={p.onPress}
+      testID={p.testID}
+      style={({ pressed }) => [s.btn, (p.on || pressed) && s.on, p.disabled && s.off]}
+    >
+      {'icon' in p.face ? <Glyph name={p.face.icon} size={18} color={color} /> : null}
+      {'text' in p.face ? (
+        <Txt style={s.text} color={color}>
+          {p.face.text}
+        </Txt>
+      ) : null}
+    </Pressable>
+  );
+}
 
 function ToolButton(p: FormattingToolbarProps & { id: ToolId }): ReactNode {
   const s = useStyles();

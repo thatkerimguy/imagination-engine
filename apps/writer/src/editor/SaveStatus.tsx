@@ -11,9 +11,10 @@ const LABELS: Record<ChapterDraft['status'], StringKey> = {
   error: 'note.save.failed',
 };
 
-/** Plain muted word; only a failed save is coloured. */
+/** Transient only: shows while saving or when a save failed; idle / edited / saved stay silent. */
 export function SaveStatus({ status }: { status: ChapterDraft['status'] }): ReactNode {
   const { t } = useI18n();
+  if (status === 'saved' || status === 'pending') return null;
   return (
     <Txt
       variant="meta"

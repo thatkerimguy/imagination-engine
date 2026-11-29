@@ -2,9 +2,9 @@
 // Interpolation uses {{name}} placeholders.
 export const enGimmicks = {
   // Catalog browser
-  'catalog.title': 'Insert a cue',
+  'catalog.title': 'Insert cue',
   'catalog.count': '{{n}} gimmicks',
-  'catalog.search': 'Search gimmicks',
+  'catalog.search': 'Search cues',
   'catalog.close': 'Close catalog',
   'catalog.recent': 'Recent',
   'catalog.loading': 'Loading the catalog…',

@@ -21,6 +21,7 @@ export type CatalogRoute =
   | { page: 'family'; familyId: EffectFamilyId; categoryFilter?: CategoryFilter }
   | { page: 'favorites' }
   | { page: 'recent' }
+  | { page: 'saved' }
   | { page: 'all' };
 
 export type CatalogPage = CatalogRoute['page'];
@@ -58,6 +59,16 @@ export function defaultCategory(visualDna: unknown): GenreCategory {
 
 export const canGoBack = (route: CatalogRoute): boolean => route.page !== 'hub';
 
+/** The Saved tab: favorites first, then recent cues that are not favorites (no duplicates). */
+export const savedIds = (favorites: readonly string[], recent: readonly string[]): string[] => [
+  ...favorites,
+  ...recent.filter((id) => !favorites.includes(id)),
+];
+
+/** Hub tabs of the Cue Picker. */
+export type HubTab = 'genres' | 'effects' | 'saved';
+export const HUB_TABS: readonly HubTab[] = ['genres', 'effects', 'saved'];
+
 /** Every sub-page is one level deep, so Back always lands on the hub. */
 export const backRoute = (): CatalogRoute => HUB;
 
@@ -73,6 +84,8 @@ export function headerTitleKey(route: CatalogRoute, query: string): StringKey {
       return 'catalog.hub.favorites';
     case 'recent':
       return 'catalog.hub.recent';
+    case 'saved':
+      return 'picker.tab.saved';
     case 'all':
       return 'catalog.hub.all';
     default:
@@ -126,6 +139,10 @@ export function routeQuery(
       return favorites.length ? { ...q, ids: favorites } : null;
     case 'recent':
       return recent.length ? { ...q, ids: recent } : null;
+    case 'saved': {
+      const ids = savedIds(favorites, recent);
+      return ids.length ? { ...q, ids } : null;
+    }
     case 'hub':
       return null;
     default:

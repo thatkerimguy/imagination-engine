@@ -10,6 +10,8 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import { useRepoQuery } from '../store/context.tsx';
 import { Field } from '../ui/Field.tsx';
 import { IconBtn } from '../ui/IconBtn.tsx';
+import { Glyph } from '../ui/Glyph.tsx';
+import { Press } from '../ui/Press.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { radius, space, withAlpha } from '../ui/tokens.ts';
 import { useTheme } from '../ui/theme.tsx';
@@ -24,6 +26,7 @@ import {
   type CatalogRoute,
 } from './catalog-nav.ts';
 import { CatalogHub } from './CatalogHub.tsx';
+import { CuePreviewDrawer } from './CuePreviewDrawer.tsx';
 import { CatalogListPage } from './CatalogListPage.tsx';
 import { CatalogSearchView } from './CatalogSearchView.tsx';
 import { useCatalog } from './use-catalog.ts';
@@ -42,6 +45,7 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
   const insets = useSafeAreaInsets();
   const cat = useCatalog(p.visible);
   const [packsOpen, setPacksOpen] = useState(false);
+  const [preview, setPreview] = useState<GimmickBlueprint | null>(null);
   const { data: novel } = useRepoQuery(`catalog-dna:${p.novelId}`, (r) =>
     r.requireNovel(p.novelId),
   );
@@ -73,10 +77,20 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
     else p.onClose();
   }, [cat, route, go, p]);
   const showBack = searching || canGoBack(route);
-  const listProps = { dna, look, onInsert: insert, onToggleFavorite: toggleFavorite };
+  const listProps = {
+    dna,
+    look,
+    onInsert: insert,
+    onToggleFavorite: toggleFavorite,
+    onPreview: setPreview,
+  };
+  const atHub = route.page === 'hub' && !searching;
+  const title = atHub
+    ? `${t('picker.insertCue')} · ${tn('picker.cues', cat.total)}`
+    : t(headerTitleKey(route, cat.text));
   const subtitle = searching
     ? tn('catalog.searchResults', cat.searchResults.length)
-    : tn('catalog.items', route.page === 'hub' ? cat.total : pageCount);
+    : tn('catalog.items', pageCount);
 
   return (
     <Modal visible={p.visible} transparent animationType="slide" onRequestClose={back}>
@@ -117,12 +131,26 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
                 accessibilityRole="header"
                 testID="catalog-title"
               >
-                {t(headerTitleKey(route, cat.text))}
+                {title}
               </Txt>
-              <Txt variant="meta" color="inkSecondary" numberOfLines={1}>
-                {subtitle}
-              </Txt>
+              {atHub ? null : (
+                <Txt variant="meta" color="inkSecondary" numberOfLines={1}>
+                  {subtitle}
+                </Txt>
+              )}
             </View>
+            <Press
+              accessibilityRole="button"
+              accessibilityLabel={t('picker.packsA11y')}
+              onPress={() => setPacksOpen(true)}
+              style={[styles.packs, { borderColor: colors.hairline }]}
+              testID="catalog-packs-pill"
+            >
+              <Glyph name="package" size={14} color="inkSecondary" />
+              <Txt variant="meta" color="inkSecondary">
+                {t('picker.packs', { n: cat.verifiedPacks })}
+              </Txt>
+            </Press>
             <IconBtn
               icon="x"
               accessibilityLabel={t('catalog.close')}
@@ -169,7 +197,7 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
               cat={cat}
               initialCategory={defaultCategory(novel?.visualDna)}
               onGo={go}
-              onOpenPacks={() => setPacksOpen(true)}
+              list={listProps}
             />
           ) : (
             <CatalogListPage
@@ -182,6 +210,16 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
           )}
         </View>
       </KeyboardAvoidingView>
+      <CuePreviewDrawer
+        blueprint={preview}
+        dna={dna}
+        look={look}
+        onClose={() => setPreview(null)}
+        onInsert={(bp) => {
+          setPreview(null);
+          insert(bp);
+        }}
+      />
       <PackManagerSheet
         visible={packsOpen}
         onClose={() => setPacksOpen(false)}
@@ -205,5 +243,15 @@ const styles = StyleSheet.create({
   titleFirst: { paddingLeft: space.lg },
   pad: { paddingHorizontal: space.lg, gap: space.xs },
   search: { paddingHorizontal: space.lg, justifyContent: 'center' },
+  packs: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    height: 32,
+    paddingHorizontal: space.sm,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    marginRight: space.xxs,
+  },
   clear: { position: 'absolute', right: space.xs },
 });

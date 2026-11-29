@@ -6,11 +6,14 @@
 // 2. Every 64-bit `.so` in the archive: all PT_LOAD p_align >= 0x4000 (parsed in Node, no readelf).
 // 3. AAB only: R8 mapping at BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map
 //    (warns when missing) and native debug symbols under ...build.debugsymbols/.
-// Exit 1 on any failed `.so` or failed zipalign; warnings never fail the run.
+// 4. OVERHAUL-07A: the offline reader (assets/reader/index.html + assets/reader/assets/*.js, under
+//    base/ in an AAB) must be present, or Live Preview answers HTTP 404 (scripts/lib/reader-assets.mjs).
+// Exit 1 on any failed `.so`, failed zipalign or missing reader assets; warnings never fail the run.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { checkElfAlignment, hex, PAGE_16K } from './lib/elf-align.mjs';
+import { checkReaderAssets } from './lib/reader-assets.mjs';
 import { listZipEntries, readZipEntry } from './lib/zip-read.mjs';
 
 const PROGUARD_MAP = 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map';
@@ -69,6 +72,7 @@ export function verifyArtifact(file) {
     entryCount: entries.length,
     rows,
     zipalign: runZipalign(file, isAab),
+    reader: checkReaderAssets(entries, isAab),
     proguardMap: isAab ? names.has(PROGUARD_MAP) : null,
     debugSymbols: isAab ? symbols : null,
   };
@@ -97,7 +101,8 @@ function report(r) {
       `Native debug symbols (${DEBUG_SYMBOLS}): ${r.debugSymbols ? 'present' : 'WARN missing'}`,
     );
   }
-  return count('fail') === 0 && r.zipalign.status !== 'fail';
+  console.log(`Offline reader assets: ${r.reader.ok ? 'PASS' : 'FAIL'} (${r.reader.detail})`);
+  return count('fail') === 0 && r.zipalign.status !== 'fail' && r.reader.ok;
 }
 
 const isMain = process.argv[1] && basename(process.argv[1]) === 'verify-android-artifact.mjs';

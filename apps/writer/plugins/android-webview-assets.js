@@ -19,161 +19,8 @@ const {
 
 const WEBKIT = 'implementation("androidx.webkit:webkit:1.12.1") // kn-webview-assets';
 
-const managerKt = (pkg) => `package ${pkg}
-
-import android.annotation.SuppressLint
-import android.util.Log
-import android.webkit.ConsoleMessage
-import android.webkit.WebChromeClient
-import android.webkit.JavascriptInterface
-import android.webkit.RenderProcessGoneDetail
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.webkit.WebViewAssetLoader
-import com.facebook.react.bridge.Arguments
-import com.facebook.react.bridge.ReadableArray
-import com.facebook.react.bridge.WritableMap
-import com.facebook.react.uimanager.SimpleViewManager
-import com.facebook.react.uimanager.ThemedReactContext
-import com.facebook.react.uimanager.UIManagerHelper
-import com.facebook.react.uimanager.annotations.ReactProp
-import com.facebook.react.uimanager.events.Event
-import org.json.JSONObject
-
-// kn-webview-assets: offline split reader served by WebViewAssetLoader (OVERHAUL-03).
-class KnReaderMessageEvent(surfaceId: Int, viewTag: Int, private val data: String) :
-  Event<KnReaderMessageEvent>(surfaceId, viewTag) {
-  override fun getEventName(): String = EVENT
-  override fun getEventData(): WritableMap = Arguments.createMap().apply { putString("data", data) }
-  companion object { const val EVENT = "topKnMessage" }
-}
-
-class KnReaderWebViewManager : SimpleViewManager<WebView>() {
-  override fun getName(): String = NAME
-
-  @SuppressLint("SetJavaScriptEnabled")
-  override fun createViewInstance(context: ThemedReactContext): WebView {
-    val view = WebView(context)
-    view.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-    val assets = WebViewAssetLoader.AssetsPathHandler(context)
-    val loader = WebViewAssetLoader.Builder()
-      .setDomain(DOMAIN)
-      // The handler receives the path *after* /reader/; the files live under assets/reader/.
-      .addPathHandler("/reader/") { path -> assets.handle("reader/" + path) }
-      .build()
-    view.settings.apply {
-      javaScriptEnabled = true
-      domStorageEnabled = true
-      allowFileAccess = false
-      allowContentAccess = false
-      mediaPlaybackRequiresUserGesture = false
-    }
-    view.webViewClient = object : WebViewClient() {
-      override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse? =
-        loader.shouldInterceptRequest(request.url)?.also { res ->
-          // ES-module chunks must never be served as text/plain (strict MIME checking).
-          mimeFor(request.url.path)?.let { res.mimeType = it }
-        }
-
-      override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean =
-        request.url.host != DOMAIN
-
-      override fun onPageFinished(v: WebView, url: String) { Log.i(NAME, "loaded " + url) }
-
-      override fun onReceivedError(v: WebView, request: WebResourceRequest, error: WebResourceError) {
-        if (request.isForMainFrame) emit(context, v, native("kn-native-load-error", "description", error.description.toString()))
-      }
-
-      override fun onReceivedHttpError(v: WebView, request: WebResourceRequest, res: WebResourceResponse) {
-        if (request.isForMainFrame) emit(context, v, native("kn-native-load-error", "description", "HTTP " + res.statusCode))
-      }
-
-      // A dead renderer must never take the host app down: report it and let JS remount the view.
-      override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
-        emit(context, v, native("kn-native-render-gone", "didCrash", detail.didCrash()))
-        return true
-      }
-    }
-    // Reader warnings / errors reach logcat (tag KnReaderWebView); info logs stay quiet.
-    view.webChromeClient = object : WebChromeClient() {
-      override fun onConsoleMessage(m: ConsoleMessage): Boolean {
-        val level = m.messageLevel()
-        if (level == ConsoleMessage.MessageLevel.ERROR || level == ConsoleMessage.MessageLevel.WARNING) {
-          Log.w(NAME, level.name + ": " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")")
-        }
-        return true
-      }
-    }
-    view.addJavascriptInterface(Bridge(context, view), "KnHostBridge")
-    return view
-  }
-
-  private class Bridge(private val context: ThemedReactContext, private val view: WebView) {
-    @JavascriptInterface
-    fun postMessage(json: String) = emit(context, view, json)
-  }
-
-  @ReactProp(name = "sourcePath")
-  fun setSourcePath(view: WebView, sourcePath: String?) {
-    val target = "https://$DOMAIN/reader/" + (sourcePath ?: "index.html?preview=1")
-    if (view.url != target) view.loadUrl(target)
-  }
-
-  // Fabric interop dispatches the string name; the legacy bridge may send the integer id.
-  override fun getCommandsMap(): MutableMap<String, Int> = mutableMapOf("postMessage" to POST_MESSAGE)
-
-  override fun receiveCommand(view: WebView, commandId: String, args: ReadableArray?) {
-    if (commandId == "postMessage" || commandId == POST_MESSAGE.toString()) deliver(view, args)
-  }
-
-  @Deprecated("Legacy integer command path")
-  override fun receiveCommand(view: WebView, commandId: Int, args: ReadableArray?) {
-    if (commandId == POST_MESSAGE) deliver(view, args)
-  }
-
-  private fun deliver(view: WebView, args: ReadableArray?) {
-    val json = args?.getString(0) ?: return
-    view.evaluateJavascript("window.__knReceive && window.__knReceive(" + JSONObject.quote(json) + ")", null)
-  }
-
-  override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> =
-    mutableMapOf(KnReaderMessageEvent.EVENT to mapOf("registrationName" to "onKnMessage"))
-
-  override fun onDropViewInstance(view: WebView) {
-    super.onDropViewInstance(view)
-    view.stopLoading()
-    view.removeJavascriptInterface("KnHostBridge")
-    view.destroy()
-  }
-
-  companion object {
-    const val NAME = "KnReaderWebView"
-    const val DOMAIN = "appassets.androidplatform.net"
-    const val POST_MESSAGE = 1
-
-    private val MIME = mapOf(
-      "js" to "text/javascript", "mjs" to "text/javascript", "css" to "text/css",
-      "html" to "text/html", "json" to "application/json", "wasm" to "application/wasm",
-      "svg" to "image/svg+xml", "webmanifest" to "application/manifest+json",
-    )
-
-    fun mimeFor(path: String?): String? = MIME[path?.substringAfterLast('.', "")?.lowercase()]
-
-    fun native(type: String, key: String, value: Any): String =
-      JSONObject().put("type", type).put(key, value).toString()
-
-    fun emit(context: ThemedReactContext, view: WebView, json: String) {
-      view.post {
-        UIManagerHelper.getEventDispatcher(context)
-          ?.dispatchEvent(KnReaderMessageEvent(UIManagerHelper.getSurfaceId(view), view.id, json))
-      }
-    }
-  }
-}
-`;
+const { managerKt, normalizeReaderPath } = require('./android-webview-kotlin');
+const withReaderAssetsGuard = require('./android-reader-assets-guard');
 
 const packageKt = (pkg) => `package ${pkg}
 
@@ -243,8 +90,10 @@ function withReaderSources(config) {
 }
 
 module.exports = function withAndroidWebviewAssets(config) {
-  return withReaderSources(withReaderPackage(withWebkitDependency(config)));
+  return withReaderAssetsGuard(withReaderSources(withReaderPackage(withWebkitDependency(config))));
 };
 module.exports.WEBKIT = WEBKIT;
 module.exports.managerKt = managerKt;
 module.exports.packageKt = packageKt;
+module.exports.normalizeReaderPath = normalizeReaderPath;
+module.exports.GUARD = withReaderAssetsGuard.GUARD;

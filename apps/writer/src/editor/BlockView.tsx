@@ -79,8 +79,8 @@ function Body(p: BlockViewProps): ReactNode {
       return (
         <GimmickPill
           block={block}
-          enabled={p.moduleEnabled}
           onOpen={() => p.onOpenGimmick(block.id)}
+          onDelete={p.onDelete}
         />
       );
   }

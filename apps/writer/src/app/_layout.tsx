@@ -26,6 +26,16 @@ import { installWebFocusReset } from '../ui/web-focus.ts';
 
 installWebFocusReset();
 
+// Boot telemetry (OVERHAUL-07A): ms since this module evaluated, one line each, logged once.
+const BOOT_T0 = Date.now();
+let paintLogged = false;
+const bootMs = (): number => Date.now() - BOOT_T0;
+const logFirstPaint = (): void => {
+  if (paintLogged) return;
+  paintLogged = true;
+  console.info(`[Boot] firstPaint=${bootMs()}ms`);
+};
+
 // Hoisted so React Navigation sees a stable header renderer and never remounts the chrome.
 const renderHeader = (props: NativeStackHeaderProps): ReactNode => <StackTopBar {...props} />;
 
@@ -61,13 +71,19 @@ function ThemedStack(): ReactNode {
   const { t } = useI18n();
   const repo = useRepository();
   useEffect(() => {
+    // ThemedStack only mounts once RepositoryProvider has opened and seeded the database.
+    console.info(`[Boot] dbOpened=${bootMs()}ms`);
+  }, []);
+  useEffect(() => {
     void recordActiveDayAsync(repo);
   }, [repo]);
   // Quiet post-boot warm-up (RN 0.88 has no InteractionManager): verify + seed the signed packs once first paint settles, so Insert
   // Cue opens instantly. Same shared promise the Cue Picker awaits; full Ed25519 checks still run.
   useEffect(() => {
     const task = runAfterInteractions(() => {
-      ensureCatalogSeeded(repo.db).catch((e: unknown) => console.warn('[Packs] pre-warm failed', e));
+      ensureCatalogSeeded(repo.db).catch((e: unknown) =>
+        console.warn('[Packs] pre-warm failed', e),
+      );
     });
     return () => task.cancel();
   }, [repo]);
@@ -76,7 +92,10 @@ function ThemedStack(): ReactNode {
   // The Stack keeps the same tree position in every layout class, so folding, unfolding or
   // rotating never remounts a screen (an open Chapter Editor keeps its draft and undo history).
   return (
-    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.canvas }}>
+    <View
+      style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.canvas }}
+      onLayout={logFirstPaint}
+    >
       <StatusBar style={dark ? 'light' : 'dark'} />
       {rail ? <FolioNavRail /> : null}
       <View style={{ flex: 1 }}>

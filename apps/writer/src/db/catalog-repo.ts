@@ -3,13 +3,9 @@
 // in-memory index answer identically. Favorites / Recent live in `settings` (catalog/favorites,
 // catalog/recent), so reinstalling or updating a pack never loses them.
 import type { GimmickBlueprint } from '@kn/core/gimmicks';
-import {
-  semverToInt,
-  verifySignedPack,
-  type PackCategory,
-  type PackErrorCode,
-  type PublicKeyRing,
-} from '@kn/core/gimmicks/packs';
+// `@kn/core/gimmicks/packs` (zod + @noble) is imported lazily inside installSignedPack only, so a
+// normal launch never evaluates it (OVERHAUL-07A).
+import type { PackCategory, PackErrorCode, PublicKeyRing } from '@kn/core/gimmicks/packs';
 import type {
   CatalogFacet,
   CatalogQuery,
@@ -137,6 +133,7 @@ export class CatalogRepository {
     raw: unknown,
     opts: { keyRing?: PublicKeyRing; source?: PackSource; now?: string } = {},
   ): Promise<InstalledPack> {
+    const { semverToInt, verifySignedPack } = await import('@kn/core/gimmicks/packs');
     const res = verifySignedPack(raw, opts.keyRing);
     if (!res.ok) throw new PackVerificationError(res.code, res.detail);
     const p = res.pack;

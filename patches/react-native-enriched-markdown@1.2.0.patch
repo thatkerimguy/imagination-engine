@@ -1,0 +1,22 @@
+diff --git a/android/src/main/java/com/swmansion/enriched/markdown/input/EnrichedMarkdownTextInputManager.kt b/android/src/main/java/com/swmansion/enriched/markdown/input/EnrichedMarkdownTextInputManager.kt
+index ead1cdd47fb4073afa24f2c5454548cde3a60516..c6439c3a56da317387152b6d55d6004b9a82ff0a 100644
+--- a/android/src/main/java/com/swmansion/enriched/markdown/input/EnrichedMarkdownTextInputManager.kt
++++ b/android/src/main/java/com/swmansion/enriched/markdown/input/EnrichedMarkdownTextInputManager.kt
+@@ -57,8 +57,16 @@ class EnrichedMarkdownTextInputManager :
+     props: ReactStylesDiffMap?,
+     stateWrapper: StateWrapper?,
+   ): Any? {
++    // kn-patch (OVERHAUL-07A): on first mount Fabric applies props (fontFamily, lineHeight) before
++    // the first state, so afterUpdateTransaction's typeface re-measure is dropped (stateWrapper ==
++    // null) and Yoga keeps initialMeasure, which lays text out without the typeface. A serif face
++    // wraps into more lines than that measure, clipping the last line until the first keystroke.
++    // Re-measure once with the real paint as soon as the state wrapper exists.
++    val firstState = view.stateWrapper == null && stateWrapper != null
+     view.stateWrapper = stateWrapper
+-    return super.updateState(view, props, stateWrapper)
++    val result = super.updateState(view, props, stateWrapper)
++    if (firstState) view.layoutManager.invalidateLayout()
++    return result
+   }
+ 
+   override fun onAfterUpdateTransaction(view: EnrichedMarkdownTextInputView) {

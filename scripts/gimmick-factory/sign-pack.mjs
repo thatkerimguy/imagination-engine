@@ -50,7 +50,33 @@ function readOld(path) {
   }
 }
 
+// Catalog order of apps/writer/src/packs/bundled.ts (speculative first, then grounded).
+const BUNDLED_ORDER = [
+  'pack-litrpg-system',
+  'pack-cyber-scifi',
+  'pack-fantasy-myth',
+  'pack-horror-thriller',
+  'pack-mystery-noir',
+  'pack-historical-epistolary',
+  'pack-literary-academic',
+  'pack-romance-cozy',
+];
+const STAMP_FILE = join(ROOT, 'apps/writer/src/packs/bundled-stamp.ts');
+const STAMP_LINE = /(BUNDLED_PACK_STAMP =\n\s*)'[^']*';/;
+
+/** Rewrites the writer's import-light seed stamp (same format as seedStamp in catalog-seed-install.ts). */
+function writeStamp(byId) {
+  const parts = BUNDLED_ORDER.map((id) => byId.get(id)).filter(Boolean);
+  if (parts.length !== BUNDLED_ORDER.length) return; // partial set: leave the stamp alone
+  const seedVersion = /SEED_VERSION = (\d+)/.exec(readFileSync(STAMP_FILE, 'utf8'))?.[1];
+  const stamp = `${seedVersion}:${parts.map((p) => `${p.packId}@${p.version}#${p.signature.slice(0, 12)}`).join(',')}`;
+  const src = readFileSync(STAMP_FILE, 'utf8');
+  const next = src.replace(STAMP_LINE, (_m, head) => `${head}'${stamp}';`);
+  if (next !== src) writeFileSync(STAMP_FILE, next);
+}
+
 export async function signAll(args = []) {
+  const signedById = new Map();
   const { keyId, seed } = signingKey(args);
   const ring = DEFAULT_PACK_PUBLIC_KEYS;
   if (ring[keyId] !== publicKeyHex(seed)) {
@@ -81,6 +107,7 @@ export async function signAll(args = []) {
       pack = signPackPayload({ ...draft, publishedAt: now }, seed);
       changed++;
     }
+    signedById.set(pack.packId, pack);
     const res = verifySignedPack(pack, ring);
     if (!res.ok) throw new Error(`${d.spec.packId} failed self-verification: ${res.detail}`);
     const bytes = `${JSON.stringify(pack)}\n`;
@@ -107,6 +134,7 @@ export async function signAll(args = []) {
     packs: entries,
   };
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  writeStamp(signedById);
   return { changed, entries };
 }
 

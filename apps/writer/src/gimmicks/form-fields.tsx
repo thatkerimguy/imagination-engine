@@ -2,7 +2,7 @@
 import type { BlueprintFieldSpec } from '@kn/core/gimmicks';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { OptionGrid } from '../forms/controls/OptionGrid.tsx';
+import { OptionGrid } from '../ui/controls/OptionGrid.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { Field } from '../ui/Field.tsx';
 import { Press } from '../ui/Press.tsx';

@@ -215,6 +215,19 @@ export class MemoryDatabase implements DatabasePort {
     return this.catalog.genreCounts();
   }
 
+  async listGimmickPacks(): Promise<GimmickPackRow[]> {
+    return this.s.gimmicks.gimmickPacks.map((r) => ({ ...r }));
+  }
+
+  async deleteGimmickPack(id: string): Promise<void> {
+    const g = this.s.gimmicks;
+    this.s.gimmicks = {
+      gimmickPacks: g.gimmickPacks.filter((r) => r.id !== id),
+      gimmickBlueprints: g.gimmickBlueprints.filter((b) => b.packId !== id),
+    };
+    this.commit('gimmickPacks', 'gimmickBlueprints');
+  }
+
   async exportTables(): Promise<DatabaseTables> {
     return this.s.export();
   }

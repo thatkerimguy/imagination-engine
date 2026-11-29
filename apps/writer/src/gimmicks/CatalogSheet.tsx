@@ -2,7 +2,7 @@
 // list. Opens from Interactive Studio's Insert Cue; one tap on a row inserts the cue.
 import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import { resolveVisualDna } from '@kn/core/dna';
-import { useCallback, useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -25,6 +25,7 @@ import { BlueprintCard, CARD_HEIGHT } from './BlueprintCard.tsx';
 import { FAVORITES } from './catalog-model.ts';
 import { GenreChips, RecentStrip } from './CatalogChips.tsx';
 import { useCatalog } from './use-catalog.ts';
+import { PackManagerSheet } from '../packs/PackManagerSheet.tsx';
 import type { CatalogEntry } from '../db/catalog-repo.ts';
 
 export interface CatalogSheetProps {
@@ -41,6 +42,7 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
   const { colors, dark } = useTheme();
   const insets = useSafeAreaInsets();
   const cat = useCatalog(p.visible);
+  const [packsOpen, setPacksOpen] = useState(false);
   const { data: novel } = useRepoQuery(`catalog-dna:${p.novelId}`, (r) =>
     r.requireNovel(p.novelId),
   );
@@ -103,6 +105,12 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
                 {t('catalog.count', { n: total })}
               </Txt>
             </View>
+            <IconBtn
+              icon="package"
+              accessibilityLabel={t('packs.open')}
+              onPress={() => setPacksOpen(true)}
+              testID="catalog-packs"
+            />
             <IconBtn
               icon="x"
               accessibilityLabel={t('catalog.close')}
@@ -167,6 +175,11 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
           )}
         </View>
       </KeyboardAvoidingView>
+      <PackManagerSheet
+        visible={packsOpen}
+        onClose={() => setPacksOpen(false)}
+        onChanged={cat.reload}
+      />
     </Modal>
   );
 }

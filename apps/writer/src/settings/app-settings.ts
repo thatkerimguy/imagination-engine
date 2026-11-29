@@ -24,6 +24,8 @@ export interface AppSettings {
   language: LanguageSetting;
   /** Workspace mode new books start in ('prose' = Classic Novel). */
   defaultWorkspace: WorkspaceMode;
+  /** Optional https manifest.json of signed gimmick packs (R2 / CDN). '' = never check. */
+  packManifestUrl: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -33,6 +35,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   crashReportingEnabled: false,
   language: 'system',
   defaultWorkspace: 'prose',
+  packManifestUrl: '',
 };
 
 export async function loadSettings(repo: NovelRepository): Promise<AppSettings> {
@@ -45,7 +48,20 @@ export async function loadSettings(repo: NovelRepository): Promise<AppSettings> 
   if (!LANGUAGE_SETTINGS.includes(merged.language)) merged.language = DEFAULT_SETTINGS.language;
   if (!WORKSPACE_MODES.includes(merged.defaultWorkspace))
     merged.defaultWorkspace = DEFAULT_SETTINGS.defaultWorkspace;
+  if (typeof merged.packManifestUrl !== 'string' || !isManifestUrl(merged.packManifestUrl))
+    merged.packManifestUrl = '';
   return merged;
+}
+
+/** '' (off) or an absolute https URL: the only pack manifest values the Writer accepts. */
+export function isManifestUrl(raw: string): boolean {
+  const v = raw.trim();
+  if (!v) return true;
+  try {
+    return new URL(v).protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 /** Merges a partial update into the stored settings. */

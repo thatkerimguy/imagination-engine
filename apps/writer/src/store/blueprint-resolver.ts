@@ -5,6 +5,7 @@ import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import { starterBlueprint } from '@kn/engines/blueprints';
 import { CatalogRepository } from '../db/catalog-repo.ts';
 import type { DatabasePort } from '../db/port.ts';
+import { ensureCatalogSeeded } from '../gimmicks/catalog-seed.ts';
 
 export type BlueprintResolver = (id: string) => GimmickBlueprint | undefined;
 
@@ -27,6 +28,7 @@ export async function catalogResolver(
   const ids = cueBlueprintIds(chapters.flatMap((c) => c.blocks));
   let found: GimmickBlueprint[] = [];
   try {
+    if (ids.length) await ensureCatalogSeeded(db);
     found = await new CatalogRepository(db).getMany(ids);
   } catch {
     // Catalog not installed yet (older schema): starters still resolve below.

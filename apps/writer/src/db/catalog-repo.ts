@@ -3,6 +3,13 @@
 // in-memory index answer identically. Favorites / Recent live in `settings` (catalog/favorites,
 // catalog/recent), so reinstalling or updating a pack never loses them.
 import type { GimmickBlueprint } from '@kn/core/gimmicks';
+import {
+  semverToInt,
+  verifySignedPack,
+  type PackCategory,
+  type PackErrorCode,
+  type PublicKeyRing,
+} from '@kn/core/gimmicks/packs';
 import type {
   CatalogFacet,
   CatalogQuery,
@@ -54,6 +61,56 @@ export const blueprintRow = (
   createdAt,
 });
 
+/** A pack failed verification; nothing was written. */
+export class PackVerificationError extends Error {
+  constructor(
+    readonly code: PackErrorCode,
+    readonly detail: string,
+  ) {
+    super(`${code}: ${detail}`);
+    this.name = 'PackVerificationError';
+  }
+}
+
+export type PackSource = 'bundled' | 'downloaded';
+
+/** A signed pack as the Pack Manager lists it (from `gimmick_packs.meta_json`). */
+export interface InstalledPack {
+  id: string;
+  genre: string;
+  title: string;
+  version: string;
+  category: PackCategory | null;
+  keyId: string | null;
+  count: number;
+  source: PackSource | 'legacy';
+  verified: boolean;
+  installedAt: string;
+}
+
+function installedPack(row: GimmickPackRow): InstalledPack {
+  let m: Record<string, unknown> = {};
+  try {
+    const v: unknown = row.metaJson ? JSON.parse(row.metaJson) : null;
+    if (v && typeof v === 'object') m = v as Record<string, unknown>;
+  } catch {
+    // Legacy / corrupt meta: listed as an unverified legacy pack.
+  }
+  const signed = m.kind === 'signed';
+  return {
+    id: row.id,
+    genre: row.genre,
+    title: row.title,
+    version: typeof m.version === 'string' ? m.version : String(row.version),
+    category: m.category === 'speculative' || m.category === 'grounded' ? m.category : null,
+    keyId: typeof m.keyId === 'string' ? m.keyId : null,
+    count: typeof m.count === 'number' ? m.count : 0,
+    source: signed ? (m.source === 'downloaded' ? 'downloaded' : 'bundled') : 'legacy',
+    verified: signed,
+    installedAt: row.createdAt,
+  };
+}
+
 export class CatalogRepository {
   constructor(private readonly db: DatabasePort) {}
 
@@ -69,6 +126,63 @@ export class CatalogRepository {
     }));
     const rows = packs.flatMap((p) => p.blueprints.map((b) => blueprintRow(b, p.id, now)));
     await this.db.putGimmicks(packRows, rows);
+  }
+
+  /**
+   * The ONLY way a signed genre pack enters the catalog: Ed25519 signature + full blueprint
+   * validation first; on any failure throws PackVerificationError and writes nothing. A verified
+   * pack replaces its previous version wholesale (blueprints dropped from the pack disappear).
+   */
+  async installSignedPack(
+    raw: unknown,
+    opts: { keyRing?: PublicKeyRing; source?: PackSource; now?: string } = {},
+  ): Promise<InstalledPack> {
+    const res = verifySignedPack(raw, opts.keyRing);
+    if (!res.ok) throw new PackVerificationError(res.code, res.detail);
+    const p = res.pack;
+    const now = opts.now ?? new Date().toISOString();
+    const meta = {
+      kind: 'signed',
+      version: p.version,
+      category: p.category,
+      keyId: p.keyId,
+      publishedAt: p.publishedAt,
+      signature: p.signature,
+      count: p.blueprints.length,
+      source: opts.source ?? 'bundled',
+    };
+    const row: GimmickPackRow = {
+      id: p.packId,
+      genre: p.genre,
+      title: p.title,
+      version: semverToInt(p.version),
+      metaJson: JSON.stringify(meta),
+      createdAt: now,
+    };
+    await this.db.deleteGimmickPack(p.packId);
+    await this.db.putGimmicks(
+      [row],
+      p.blueprints.map((b) => blueprintRow(b, p.packId, now)),
+    );
+    return installedPack(row);
+  }
+
+  async listInstalledPacks(): Promise<InstalledPack[]> {
+    const rows = await this.db.listGimmickPacks();
+    return rows
+      .map(installedPack)
+      .sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+  }
+
+  /** Removes a pack and its blueprints. Bundled packs are protected unless `force` is set. */
+  async removePack(id: string, opts: { force?: boolean } = {}): Promise<boolean> {
+    const pack = (await this.listInstalledPacks()).find((p) => p.id === id);
+    if (!pack) return false;
+    if (pack.source === 'bundled' && !opts.force) {
+      throw new Error(`${id} is a built-in pack`);
+    }
+    await this.db.deleteGimmickPack(id);
+    return true;
   }
 
   async search(query: CatalogQuery = {}): Promise<CatalogEntry[]> {

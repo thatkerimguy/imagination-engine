@@ -159,6 +159,10 @@ export interface DatabasePort {
   searchGimmicks(query: CatalogQuery): Promise<GimmickBlueprintRow[]>;
   /** Blueprint count per genre, most populated first. */
   gimmickGenreCounts(): Promise<CatalogFacet[]>;
+  /** Every installed catalog pack row (OVERHAUL-05 Pack Manager). */
+  listGimmickPacks(): Promise<GimmickPackRow[]>;
+  /** Deletes a pack and its blueprints (FTS synced). No-op when the pack is absent. */
+  deleteGimmickPack(id: string): Promise<void>;
 
   exportTables(): Promise<DatabaseTables>;
   /** Atomically replaces every table with `tables` and rebuilds the search index. */

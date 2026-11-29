@@ -31,3 +31,10 @@ apps/writer/dist/
 apps/writer/dist-web/
 apps/writer/dist-android/
 apps/writer/.keystore/
+
+# OVERHAUL-05: signed Gimmick Factory packs ARE committed (the Writer bundles them offline).
+!/scripts/gimmick-factory/dist/
+# Never commit an Ed25519 pack signing key.
+*.knkey
+kn-pack-*.key
+scripts/gimmick-factory/drafts/

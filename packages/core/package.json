@@ -11,9 +11,13 @@
     "./dna": "./src/dna/index.ts",
     "./gimmicks/validate": "./src/gimmicks/validate.ts",
     "./guard": "./src/guard/index.ts",
-    "./dna/archetypes": "./src/dna/archetypes.ts"
+    "./dna/archetypes": "./src/dna/archetypes.ts",
+    "./gimmicks/packs": "./src/gimmicks/packs.ts",
+    "./gimmicks/pack-sign": "./src/gimmicks/pack-sign.ts"
   },
   "dependencies": {
+    "@noble/ed25519": "^3.2.0",
+    "@noble/hashes": "^2.4.0",
     "zod": "^4.6.7"
   },
   "sideEffects": false

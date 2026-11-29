@@ -1,0 +1,102 @@
+{
+  "formatVersion": 2,
+  "updatedAt": "2026-11-28T23:46:50Z",
+  "packs": [
+    {
+      "packId": "pack-litrpg-system",
+      "version": "2.0.0",
+      "genre": "litrpg",
+      "title": "LitRPG & System",
+      "category": "speculative",
+      "count": 14,
+      "bytes": 29179,
+      "sha256": "ec7c7bb7e797f8bd2be2e5e7474178b77531e5ee2aab7e0a187467b2c4d0f1ae",
+      "url": "./pack-litrpg-system.knpack.json",
+      "keyId": "dev-2026-01"
+    },
+    {
+      "packId": "pack-cyber-scifi",
+      "version": "2.0.0",
+      "genre": "scifi",
+      "title": "Cyber & Sci-Fi",
+      "category": "speculative",
+      "count": 14,
+      "bytes": 28572,
+      "sha256": "a9bc1af622e040e5124823b52904f76f1f76591218a9f1509631abb7fb116acc",
+      "url": "./pack-cyber-scifi.knpack.json",
+      "keyId": "dev-2026-01"
+    },
+    {
+      "packId": "pack-fantasy-myth",
+      "version": "2.0.0",
+      "genre": "fantasy",
+      "title": "Fantasy & Myth",
+      "category": "speculative",
+      "count": 14,
+      "bytes": 29069,
+      "sha256": "b0f77af075c246571cf329ceca85efd8b9b538ff2ca5d9aa104ac40a65e2c63a",
+      "url": "./pack-fantasy-myth.knpack.json",
+      "keyId": "dev-2026-01"
+    },
+    {
+      "packId": "pack-horror-thriller",
+      "version": "2.0.0",
+      "genre": "horror",
+      "title": "Horror & Thriller",
+      "category": "speculative",
+      "count": 12,
+      "bytes": 24730,
+      "sha256": "80e2ef7b2432dd7d1cc501de89a9b89228303b56d09b12813a9e2c2a4b002668",
+      "url": "./pack-horror-thriller.knpack.json",
+      "keyId": "dev-2026-01"
+    },
+    {
+      "packId": "pack-mystery-noir",
+      "version": "2.0.0",
+      "genre": "mystery",
+      "title": "Mystery & Noir",
+      "category": "grounded",
+      "count": 12,
+      "bytes": 27257,
+      "sha256": "b705c4c8ace90c93f2fa49790cd9e17b1ab1947cbc3ac42190f55e00e9302c35",
+      "url": "./pack-mystery-noir.knpack.json",
+      "keyId": "dev-2026-01"
+    },
+    {
+      "packId": "pack-historical-epistolary",
+      "version": "2.0.0",
+      "genre": "historical",
+      "title": "Historical & Epistolary",
+      "category": "grounded",
+      "count": 12,
+      "bytes": 25623,
+      "sha256": "f0d542eb5b1ad657a7c04a7e5e6e3c50e6ed2b7307b9927b7e5a75a260e0bcd7",
+      "url": "./pack-historical-epistolary.knpack.json",
+      "keyId": "dev-2026-01"
+    },
+    {
+      "packId": "pack-literary-academic",
+      "version": "2.0.0",
+      "genre": "literary",
+      "title": "Literary & Academic",
+      "category": "grounded",
+      "count": 11,
+      "bytes": 22390,
+      "sha256": "1a923c764a7bdb51d4050635678f1a579f278c5b2d95cb0a498dcaf0b8e029bb",
+      "url": "./pack-literary-academic.knpack.json",
+      "keyId": "dev-2026-01"
+    },
+    {
+      "packId": "pack-romance-cozy",
+      "version": "2.0.0",
+      "genre": "romance",
+      "title": "Romance & Cozy",
+      "category": "grounded",
+      "count": 11,
+      "bytes": 22979,
+      "sha256": "49e37148cc3c2beae9248215644dc7ae686576e9718d5c1e44d20e12db1cf9a9",
+      "url": "./pack-romance-cozy.knpack.json",
+      "keyId": "dev-2026-01"
+    }
+  ]
+}

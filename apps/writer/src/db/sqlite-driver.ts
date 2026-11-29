@@ -165,6 +165,15 @@ class SqliteDatabase implements DatabasePort {
 
   searchGimmicks: DatabasePort['searchGimmicks'] = (q) => searchCatalogSql(this.db, q);
   gimmickGenreCounts = () => catalogGenreCountsSql(this.db);
+  listGimmickPacks = () => this.mirror.listGimmickPacks();
+
+  async deleteGimmickPack(id: string): Promise<void> {
+    await this.mirror.deleteGimmickPack(id);
+    await this.tx(async (tx) => {
+      await tx.runAsync('DELETE FROM gimmick_blueprints WHERE pack_id = ?', id);
+      await tx.runAsync('DELETE FROM gimmick_packs WHERE id = ?', id);
+    });
+  }
 
   async search(query: string, opts: { limit?: number } = {}) {
     const q = parseQuery(query);

@@ -30,7 +30,11 @@
     "build:preview-bundle": "node scripts/build-preview-bundle.mjs",
     "android:prebuild": "node scripts/build-preview-bundle.mjs --if-stale && pnpm --filter @kn/writer exec expo prebuild --platform android --clean && node scripts/build-preview-assets.mjs",
     "android:apk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-android-apk.ps1",
-    "build:preview-assets": "node scripts/build-preview-assets.mjs"
+    "build:preview-assets": "node scripts/build-preview-assets.mjs",
+    "factory:critic": "node scripts/gimmick-factory/critic.mjs --signed",
+    "factory:critic:static": "node scripts/gimmick-factory/critic.mjs --static",
+    "factory:sign": "node scripts/gimmick-factory/sign-pack.mjs",
+    "factory:verify": "node scripts/gimmick-factory/verify-packs.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

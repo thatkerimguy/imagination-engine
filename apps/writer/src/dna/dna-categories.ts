@@ -2,10 +2,12 @@
 import {
   DNA_CATEGORIES,
   DNA_CATEGORY_IDS,
+  ORNAMENT_GRAMMARS,
   dnaCategoryOf,
   type BookVisualDna,
   type DnaArchetypeId,
   type DnaCategory,
+  type OrnamentGrammar,
 } from '@kn/core/dna';
 import { matchingArchetype } from './dna-store.ts';
 
@@ -24,3 +26,14 @@ export function initialCategory(dna: BookVisualDna): DnaCategory {
 }
 
 export const presetsIn = (c: DnaCategory): readonly DnaArchetypeId[] => DNA_CATEGORY_IDS[c];
+
+/** OVERHAUL-05: the 24 ornament grammars in 3 Studio tabs of 8 (core, genre, grounded). */
+export const ORNAMENT_GROUPS: Readonly<Record<DnaCategory, readonly OrnamentGrammar[]>> = {
+  core: ORNAMENT_GRAMMARS.slice(0, 8),
+  genre: ORNAMENT_GRAMMARS.slice(8, 16),
+  grounded: ORNAMENT_GRAMMARS.slice(16, 24),
+};
+
+/** The tab that holds `grammar` (the picker opens on the active ornament's group). */
+export const ornamentCategoryOf = (grammar: OrnamentGrammar): DnaCategory =>
+  DNA_CATEGORIES.find((c) => ORNAMENT_GROUPS[c].includes(grammar)) ?? 'core';

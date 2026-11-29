@@ -1,0 +1,273 @@
+{
+  "formatVersion": 2,
+  "total": 100,
+  "engineTotals": {
+    "frame-hud": 9,
+    "artifact-doc": 11,
+    "chat-thread": 8,
+    "text-alchemy": 8,
+    "tactile-reveal": 8,
+    "telemetry-meter": 8,
+    "kinetic-prose": 6,
+    "margin-note": 7,
+    "spatial-layout": 7,
+    "screen-fx": 5,
+    "particle-field": 6,
+    "audio-bed": 7,
+    "audio-stinger": 6,
+    "bespoke-3d": 4
+  },
+  "variants": {
+    "frame-hud": { "key": "layout", "values": ["system", "bounty", "tarot", "decree", "terminal"] },
+    "chat-thread": { "key": "layout", "values": ["cyber-link", "sms", "telepathy", "intercom"] },
+    "text-alchemy": { "key": "mode", "values": ["gaslight", "whisper", "redact", "cipher"] },
+    "artifact-doc": {
+      "key": "docType",
+      "values": ["dossier", "diary", "newsprint", "ticket", "contract"]
+    },
+    "tactile-reveal": {
+      "key": "mechanism",
+      "values": ["wax-seal", "scratch-off", "biometric-hold", "fog-wipe"]
+    },
+    "telemetry-meter": {
+      "key": "style",
+      "values": ["bars", "countdown", "ekg", "radar", "compass"]
+    },
+    "kinetic-prose": {
+      "key": "effect",
+      "values": ["shiver", "drop-cap", "typewriter", "echo", "sink", "pulse"]
+    },
+    "margin-note": {
+      "key": "style",
+      "values": ["footnote", "lore-card", "scratch-out", "pov-whisper"]
+    },
+    "spatial-layout": {
+      "key": "layout",
+      "values": ["dual-pov", "staggered-echo", "split-timeline", "falling-lines"]
+    },
+    "screen-fx": {
+      "key": "effect",
+      "values": [
+        "frost-creep",
+        "blood-pulse",
+        "crt-scanlines",
+        "spotlight",
+        "sepia-flash",
+        "rain-streaks"
+      ]
+    },
+    "particle-field": {
+      "key": "preset",
+      "values": ["blossoms", "embers", "snow", "digital-rain", "fireflies", "ash"]
+    },
+    "audio-bed": {
+      "key": "scene",
+      "values": [
+        "rain-tin",
+        "barroom-hum",
+        "starship-bridge",
+        "ocean-surf",
+        "forest-wind",
+        "vinyl-crackle"
+      ]
+    },
+    "audio-stinger": {
+      "key": "foley",
+      "values": [
+        "unsheathe",
+        "thunder",
+        "level-chord",
+        "revolver-click",
+        "typewriter-bell",
+        "heartbeat",
+        "radio-static"
+      ]
+    },
+    "bespoke-3d": {
+      "key": "spectacle",
+      "values": ["dice-throw", "zippo-lighter", "heirloom-coin", "desk-compass"]
+    }
+  },
+  "packs": [
+    {
+      "packId": "pack-litrpg-system",
+      "title": "LitRPG & System",
+      "genre": "litrpg",
+      "category": "speculative",
+      "worker": 1,
+      "dna": "holographic-system",
+      "count": 14,
+      "starters": ["system-notification", "level-up-chord"],
+      "newQuota": {
+        "frame-hud": 4,
+        "telemetry-meter": 1,
+        "chat-thread": 1,
+        "text-alchemy": 1,
+        "tactile-reveal": 1,
+        "audio-stinger": 1,
+        "kinetic-prose": 1,
+        "audio-bed": 1,
+        "margin-note": 1
+      }
+    },
+    {
+      "packId": "pack-cyber-scifi",
+      "title": "Cyber & Sci-Fi",
+      "genre": "scifi",
+      "category": "speculative",
+      "worker": 1,
+      "dna": "noir-rain",
+      "count": 14,
+      "starters": [
+        "cyberbrain-link",
+        "crt-scanline-glitch",
+        "biometric-lock",
+        "rain-on-tin",
+        "dice-throw-3d",
+        "brass-lighter-3d",
+        "ekg-vitals"
+      ],
+      "newQuota": {
+        "frame-hud": 1,
+        "telemetry-meter": 1,
+        "chat-thread": 1,
+        "text-alchemy": 1,
+        "audio-bed": 1,
+        "screen-fx": 1,
+        "artifact-doc": 1
+      }
+    },
+    {
+      "packId": "pack-fantasy-myth",
+      "title": "Fantasy & Myth",
+      "genre": "fantasy",
+      "category": "speculative",
+      "worker": 1,
+      "dna": "xianxia-jade",
+      "count": 14,
+      "starters": ["royal-decree", "blade-unsheathe", "lore-footnote", "ember-storm"],
+      "newQuota": {
+        "frame-hud": 1,
+        "artifact-doc": 1,
+        "tactile-reveal": 1,
+        "telemetry-meter": 1,
+        "particle-field": 1,
+        "audio-stinger": 1,
+        "spatial-layout": 1,
+        "kinetic-prose": 1,
+        "chat-thread": 1,
+        "text-alchemy": 1
+      }
+    },
+    {
+      "packId": "pack-horror-thriller",
+      "title": "Horror & Thriller",
+      "genre": "horror",
+      "category": "speculative",
+      "worker": 1,
+      "dna": "cosmic-eldritch",
+      "count": 12,
+      "starters": [
+        "whisper-shiver",
+        "frost-creep-chill",
+        "sanity-gauge",
+        "falling-lines-poem",
+        "gaslight-rewrite"
+      ],
+      "newQuota": {
+        "tactile-reveal": 1,
+        "chat-thread": 1,
+        "telemetry-meter": 1,
+        "particle-field": 1,
+        "artifact-doc": 1,
+        "margin-note": 1,
+        "audio-stinger": 1
+      }
+    },
+    {
+      "packId": "pack-mystery-noir",
+      "title": "Mystery & Noir",
+      "genre": "mystery",
+      "category": "grounded",
+      "worker": 2,
+      "dna": "broadsheet-press",
+      "count": 12,
+      "starters": [
+        "police-dossier",
+        "redacted-file",
+        "typewriter-echo",
+        "torn-diary",
+        "sms-intercept",
+        "dual-pov-split",
+        "barroom-hum"
+      ],
+      "newQuota": {
+        "artifact-doc": 2,
+        "text-alchemy": 1,
+        "chat-thread": 1,
+        "telemetry-meter": 1
+      }
+    },
+    {
+      "packId": "pack-historical-epistolary",
+      "title": "Historical & Epistolary",
+      "genre": "historical",
+      "category": "grounded",
+      "worker": 2,
+      "dna": "heirloom-chronicle",
+      "count": 12,
+      "starters": ["wax-seal-letter", "heirloom-coin-toss"],
+      "newQuota": {
+        "artifact-doc": 2,
+        "spatial-layout": 1,
+        "kinetic-prose": 1,
+        "frame-hud": 1,
+        "telemetry-meter": 1,
+        "particle-field": 1,
+        "audio-bed": 1,
+        "screen-fx": 1,
+        "margin-note": 1
+      }
+    },
+    {
+      "packId": "pack-literary-academic",
+      "title": "Literary & Academic",
+      "genre": "literary",
+      "category": "grounded",
+      "worker": 2,
+      "dna": "literary-folio",
+      "count": 11,
+      "starters": ["brass-desk-compass"],
+      "newQuota": {
+        "artifact-doc": 1,
+        "tactile-reveal": 1,
+        "margin-note": 2,
+        "spatial-layout": 2,
+        "text-alchemy": 1,
+        "kinetic-prose": 1,
+        "audio-bed": 1,
+        "audio-stinger": 1
+      }
+    },
+    {
+      "packId": "pack-romance-cozy",
+      "title": "Romance & Cozy",
+      "genre": "romance",
+      "category": "grounded",
+      "worker": 2,
+      "dna": "sunlit-epistolary",
+      "count": 11,
+      "starters": ["pov-whisper-note", "cherry-blossom-drift"],
+      "newQuota": {
+        "chat-thread": 1,
+        "text-alchemy": 1,
+        "artifact-doc": 1,
+        "tactile-reveal": 2,
+        "spatial-layout": 1,
+        "particle-field": 1,
+        "audio-bed": 1,
+        "screen-fx": 1
+      }
+    }
+  ]
+}

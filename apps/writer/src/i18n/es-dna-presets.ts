@@ -32,7 +32,7 @@ export const esDnaPresets: Record<keyof typeof enDnaPresets, string> = {
   'dna.sub.cozy-botanical': 'Verdes suaves, hojas prensadas y esquinas dulces',
   'dna.sub.hard-scifi-orbital': 'Rejillas orbitales, miras y aleación fría',
   'dna.sub.wasteland-salvage': 'Óxido, remaches y chatarra con plantilla',
-  'dna.sub.dark-academia': 'Piedra a la luz de una vela y bibliotecas viejas',
+  'dna.sub.dark-academia': 'Piedra y láminas de archivo',
   'dna.sub.contemporary-romance': 'Páginas cálidas de esquinas suaves',
   'dna.sub.mythic-illuminated': 'Nudos dorados y márgenes iluminados',
   'dna.sub.literary-folio': 'Página literaria serena con colofón',

@@ -21,6 +21,8 @@ export interface CatalogState {
   favorites: ReadonlySet<string>;
   toggleFavorite(id: string): void;
   pushRecent(id: string): void;
+  /** Re-reads facets + results after a pack install / removal. */
+  reload(): void;
 }
 
 export function useCatalog(enabled: boolean): CatalogState {
@@ -35,6 +37,7 @@ export function useCatalog(enabled: boolean): CatalogState {
   const [recent, setRecent] = useState<GimmickBlueprint[]>([]);
   const [results, setResults] = useState<CatalogEntry[]>([]);
   const ticket = useRef(0);
+  const [rev, setRev] = useState(0);
 
   const refreshMeta = useCallback(async () => {
     const [f, fav, rec] = await Promise.all([
@@ -73,13 +76,17 @@ export function useCatalog(enabled: boolean): CatalogState {
       (r) => mine === ticket.current && setResults(r.filter((e) => e.blueprint)),
       () => undefined,
     );
-  }, [ready, enabled, catalog, debounced, chip, favs]);
+  }, [ready, enabled, catalog, debounced, chip, favs, rev]);
 
   const toggleFavorite = useCallback(
     (id: string) => void catalog.toggleFavorite(id).then(() => catalog.favorites().then(setFavs)),
     [catalog],
   );
   const pushRecent = useCallback((id: string) => void catalog.pushRecent(id), [catalog]);
+  const reload = useCallback(() => {
+    setRev((r) => r + 1);
+    void refreshMeta();
+  }, [refreshMeta]);
   const total = facets.reduce((n, f) => n + f.count, 0);
   const chips = useMemo(() => genreChips(facets, total, favs.length), [facets, total, favs.length]);
   const favorites = useMemo(() => new Set(favs), [favs]);
@@ -95,6 +102,7 @@ export function useCatalog(enabled: boolean): CatalogState {
     favorites,
     toggleFavorite,
     pushRecent,
+    reload,
   };
 }
 

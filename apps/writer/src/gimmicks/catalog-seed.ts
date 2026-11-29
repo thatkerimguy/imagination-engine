@@ -1,44 +1,52 @@
-// Seeds the starter blueprints into the SQLite / in-memory catalog: one pack per genre
-// (`starter-<genre>`, version SEED_VERSION). Runs once per database and again whenever the seed
-// version or the number of starter blueprints changes. Favorites / Recent live in settings, so
-// reseeding never loses them.
-import { STARTER_BLUEPRINT_LIST } from '@kn/engines/blueprints';
-import type { GimmickBlueprint } from '@kn/core/gimmicks';
-import { CatalogRepository, type CatalogPack } from '../db/catalog-repo.ts';
+// Seeds the catalog from the 8 bundled Ed25519-signed genre packs (100 blueprints, OVERHAUL-05).
+// Runs once per database and again whenever the bundled pack set (id, version, signature) changes.
+// Every pack goes through CatalogRepository.installSignedPack, so a bundle that fails signature or
+// blueprint validation writes nothing. Legacy `starter-<genre>` packs from schema v3 seeds are
+// removed after the signed packs take over their blueprint ids (other unsigned packs are left alone). A downloaded pack whose version
+// is newer than the bundled one is kept. Favorites / Recent live in settings and survive.
+import { isSignedPackShape, semverToInt, type SignedGenrePack } from '@kn/core/gimmicks/packs';
+import { CatalogRepository } from '../db/catalog-repo.ts';
 import type { DatabasePort } from '../db/port.ts';
+import { BUNDLED_PACKS } from '../packs/bundled.ts';
 
-/** Bump when the starter data changes in a way the blueprint count does not reveal. */
-export const SEED_VERSION = 1;
+/** Bump to force a reseed even when the bundled pack set is unchanged. */
+export const SEED_VERSION = 2;
 export const SEED_KEY = 'catalog/seed';
+/** Last cold-seed duration in ms (Pack Manager footer + handoff metric). */
+export const SEED_MS_KEY = 'catalog/seed-ms';
 
-export const seedStamp = (
-  blueprints: readonly GimmickBlueprint[] = STARTER_BLUEPRINT_LIST,
-): string => `${SEED_VERSION}:${blueprints.length}`;
+const signed = (raw: readonly unknown[]): SignedGenrePack[] => raw.filter(isSignedPackShape);
 
-/** One pack per genre, in first-seen order. */
-export function starterPacks(
-  blueprints: readonly GimmickBlueprint[] = STARTER_BLUEPRINT_LIST,
-): CatalogPack[] {
-  const byGenre = new Map<string, GimmickBlueprint[]>();
-  for (const b of blueprints) byGenre.set(b.genre, [...(byGenre.get(b.genre) ?? []), b]);
-  return [...byGenre].map(([genre, list]) => ({
-    id: `starter-${genre}`,
-    genre,
-    title: genre,
-    version: SEED_VERSION,
-    blueprints: list,
-  }));
-}
+export const seedStamp = (packs: readonly unknown[] = BUNDLED_PACKS): string =>
+  `${SEED_VERSION}:${signed(packs)
+    .map((p) => `${p.packId}@${p.version}#${p.signature.slice(0, 12)}`)
+    .join(',')}`;
 
-/** Installs the starter packs when the stored stamp differs. Returns true when it wrote. */
+/** Installs the bundled packs when the stored stamp differs. Returns true when it wrote. */
 export async function seedCatalog(
   db: DatabasePort,
-  blueprints: readonly GimmickBlueprint[] = STARTER_BLUEPRINT_LIST,
+  packs: readonly unknown[] = BUNDLED_PACKS,
 ): Promise<boolean> {
-  const stamp = seedStamp(blueprints);
-  if ((await db.getSetting(SEED_KEY)) === stamp) return false;
-  await new CatalogRepository(db).install(starterPacks(blueprints));
-  await db.setSetting(SEED_KEY, stamp);
+  const stamp = seedStamp(packs);
+  // Settings hold JSON values (Document Doctor parses every one), so the stamp is a JSON string.
+  if ((await db.getSetting(SEED_KEY)) === JSON.stringify(stamp)) return false;
+  const t0 = Date.now();
+  const repo = new CatalogRepository(db);
+  const installed = new Map((await repo.listInstalledPacks()).map((p) => [p.id, p]));
+  for (const raw of packs) {
+    const id = isSignedPackShape(raw) ? raw.packId : '';
+    const have = installed.get(id);
+    const newer =
+      have?.source === 'downloaded' &&
+      isSignedPackShape(raw) &&
+      semverToInt(have.version) > semverToInt(raw.version);
+    if (!newer) await repo.installSignedPack(raw, { source: 'bundled' });
+  }
+  for (const p of await repo.listInstalledPacks()) {
+    if (p.source === 'legacy' && p.id.startsWith('starter-')) await db.deleteGimmickPack(p.id);
+  }
+  await db.setSetting(SEED_KEY, JSON.stringify(stamp));
+  await db.setSetting(SEED_MS_KEY, String(Date.now() - t0));
   return true;
 }
 

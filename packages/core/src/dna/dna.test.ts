@@ -129,6 +129,7 @@ describe('resolveVisualDna', () => {
     expect(r.tokens['--dna-radius']).toBe('1px');
     expect(r.tokens['--dna-paper-bg']).toMatch(/^#[0-9a-f]{6}$/);
     expect(r.tokens['--dna-felt-bg']).toMatch(/^#[0-9a-f]{6}$/);
+    expect(r.tokens['--dna-felt-border']).toContain('32%');
     expect(r.tokens['--dna-brass-accent']).toMatch(/^#[0-9a-f]{6}$/);
     expect(r.tokens['--dna-specular']).toContain('linear-gradient');
     expect(r.tokens['--dna-secondary']).toBe(r.colors['--dna-accent-2']);

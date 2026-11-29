@@ -27,7 +27,7 @@ export const GROUNDED_NAMES: Record<GroundedDnaId, string> = {
 
 export const GROUNDED_DNA: Record<GroundedDnaId, BookVisualDna> = {
   'literary-folio': {
-    palette: { hue: 30, chroma: 0.11, warmth: 0.2, secondaryHue: 232, contrastMode: 'balanced' },
+    palette: { hue: 230, chroma: 0.08, warmth: 0.2, secondaryHue: 28, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'serif-editorial',
@@ -111,7 +111,7 @@ export const GROUNDED_DNA: Record<GroundedDnaId, BookVisualDna> = {
     sonic: { timbre: 'acoustic-warm', gain: 0.4 },
   },
   'domestic-tension': {
-    palette: { hue: 42, chroma: 0.09, warmth: -0.1, secondaryHue: 238, contrastMode: 'balanced' },
+    palette: { hue: 224, chroma: 0.07, warmth: -0.1, secondaryHue: 38, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'serif-editorial',

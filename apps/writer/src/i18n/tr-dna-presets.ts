@@ -32,7 +32,7 @@ export const trDnaPresets: Record<keyof typeof enDnaPresets, string> = {
   'dna.sub.cozy-botanical': 'Yumuşak yeşiller, preslenmiş yapraklar, yuvarlak köşeler',
   'dna.sub.hard-scifi-orbital': 'Yörünge ızgaraları, nişangâhlar ve soğuk alaşım',
   'dna.sub.wasteland-salvage': 'Pas, perçin ve şablonlu hurda',
-  'dna.sub.dark-academia': 'Mum ışığında taş, ekslibris ve eski kütüphaneler',
+  'dna.sub.dark-academia': 'Mum ışığı, taş ve arşiv',
   'dna.sub.contemporary-romance': 'Yumuşak köşeli sıcak sayfalar',
   'dna.sub.mythic-illuminated': 'Yaldızlı düğümler ve tezhipli kenarlar',
   'dna.sub.literary-folio': 'Kolofon işaretli sakin edebi sayfa',

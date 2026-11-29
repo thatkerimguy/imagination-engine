@@ -2,30 +2,23 @@ import { STARTER_BLUEPRINT_LIST, starterBlueprint } from '@kn/engines/blueprints
 import { describe, expect, it } from 'vitest';
 import { CatalogRepository } from '../db/catalog-repo.ts';
 import { createMemoryDatabase } from '../db/memory-driver.ts';
-import { ALL, catalogQuery, FAVORITES, genreChips } from './catalog-model.ts';
-import { seedCatalog, seedStamp, SEED_KEY, starterPacks } from './catalog-seed.ts';
+import { ALL, catalogQuery, FAVORITES, genreChips, splitGenreChips } from './catalog-model.ts';
+import { seedCatalog, seedStamp, SEED_KEY } from './catalog-seed.ts';
 import { buildCueBlock, cueFieldProps, cueSummary, isV2Cue, starterCueBlueprint } from './cue.ts';
 
 describe('catalog seed', () => {
-  it('groups the starter list into one pack per genre', () => {
-    const packs = starterPacks();
-    expect(packs.reduce((n, p) => n + p.blueprints.length, 0)).toBe(STARTER_BLUEPRINT_LIST.length);
-    expect(packs.every((p) => p.id === `starter-${p.genre}`)).toBe(true);
-  });
-
-  it('seeds once, reseeds when the stamp changes, and is searchable', async () => {
+  it('seeds the 100 bundled signed blueprints once, reseeds when the stamp changes', async () => {
     const db = createMemoryDatabase();
     expect(await seedCatalog(db)).toBe(true);
     expect(await seedCatalog(db)).toBe(false);
     const repo = new CatalogRepository(db);
-    const all = await repo.search({ limit: 1500 });
-    expect(all).toHaveLength(STARTER_BLUEPRINT_LIST.length);
+    expect(await repo.search({ limit: 1500 })).toHaveLength(100);
     const first = STARTER_BLUEPRINT_LIST[0]!;
     const hit = await repo.search({ text: first.name.slice(0, 4) });
     expect(hit.some((e) => e.row.id === first.id)).toBe(true);
     await db.setSetting(SEED_KEY, 'stale');
     expect(await seedCatalog(db)).toBe(true);
-    expect(await db.getSetting(SEED_KEY)).toBe(seedStamp());
+    expect(await db.getSetting(SEED_KEY)).toBe(JSON.stringify(seedStamp()));
   });
 
   it('keeps favorites across a reseed', async () => {
@@ -50,9 +43,20 @@ describe('catalog model', () => {
       4,
       2,
     );
-    expect(chips.slice(0, 4).map((c) => c.id)).toEqual([ALL, FAVORITES, 'litrpg', 'cyberpunk']);
+    expect(chips.slice(0, 4).map((c) => c.id)).toEqual([ALL, FAVORITES, 'litrpg', 'scifi']);
     expect(chips.find((c) => c.id === 'horror')?.count).toBe(3);
     expect(chips.at(-1)).toEqual({ id: 'zeta', count: 1 });
+  });
+  it('keeps 6 genres inline and moves the rest behind More (active stays visible)', () => {
+    const facets = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((genre) => ({ genre, count: 2 }));
+    const chips = genreChips(facets, 18, 0).filter((c) => c.count !== 0 || c.id === FAVORITES);
+    const { row, overflow } = splitGenreChips(chips, ALL);
+    expect(row.map((c) => c.id)).toEqual([ALL, FAVORITES, 'a', 'b', 'c', 'd', 'e', 'f']);
+    expect(overflow.map((c) => c.id)).toEqual(['g', 'h', 'i']);
+    const pinned = splitGenreChips(chips, 'h');
+    expect(pinned.row.at(-1)?.id).toBe('h');
+    expect(pinned.overflow.map((c) => c.id)).toEqual(['g', 'i']);
+    expect(splitGenreChips(chips.slice(0, 9), ALL).overflow).toEqual([]);
   });
   it('builds queries', () => {
     expect(catalogQuery(' ', ALL, [])).toEqual({ limit: 1500 });

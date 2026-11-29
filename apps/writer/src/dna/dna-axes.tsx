@@ -4,7 +4,6 @@ import {
   ATMOSPHERES,
   FONT_VOICES,
   MOTION_PERSONALITIES,
-  ORNAMENT_GRAMMARS,
   RADII,
   SONIC_TIMBRES,
   SURFACE_MATERIALS,
@@ -18,6 +17,7 @@ import { ListRow } from '../ui/Page.tsx';
 import { Toggle } from '../ui/Toggle.tsx';
 import { Choice, Group, Num } from './dna-controls.tsx';
 import { patchDna, patchOrnamentRadius } from './dna-store.ts';
+import { OrnamentPicker } from './OrnamentPicker.tsx';
 
 export interface AxesProps {
   dna: BookVisualDna;
@@ -143,11 +143,7 @@ export function DnaAxes({ dna, onChange }: AxesProps): ReactNode {
         />
       </Group>
       <Group title="dna.axis.ornament">
-        <Choice
-          id="grammar"
-          label="dna.grammar"
-          prefix="dna.grammar"
-          values={ORNAMENT_GRAMMARS}
+        <OrnamentPicker
           value={o.grammar}
           onPick={(grammar) => onChange(patchDna(dna, 'ornament', { grammar }))}
         />

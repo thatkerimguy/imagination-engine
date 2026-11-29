@@ -30,7 +30,7 @@ export const enDnaPresets = {
   'dna.sub.cozy-botanical': 'Soft greens, pressed leaves and gentle corners',
   'dna.sub.hard-scifi-orbital': 'Orbital grids, crosshairs and cold alloy',
   'dna.sub.wasteland-salvage': 'Rust, rivets and stencilled salvage',
-  'dna.sub.dark-academia': 'Candlelit stone, bookplates and old libraries',
+  'dna.sub.dark-academia': 'Candlelit stone & archival plates',
   'dna.sub.contemporary-romance': 'Warm pages with soft corners and a light touch',
   'dna.sub.mythic-illuminated': 'Gilded knots and illuminated margins',
   'dna.sub.literary-folio': 'A calm literary page with a colophon mark',

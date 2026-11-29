@@ -69,7 +69,9 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
   // deeper. Both join the contrast grounds so ink / accents stay legible on them too.
   const warmHue = lerpHue(neutral, 70, 0.3);
   const paperBg = oklchToHex(at(dark ? (high ? 0.2 : 0.235) : 0.985, tint * 1.1 + 0.004, warmHue));
-  const feltBg = oklchToHex(at(dark ? 0.19 : 0.925, Math.min(chroma * 0.45, 0.05), hue));
+  // OVERHAUL-05: dark felt sits +0.03 L ABOVE the card (was -0.025) so the plaque reads on dark grounds.
+  const feltL = dark ? (high ? 0.21 : 0.245) : 0.925;
+  const feltBg = oklchToHex(at(feltL, Math.min(chroma * 0.5, 0.055), lerpHue(hue, neutral, 0.35)));
   const grounds = [bg, surface, surfaceAlt, paperBg, feltBg];
   const fit = (c: Oklch, t: ContrastTarget): string =>
     ensureContrast(c, grounds, t.wcag, t.apca, theme);
@@ -106,6 +108,7 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
     '--dna-paper-line': mix(accent2, dark ? 20 : 22),
     '--dna-paper-margin': mix(accent, dark ? 34 : 38),
     '--dna-felt-bg': feltBg,
+    '--dna-felt-border': mix(accent, 32),
     '--dna-brass-accent': fit(at(dark ? 0.76 : 0.52, 0.11, 78), ui),
   };
   // Redaction bars: deep ink on light; on dark a depressed obsidian strictly below the surface

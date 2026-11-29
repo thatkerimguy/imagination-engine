@@ -1,0 +1,108 @@
+// Horror & Thriller, part B: ration chit, archivist marginalia, heartbeat stinger.
+import { base, look } from '../kit.ts';
+import type { GimmickBlueprint } from '../kit.ts';
+import { DOC_FIELDS, docExports } from '../speculative-kit.ts';
+import {
+  NOTE_FIELDS,
+  STINGER_FIELDS,
+  noteExports,
+  stingerExports,
+} from '../speculative-kit-b.ts';
+
+export const HORROR_B: GimmickBlueprint[] = [
+  {
+    ...base,
+    id: 'water-ration-chit',
+    engine: 'artifact-doc',
+    genre: 'horror',
+    subgenre: 'wasteland-economy',
+    mood: ['scarce', 'grim'],
+    tags: ['ration', 'chit', 'water', 'salvage'],
+    name: 'Water Ration Chit',
+    tagline: 'A punched cardboard chit good for two litres, if the clerk is still alive.',
+    fields: DOC_FIELDS,
+    defaultProps: {
+      docType: 'ticket',
+      referenceNo: 'CHIT 0093',
+      stamp: 'Punched',
+      heading: 'Well Authority, Ward 6',
+      meta: ['Value: 2 litres', 'Valid: this week', 'Bearer: Tamsin R.'],
+      body: ['Not redeemable after dark. Not redeemable by anyone who has been to the east shaft.'],
+      signature: 'Clerk (initials worn off)',
+    },
+    sampleProps: {
+      docType: 'ticket',
+      referenceNo: 'CHIT 0117',
+      stamp: 'Void',
+      heading: 'Cistern Co-op',
+      meta: ['Value: half litre', 'Bearer: unknown'],
+      body: ['Found in a coat, with a tooth.'],
+      signature: 'None',
+    },
+    visual: look('ticket', { surface: 'inherit', borderStyle: 'dashed', motionPreset: 'stamp' }),
+    sound: { patch: 'paper-rustle', gain: 0.35 },
+    exports: docExports,
+  },
+  {
+    ...base,
+    id: 'archivist-marginalia',
+    engine: 'margin-note',
+    genre: 'horror',
+    subgenre: 'annotated-record',
+    mood: ['uneasy', 'scholarly'],
+    tags: ['marginalia', 'scratch-out', 'archive', 'annotation'],
+    name: 'Archivist Marginalia',
+    tagline: 'A pencilled correction that was crossed out, then written in again harder.',
+    fields: NOTE_FIELDS,
+    defaultProps: {
+      anchorText: 'no survivors recorded',
+      noteTitle: 'Struck, then restored',
+      noteBody:
+        'There was one. I counted her myself on the 14th. She is not in the ledger because the ledger is not mine anymore.',
+      authorLabel: 'Archivist D. Pell',
+      style: 'scratch-out',
+      sound: false,
+    },
+    sampleProps: {
+      anchorText: 'sealed in 1911',
+      noteTitle: 'Not by us',
+      noteBody: 'The wax was warm when I found it.',
+      authorLabel: '',
+      style: 'scratch-out',
+    },
+    visual: look('scratch-out', {
+      ornament: 'minimal',
+      borderStyle: 'none',
+      accentRole: 'warning',
+    }),
+    sound: { patch: 'paper-rustle', gain: 0.25 },
+    exports: noteExports,
+  },
+  {
+    ...base,
+    id: 'sub-surface-heartbeat',
+    engine: 'audio-stinger',
+    genre: 'horror',
+    subgenre: 'sub-surface',
+    mood: ['dread', 'intimate'],
+    tags: ['heartbeat', 'whisper', 'subsurface', 'pressure'],
+    name: 'Sub-Surface Heartbeat',
+    tagline: 'A slow thud from somewhere beneath the floor, a fraction slower than yours.',
+    fields: STINGER_FIELDS,
+    defaultProps: {
+      foley: 'heartbeat',
+      label: 'Something below keeps time',
+      gain: 0.5,
+      pitchShift: -7,
+    },
+    sampleProps: {
+      foley: 'radio-static',
+      label: 'A breath in the receiver',
+      gain: 0.35,
+      pitchShift: -3,
+    },
+    visual: look('heartbeat', { accentRole: 'warning', motionPreset: 'pulse' }),
+    haptics: 'pulse',
+    exports: stingerExports,
+  },
+];

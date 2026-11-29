@@ -6,13 +6,13 @@ export const ALL = 'all';
 /** Chips shown first, in this order; other genres present in the data follow. */
 export const GENRE_ORDER = [
   'litrpg',
-  'cyberpunk',
-  'thriller',
+  'scifi',
   'fantasy',
-  'mystery',
-  'sci-fi',
   'horror',
-  'core',
+  'mystery',
+  'historical',
+  'literary',
+  'romance',
 ] as const;
 
 export interface GenreChip {
@@ -35,6 +35,30 @@ export function genreChips(
     .sort((a, b) => a.genre.localeCompare(b.genre))
     .map((f) => ({ id: f.genre, count: f.count }));
   return [{ id: ALL, count: total }, { id: FAVORITES, count: favoriteCount }, ...known, ...extra];
+}
+
+/** Genre chips shown inline before the More pill (All + Favorites always lead the row). */
+export const PRIMARY_GENRES = 6;
+
+export interface ChipRows {
+  /** All, Favorites, the first PRIMARY_GENRES genres (+ the active genre if it sits beyond). */
+  row: GenreChip[];
+  /** Genres behind the More pill (empty when everything fits). */
+  overflow: GenreChip[];
+}
+
+/** Splits the chip list for the 360 dp Cue Picker: a short row plus a More overflow sheet. */
+export function splitGenreChips(chips: readonly GenreChip[], active: string): ChipRows {
+  const fixed = chips.filter((c) => c.id === ALL || c.id === FAVORITES);
+  const genres = chips.filter((c) => c.id !== ALL && c.id !== FAVORITES && c.count !== 0);
+  if (genres.length <= PRIMARY_GENRES + 1) return { row: [...fixed, ...genres], overflow: [] };
+  const head = genres.slice(0, PRIMARY_GENRES);
+  const rest = genres.slice(PRIMARY_GENRES);
+  const pinned = rest.find((c) => c.id === active);
+  return {
+    row: [...fixed, ...head, ...(pinned ? [pinned] : [])],
+    overflow: rest.filter((c) => c !== pinned),
+  };
 }
 
 export const CATALOG_LIMIT = 1500;

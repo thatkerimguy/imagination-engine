@@ -3,7 +3,7 @@
 // 3D spectacle itself lives on the shared fixed WebGL stage.
 export const CSS = `
 .kn-e.kn-arch-stage[data-plaque=felt]{background-color:var(--dna-felt-bg,var(--dna-surface));background-image:none;border-radius:10px;
-border-color:color-mix(in srgb,var(--dna-border) 70%,transparent);box-shadow:inset 0 2px 14px rgba(0,0,0,.28)}
+border:1px solid var(--dna-felt-border,color-mix(in srgb,var(--dna-border) 70%,transparent));box-shadow:inset 0 2px 14px rgba(0,0,0,.28)}
 .kn-e.kn-arch-stage[data-plaque=brass]{border-radius:10px;border-color:color-mix(in srgb,var(--dna-brass-accent,#b8893a) 60%,transparent);
 background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
 linear-gradient(135deg,color-mix(in srgb,var(--dna-brass-accent,#b8893a) 16%,var(--dna-surface)),var(--dna-surface) 62%);

@@ -41,10 +41,13 @@ text-align:center;justify-content:center}
 .kn-e-artifact-doc--newsprint .kn-e-artifact-doc__paras p:first-child::first-letter{float:left;font-family:var(--dna-font-display,serif);font-size:3em;line-height:.85;padding:2px 6px 0 0;font-weight:700}
 .kn-e-artifact-doc--newsprint .kn-e-artifact-doc__paras{column-width:15em;column-gap:18px;text-align:justify;hyphens:auto}
 .kn-e-artifact-doc--ticket .kn-e-artifact-doc__top{flex-direction:column-reverse}
+.kn-e-artifact-doc--ticket:has(.kn-e-artifact-doc__stamp) .kn-e-artifact-doc__heading{padding-right:min(32%,104px)}
 .kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras{border-top:2px dashed var(--dna-border,var(--dna-muted));margin-top:.8em;padding-top:.8em;position:relative}
 .kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras::before,.kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras::after{content:'';
-position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--dna-bg,var(--dna-surface))}
-.kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras::before{left:-26px}.kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras::after{right:-26px}
+position:absolute;top:-9px;width:9px;height:16px;background:var(--dna-bg,var(--dna-surface))}
+/* Half-circle punch notches flush with the card edge (inside the 18 px padding + 1 px border: 0 overflow). */
+.kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras::before{left:-19px;border-radius:0 8px 8px 0}
+.kn-e-artifact-doc--ticket .kn-e-artifact-doc__paras::after{right:-19px;border-radius:8px 0 0 8px}
 .kn-e-artifact-doc--ticket .kn-e-artifact-doc__ref{font-size:1em;font-weight:700;color:var(--dna-ink)}
 .kn-e-artifact-doc--contract .kn-e-artifact-doc__top{border-bottom:var(--dna-stroke,1px) solid var(--dna-ink);padding-bottom:.4em}
 .kn-e-artifact-doc--contract .kn-e-artifact-doc__heading{text-align:center;text-transform:uppercase;letter-spacing:.1em;font-size:1.1em}

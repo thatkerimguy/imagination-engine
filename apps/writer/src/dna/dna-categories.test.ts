@@ -1,6 +1,12 @@
-import { DNA_ARCHETYPES, DNA_ARCHETYPE_IDS } from '@kn/core/dna';
+import { DNA_ARCHETYPES, DNA_ARCHETYPE_IDS, ORNAMENT_GRAMMARS } from '@kn/core/dna';
 import { describe, expect, it, vi } from 'vitest';
-import { categoryTabs, initialCategory, presetsIn } from './dna-categories.ts';
+import {
+  categoryTabs,
+  initialCategory,
+  ORNAMENT_GROUPS,
+  ornamentCategoryOf,
+  presetsIn,
+} from './dna-categories.ts';
 import { cloneDna, patchDna } from './dna-store.ts';
 import { createTimedFlag } from './timed-flag.ts';
 
@@ -19,6 +25,19 @@ describe('dna categories', () => {
     expect(initialCategory(cloneDna(DNA_ARCHETYPES['field-journal']))).toBe('grounded');
     const tuned = patchDna(DNA_ARCHETYPES['field-journal'], 'palette', { hue: 11 });
     expect(initialCategory(tuned)).toBe('core');
+  });
+});
+
+describe('ornament groups', () => {
+  it('splits the 24 grammars into 3 tabs of 8 with no overlap', () => {
+    const all = [...ORNAMENT_GROUPS.core, ...ORNAMENT_GROUPS.genre, ...ORNAMENT_GROUPS.grounded];
+    expect(Object.values(ORNAMENT_GROUPS).map((g) => g.length)).toEqual([8, 8, 8]);
+    expect(new Set(all)).toEqual(new Set(ORNAMENT_GRAMMARS));
+  });
+  it('opens on the active ornament tab', () => {
+    expect(ornamentCategoryOf('cyber-brackets')).toBe('core');
+    expect(ornamentCategoryOf('seal-fret')).toBe('genre');
+    expect(ornamentCategoryOf('catalog-punch')).toBe('grounded');
   });
 });
 

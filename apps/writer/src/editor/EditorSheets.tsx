@@ -31,7 +31,6 @@ export interface EditorSheetsProps {
   jump(blockId: string): void;
   focusMode: boolean;
   setFocusMode(on: boolean): void;
-  enabledModules: readonly string[];
   onAppearance(): void;
   actions: ReturnType<typeof useEditorActions>;
   format: ReturnType<typeof useFormatActions>;

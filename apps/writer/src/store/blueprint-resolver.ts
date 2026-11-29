@@ -20,12 +20,23 @@ export const cueBlueprintIds = (blocks: readonly Block[]): string[] => [
   ),
 ];
 
+export interface ResolverOptions {
+  /**
+   * false: never wait for the first-install pack seed when every cue is a bundled starter
+   * (OVERHAUL-07B: the demo import on a clean install used to block Library first paint on the
+   * full 8-pack verify + install). Cues that only exist in packs still wait for the seed.
+   */
+  awaitSeed?: boolean;
+}
+
 /** Pre-loads every cue blueprint of `chapters` from the catalog; unknown ids fall back to starters. */
 export async function catalogResolver(
   db: DatabasePort,
   chapters: readonly Pick<ChapterDocument, 'blocks'>[],
+  opts: ResolverOptions = {},
 ): Promise<BlueprintResolver> {
   const ids = cueBlueprintIds(chapters.flatMap((c) => c.blocks));
+  if (opts.awaitSeed === false && ids.every((id) => starterBlueprint(id))) return starterResolver;
   let found: GimmickBlueprint[] = [];
   try {
     if (ids.length) await ensureCatalogSeeded(db);

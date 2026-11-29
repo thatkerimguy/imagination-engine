@@ -31,7 +31,6 @@ export interface UnifiedBlocksProps extends RowHandlers {
   blocks: readonly Block[];
   selectedId: string | null;
   focusId: string | null;
-  enabledModules: readonly string[];
   styles: ChapterStyles;
   /** Interactive Studio shows cue cards; Classic Novel and notes keep them hidden (not dropped). */
   includeCues: boolean;
@@ -118,7 +117,6 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
         block={b}
         selected={p.selectedId === b.id}
         autoFocus={p.focusId === b.id}
-        moduleEnabled={b.kind !== 'module' || p.enabledModules.includes(b.moduleId)}
         blockStyle={styles[b.id]}
         samsungSafeIme={p.samsungSafeIme}
         selection={p.forcedSelection(b.id)}

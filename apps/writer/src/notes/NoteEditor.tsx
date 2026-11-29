@@ -39,7 +39,6 @@ export interface NoteEditorProps {
   extraMenu?: MenuItem[];
 }
 
-const NO_MODULES: readonly string[] = [];
 
 export function NoteEditor(p: NoteEditorProps): ReactNode {
   const { draft } = p;
@@ -170,7 +169,6 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
             blocks={blocks}
             selectedId={a.selectedId}
             focusId={a.focusId}
-            enabledModules={NO_MODULES}
             styles={draft.styles}
             includeCues={u.caps.cues}
             samsungSafeIme={prefs.samsungSafeIme}

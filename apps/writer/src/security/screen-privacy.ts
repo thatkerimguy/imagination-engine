@@ -21,6 +21,24 @@ export function shouldBlockScreenCapture(p: ScreenPrivacyInput): boolean {
   return p.lockEnabled && p.hideInRecents;
 }
 
+/**
+ * LockGate's capture decision. OVERHAUL-07B: while the lock config is still loading
+ * (`undefined`) the opaque cover already hides content, so FLAG_SECURE is NOT set; only a known,
+ * enabled Master Lock blocks capture. Before, every boot flashed FLAG_SECURE on and off again.
+ */
+export function gateBlocksCapture(
+  config: { enabled: boolean; hideInRecents?: boolean } | null | undefined,
+  unlocked: boolean,
+): boolean {
+  const lockEnabled = config?.enabled === true;
+  return shouldBlockScreenCapture({
+    isLocked: lockEnabled && !unlocked,
+    onSensitiveScreen: false,
+    lockEnabled,
+    hideInRecents: hideInRecentsSetting(config),
+  });
+}
+
 /** Stored preference → effective value: defaults on with Master Lock, always off without it. */
 export function hideInRecentsSetting(
   config: { enabled: boolean; hideInRecents?: boolean } | null | undefined,

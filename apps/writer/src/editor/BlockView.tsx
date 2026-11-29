@@ -21,8 +21,6 @@ export interface BlockViewProps extends BlockActionHandlers {
   block: Block;
   selected: boolean;
   autoFocus: boolean;
-  /** Whether a module block's gimmick is enabled in this novel. */
-  moduleEnabled: boolean;
   onSelect(id: string): void;
   onChange(block: Block): void;
   onOpenGimmick(id: string): void;

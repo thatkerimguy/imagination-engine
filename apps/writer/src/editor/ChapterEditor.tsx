@@ -36,7 +36,6 @@ import { UnifiedBlocks } from './UnifiedBlocks.tsx';
 export interface ChapterEditorProps {
   chapter: ChapterDocument;
   draft: ChapterDraft;
-  enabledModules: readonly string[];
   /** Classic Novel (`prose`) hides every cue and Live Preview; Interactive Studio shows them. */
   mode: WorkspaceMode;
   onBack(): void;
@@ -182,7 +181,6 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
               blocks={chapter.blocks}
               selectedId={a.selectedId}
               focusId={a.focusId}
-              enabledModules={p.enabledModules}
               styles={draft.styles}
               includeCues={u.caps.cues}
               samsungSafeIme={prefs.samsungSafeIme}
@@ -237,7 +235,6 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
         jump={h.jump}
         focusMode={focusMode}
         setFocusMode={setFocusMode}
-        enabledModules={p.enabledModules}
         onAppearance={p.onAppearance}
         actions={a}
         format={f}

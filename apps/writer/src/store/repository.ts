@@ -24,7 +24,7 @@ import {
   type NovelBundle,
 } from './repository-bundle.ts';
 import { chapterWrite, nextPosition } from './repository-writes.ts';
-import { catalogResolver } from './blueprint-resolver.ts';
+import { catalogResolver, type ResolverOptions } from './blueprint-resolver.ts';
 import { prepareChapter } from './sanitize.ts';
 import { summarizeNovels, type NovelSummary } from './novel-summary.ts';
 
@@ -235,8 +235,8 @@ export class NovelRepository {
   // ── Bundles (import / export) ───────────────────────────────────────────────────────────
 
   /** Validates every document before writing any of them; one atomic write. */
-  async importBundle(bundle: NovelBundle): Promise<void> {
-    await importBundleInto(this, bundle);
+  async importBundle(bundle: NovelBundle, opts: ResolverOptions = {}): Promise<void> {
+    await importBundleInto(this, bundle, opts);
     this.changed();
   }
 

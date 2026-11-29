@@ -83,7 +83,6 @@ export default function ChapterEditorScreen(): ReactNode {
         <ChapterEditor
           chapter={chapter}
           draft={draft}
-          enabledModules={novel.data.enabledModules}
           mode={mode.data ?? 'prose'}
           onBack={back}
           onPreview={(id) => void preview(id)}

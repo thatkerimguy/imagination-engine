@@ -18,7 +18,8 @@ function prose(words: number, from = 0): ChapterDocument['blocks'][number] {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // Only the clock is faked: the catalog seed yields a real macrotask between packs (06A).
+  vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
   resetGrowthThrottle();
 });

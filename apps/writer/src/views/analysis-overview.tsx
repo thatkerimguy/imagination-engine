@@ -9,25 +9,32 @@ import {
   type MetricId,
 } from '../analysis/metrics.ts';
 import { readabilityConsensus } from '../analysis/text-readability.ts';
+import { useI18n } from '../i18n/I18nProvider.tsx';
+import type { StringKey } from '../i18n/i18n.ts';
 import { SectionLabel } from '../ui/Page.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import { useTheme } from '../ui/theme.tsx';
 
-const GROUPS: readonly { id: MetricGroup; title: string }[] = [
-  { id: 'counts', title: 'Counts' },
-  { id: 'vocabulary', title: 'Vocabulary' },
-  { id: 'readability', title: 'Readability' },
-  { id: 'time', title: 'Time' },
-  { id: 'speed', title: 'Typing speed' },
-];
+const GROUPS: readonly MetricGroup[] = ['counts', 'vocabulary', 'readability', 'time', 'speed'];
+
+/** readabilityConsensus() returns stable English levels; map them to localized keys. */
+const LEVELS: Readonly<Record<string, StringKey>> = {
+  'easy to read': 'metrics.level.easy',
+  'plain English': 'metrics.level.plain',
+  'fairly difficult': 'metrics.level.fair',
+  difficult: 'metrics.level.hard',
+  'very difficult': 'metrics.level.veryHard',
+};
 
 const ALL = Object.keys(METRICS) as MetricId[];
 const MAX_GRADE = 18;
 
 function Band({ m }: { m: DocumentMetrics }): ReactNode {
   const { colors } = useTheme();
+  const { t } = useI18n();
   const c = readabilityConsensus(m);
+  const level = LEVELS[c.label];
   const fill = Math.min(1, c.grade / MAX_GRADE);
   return (
     <View
@@ -40,10 +47,12 @@ function Band({ m }: { m: DocumentMetrics }): ReactNode {
       }}
     >
       <Txt variant="overline" color="inkSecondary">
-        Readability consensus
+        {t('metrics.band.title')}
       </Txt>
       <Txt variant="title" testID="readability-consensus">
-        {m.words === 0 ? 'No text yet' : `Grade ${Math.round(c.grade)} · ${c.label}`}
+        {m.words === 0
+          ? t('metrics.band.empty')
+          : t('metrics.band.grade', { n: Math.round(c.grade), level: level ? t(level) : c.label })}
       </Txt>
       <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.hairline }}>
         <View
@@ -56,8 +65,8 @@ function Band({ m }: { m: DocumentMetrics }): ReactNode {
         />
       </View>
       <Txt variant="caption" color="inkMuted">
-        Average of Flesch–Kincaid, Fog, SMOG, Coleman–Liau and ARI.
-        {m.smogIsEstimate ? ' SMOG is an estimate below 30 sentences.' : ''}
+        {t('metrics.band.basis')}
+        {m.smogIsEstimate ? ` ${t('metrics.band.smogNote')}` : ''}
       </Txt>
     </View>
   );
@@ -65,6 +74,7 @@ function Band({ m }: { m: DocumentMetrics }): ReactNode {
 
 function Stat({ id, m, edge }: { id: MetricId; m: DocumentMetrics; edge: boolean }): ReactNode {
   const { colors } = useTheme();
+  const { t } = useI18n();
   return (
     <View
       style={{
@@ -81,22 +91,23 @@ function Stat({ id, m, edge }: { id: MetricId; m: DocumentMetrics; edge: boolean
         {METRICS[id].format(m[id])}
       </Txt>
       <Txt variant="caption" color="inkMuted" numberOfLines={1}>
-        {METRICS[id].label}
-        {id === 'smog' && m.smogIsEstimate ? ' (est.)' : ''}
+        {t(METRICS[id].label)}
+        {id === 'smog' && m.smogIsEstimate ? ` ${t('metrics.estimate')}` : ''}
       </Txt>
     </View>
   );
 }
 
 export function AnalysisOverview({ m }: { m: DocumentMetrics }): ReactNode {
+  const { t } = useI18n();
   return (
     <View style={{ gap: space.xs }} testID="analysis-overview">
       <Band m={m} />
       {GROUPS.map((g) => (
-        <View key={g.id}>
-          <SectionLabel>{g.title}</SectionLabel>
+        <View key={g}>
+          <SectionLabel>{t(`metrics.group.${g}`)}</SectionLabel>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-            {ALL.filter((id) => METRICS[id].group === g.id).map((id, i) => (
+            {ALL.filter((id) => METRICS[id].group === g).map((id, i) => (
               <Stat key={id} id={id} m={m} edge={i % 2 === 0} />
             ))}
           </View>

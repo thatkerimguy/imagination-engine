@@ -1,9 +1,9 @@
 import { STARTER_BLUEPRINT_LIST, starterBlueprint } from '@kn/engines/blueprints';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CatalogRepository } from '../db/catalog-repo.ts';
 import { createMemoryDatabase } from '../db/memory-driver.ts';
 import { searchQuery } from './catalog-model.ts';
-import { seedCatalog, seedStamp, SEED_KEY } from './catalog-seed.ts';
+import { ensureCatalogSeeded, seedCatalog, seedStamp, SEED_KEY } from './catalog-seed.ts';
 import { buildCueBlock, cueFieldProps, cueSummary, isV2Cue, starterCueBlueprint } from './cue.ts';
 
 describe('catalog seed', () => {
@@ -30,6 +30,24 @@ describe('catalog seed', () => {
     await db.setSetting(SEED_KEY, 'stale');
     await seedCatalog(db);
     expect(await repo.favorites()).toEqual([id]);
+  });
+});
+
+describe('catalog pre-warm (OVERHAUL-06A)', () => {
+  it('shares one in-flight seed across concurrent callers and installs each pack once', async () => {
+    const db = createMemoryDatabase();
+    const spy = vi.spyOn(CatalogRepository.prototype, 'installSignedPack');
+    try {
+      const a = ensureCatalogSeeded(db);
+      const b = ensureCatalogSeeded(db);
+      expect(b).toBe(a);
+      await Promise.all([a, b, ensureCatalogSeeded(db)]);
+      expect(spy).toHaveBeenCalledTimes(8);
+      expect(new Set(spy.mock.calls.map(([raw]) => (raw as { packId: string }).packId)).size).toBe(8);
+      expect(await new CatalogRepository(db).search({ limit: 1500 })).toHaveLength(100);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 

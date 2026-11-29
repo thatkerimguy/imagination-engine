@@ -13,6 +13,7 @@ export const esPicker: Record<keyof typeof enPicker, string> = {
   'catalog.hub.packsMeta': '{{n}} verificados',
   'catalog.hub.cardA11y': '{{label}}, {{n}} efectos',
   'catalog.back': 'Atrás',
+  'catalog.searchAllTitle': 'Buscar en todos los efectos',
   'catalog.clearSearch': 'Borrar búsqueda',
   'catalog.searchResults.one': '{{n}} resultado',
   'catalog.searchResults.other': '{{n}} resultados',

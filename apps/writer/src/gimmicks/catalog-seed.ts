@@ -15,6 +15,9 @@ export const SEED_KEY = 'catalog/seed';
 /** Last cold-seed duration in ms (Pack Manager footer + handoff metric). */
 export const SEED_MS_KEY = 'catalog/seed-ms';
 
+/** Yields one macrotask so a pack's Ed25519 verify + SQLite writes never chain into one long frame. */
+export const yieldFrame = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
 const signed = (raw: readonly unknown[]): SignedGenrePack[] => raw.filter(isSignedPackShape);
 
 export const seedStamp = (packs: readonly unknown[] = BUNDLED_PACKS): string =>
@@ -41,6 +44,7 @@ export async function seedCatalog(
       isSignedPackShape(raw) &&
       semverToInt(have.version) > semverToInt(raw.version);
     if (!newer) await repo.installSignedPack(raw, { source: 'bundled' });
+    await yieldFrame();
   }
   for (const p of await repo.listInstalledPacks()) {
     if (p.source === 'legacy' && p.id.startsWith('starter-')) await db.deleteGimmickPack(p.id);
@@ -57,7 +61,11 @@ export async function seedCatalog(
 
 const pending = new WeakMap<DatabasePort, Promise<void>>();
 
-/** Memoised per database, so every screen can await it cheaply. */
+/**
+ * One shared promise per database: the post-boot warm-up (_layout), the Cue Picker and the pack
+ * manager all await the same seed, so a pack is never verified or installed twice. A failure
+ * clears the slot so the next caller retries.
+ */
 export function ensureCatalogSeeded(db: DatabasePort): Promise<void> {
   let p = pending.get(db);
   if (!p) {

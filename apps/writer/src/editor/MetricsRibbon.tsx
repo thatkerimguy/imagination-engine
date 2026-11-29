@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { METRICS, type DocumentMetrics } from '../analysis/metrics.ts';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { METRIC_IDS, type MetricId } from '../store/writer-prefs.ts';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -66,13 +67,14 @@ const useStyles = makeStyles((t) => ({
 
 function MetricsRibbonImpl(p: MetricsRibbonProps): ReactNode {
   const s = useStyles();
+  const { t } = useI18n();
   return (
     <View style={s.bar} testID="metrics-ribbon">
       <IconBtn
         icon={p.collapsed ? 'chevron-down' : 'chevron-up'}
         box={32}
         size={16}
-        accessibilityLabel={p.collapsed ? 'Show metrics' : 'Hide metrics'}
+        accessibilityLabel={t(p.collapsed ? 'metrics.show' : 'metrics.hide')}
         onPress={p.onToggleCollapsed}
         testID="metrics-collapse"
       />
@@ -91,12 +93,12 @@ function MetricsRibbonImpl(p: MetricsRibbonProps): ReactNode {
               onPress={p.onOpenAnalysis}
               onLongPress={p.onCustomize}
               accessibilityRole="button"
-              accessibilityLabel={`${METRICS[id].label} ${METRICS[id].format(p.metrics[id])}`}
+              accessibilityLabel={`${t(METRICS[id].label)} ${METRICS[id].format(p.metrics[id])}`}
               style={s.col}
               testID={`metric-${id}`}
             >
               <Txt variant="overline" color="inkMuted" style={s.label}>
-                {METRICS[id].short}
+                {t(METRICS[id].short)}
               </Txt>
               <Txt color="ink" style={s.value}>
                 {METRICS[id].format(p.metrics[id])}
@@ -110,7 +112,7 @@ function MetricsRibbonImpl(p: MetricsRibbonProps): ReactNode {
         icon="filter"
         box={32}
         size={16}
-        accessibilityLabel="Customize metrics"
+        accessibilityLabel={t('metrics.customize')}
         onPress={p.onCustomize}
         testID="metrics-customize"
       />
@@ -128,6 +130,7 @@ const sheetOrder = (visible: readonly MetricId[]): MetricId[] => [
 
 export function MetricPickerSheet(p: { visible: boolean; onClose(): void }): ReactNode {
   const s = useStyles();
+  const { t } = useI18n();
   const [prefs, update] = useWriterPrefs();
   const vis = prefs.visibleMetrics;
   const toggle = (id: MetricId, on: boolean): void =>
@@ -141,27 +144,28 @@ export function MetricPickerSheet(p: { visible: boolean; onClose(): void }): Rea
     update({ visibleMetrics: next });
   };
   return (
-    <Sheet visible={p.visible} title="Metrics" onClose={p.onClose} testID="metric-picker">
+    <Sheet visible={p.visible} title={t('metrics.title')} onClose={p.onClose} testID="metric-picker">
       <View>
         {sheetOrder(vis).map((id) => {
           const on = vis.includes(id);
+          const name = t(METRICS[id].label);
           return (
             <View key={id} style={s.row}>
-              <Txt style={s.grow}>{METRICS[id].label}</Txt>
+              <Txt style={s.grow}>{name}</Txt>
               {on ? (
                 <>
                   <IconBtn
                     icon="arrow-up"
                     box={32}
                     size={16}
-                    accessibilityLabel={`Move ${METRICS[id].label} up`}
+                    accessibilityLabel={t('metrics.moveUp', { name })}
                     onPress={() => move(id, -1)}
                   />
                   <IconBtn
                     icon="arrow-down"
                     box={32}
                     size={16}
-                    accessibilityLabel={`Move ${METRICS[id].label} down`}
+                    accessibilityLabel={t('metrics.moveDown', { name })}
                     onPress={() => move(id, 1)}
                   />
                 </>
@@ -169,7 +173,7 @@ export function MetricPickerSheet(p: { visible: boolean; onClose(): void }): Rea
               <Toggle
                 value={on}
                 onValueChange={(v) => toggle(id, v)}
-                accessibilityLabel={METRICS[id].label}
+                accessibilityLabel={name}
                 testID={`metric-toggle-${id}`}
               />
             </View>

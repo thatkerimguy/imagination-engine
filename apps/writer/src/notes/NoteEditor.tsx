@@ -15,6 +15,7 @@ import { useLiveMetrics } from '../editor/use-live-metrics.ts';
 import { useScrolledFlag } from '../editor/use-scrolled-flag.ts';
 import { useEditorCore } from '../editor/use-unified-editing.ts';
 import { ColorPopover } from '../editor/EditorChrome.tsx';
+import { UNTITLED } from '../store/folders.ts';
 import { Field } from '../ui/Field.tsx';
 import type { MenuItem } from '../ui/PopoverMenu.tsx';
 import { useOpenBacklink } from './backlink-nav.ts';
@@ -108,7 +109,9 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
     },
     ...(p.extraMenu ?? []),
   ];
-  const shownTitle = draft.title || draft.autoTitle;
+  // fallbackTitle() stores the English UNTITLED sentinel; show it in the Author's language.
+  const autoTitle = draft.autoTitle === UNTITLED ? t('note.untitled') : draft.autoTitle;
+  const shownTitle = draft.title || autoTitle;
 
   const wideWindow = useLayoutClass() !== 'compact';
   return (
@@ -156,7 +159,7 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
             serif
             value={draft.title}
             onChangeText={draft.setTitle}
-            placeholder={draft.autoTitle}
+            placeholder={autoTitle}
             accessibilityLabel={t('note.titleA11y', { title: shownTitle })}
             returnKeyType="done"
             disableFullscreenUI

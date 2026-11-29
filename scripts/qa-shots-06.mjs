@@ -154,6 +154,9 @@ async function pickerPass(browser) {
   await tid('catalog-search-results').waitFor({ timeout: 5000 });
   await page.getByText('Aneroid Barometer').first().waitFor({ timeout: 5000 });
   ok('FTS "barometer" → Aneroid Barometer');
+  const head = await tid('catalog-title').innerText();
+  if (head === 'Search all gimmicks') ok('sub-page search header: "Search all gimmicks"');
+  else fail(`sub-page search header "${head}"`);
   const search = await page.screenshot();
   await tid('catalog-search-clear').click();
   await tid('catalog-page-family').waitFor({ timeout: 3000 });

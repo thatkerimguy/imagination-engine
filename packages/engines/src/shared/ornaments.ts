@@ -60,6 +60,10 @@ const RECIPES: Partial<Record<OrnamentGrammar, Recipe>> = {
     extra: (root) => {
       const tab = anchor('100%', '0', 1, 1, 'M-70 0v16h58V0M-62 8h42');
       tab.setAttribute('class', 'kn-e-orn-tab');
+      // A tinted stamp tab, never an empty floating outline (light mode read as a blank box).
+      tab.setAttribute('fill', 'currentColor');
+      tab.setAttribute('fill-opacity', '0.18');
+      tab.setAttribute('opacity', '0.55');
       root.append(tab);
     },
   },

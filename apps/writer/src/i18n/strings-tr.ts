@@ -9,6 +9,7 @@ import { trGimmicks } from './tr-gimmicks.ts';
 import { trHelp } from './tr-help.ts';
 import { trNotes } from './tr-notes.ts';
 import { trPacks } from './tr-packs.ts';
+import { trMetrics } from './tr-metrics.ts';
 import { trPicker } from './tr-picker.ts';
 import { trScreens } from './tr-screens.ts';
 
@@ -23,4 +24,5 @@ export const tr: Record<StringKey, string> = {
   ...trHelp,
   ...trNotes,
   ...trPicker,
+  ...trMetrics,
 };

@@ -2,11 +2,11 @@
 // never a ✓). Used by long single-select lists and by multi-select.
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { tapFeedback } from '../../ui/haptics.ts';
-import { Press } from '../../ui/Press.tsx';
-import { Txt } from '../../ui/Txt.tsx';
-import { radius, space, TOUCH } from '../../ui/tokens.ts';
-import { useTheme } from '../../ui/theme.tsx';
+import { tapFeedback } from '../haptics.ts';
+import { Press } from '../Press.tsx';
+import { Txt } from '../Txt.tsx';
+import { radius, space, TOUCH } from '../tokens.ts';
+import { useTheme } from '../theme.tsx';
 
 export interface OptionGridProps {
   options: readonly { value: string; label: string }[];

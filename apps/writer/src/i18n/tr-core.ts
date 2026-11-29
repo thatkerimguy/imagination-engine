@@ -70,6 +70,9 @@ export const trCore: Record<keyof typeof enCore, string> = {
   'settings.haptics': 'Titreşim geri bildirimi',
   'settings.hapticsSub': 'Düğme ve anahtarlarda hafif dokunuşlar',
   'settings.testVibration': 'Titreşimi dene',
+  'settings.testVibrationSent':
+    'Titreşim gönderildi. Hissetmediyseniz Rahatsız Etmeyin veya titreşim ayarlarını kontrol edin.',
+  'settings.testVibrationUnsupported': 'Bu cihaz titreşemiyor.',
   'settings.privacy': 'Gizlilik ve bütünlük',
   'settings.lock': 'Ana kilit',
   'settings.lockSub': 'PIN, biyometrik kilit açma ve kurtarma kodu',
@@ -129,4 +132,6 @@ export const trCore: Record<keyof typeof enCore, string> = {
   'teaser.preset.midnight-ink': 'Gece Mürekkebi',
   'teaser.preset.warm-paper': 'Sıcak Kâğıt',
   'teaser.preset.system-glow': 'Sistem Işıltısı',
+  'legacy.cue': 'Eski v1 işaret. Sil ve yerine v2 işareti ekle.',
+  'legacy.delete': 'Sil',
 };

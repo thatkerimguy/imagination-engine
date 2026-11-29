@@ -68,6 +68,9 @@ export const enCore = {
   'settings.haptics': 'Haptics',
   'settings.hapticsSub': 'Subtle taps on buttons and toggles',
   'settings.testVibration': 'Test vibration',
+  'settings.testVibrationSent':
+    'Vibration sent. If nothing pulsed, check Do Not Disturb or your vibration settings.',
+  'settings.testVibrationUnsupported': 'This device cannot vibrate.',
   'settings.privacy': 'Privacy & integrity',
   'settings.lock': 'Master Lock',
   'settings.lockSub': 'PIN, biometric unlock and recovery code',
@@ -125,4 +128,6 @@ export const enCore = {
   'teaser.preset.midnight-ink': 'Midnight Ink',
   'teaser.preset.warm-paper': 'Warm Paper',
   'teaser.preset.system-glow': 'System Glow',
+  'legacy.cue': 'Legacy v1 cue. Delete it and add a v2 cue instead.',
+  'legacy.delete': 'Delete',
 } as const;

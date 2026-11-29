@@ -6,7 +6,8 @@ import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { loadSettings, saveSettings } from '../settings/app-settings.ts';
 import { DefaultWorkspaceRow } from '../settings/DefaultWorkspaceRow.tsx';
-import { hapticTestSequence, setHapticsEnabled } from '../ui/haptics.ts';
+import { setHapticsEnabled } from '../ui/haptics.ts';
+import { TestVibrationRow } from '../settings/TestVibrationRow.tsx';
 import { Toggle } from '../ui/Toggle.tsx';
 import { useRepoQuery, useRepository } from '../store/context.tsx';
 import { loadDemoNovel } from '../store/demo.ts';
@@ -85,13 +86,7 @@ export default function AppSettingsScreen(): ReactNode {
             />
           }
         />
-        <ListRow
-          icon="zap"
-          title={t('settings.testVibration')}
-          last
-          testID="settings-haptics-test"
-          onPress={() => void hapticTestSequence()}
-        />
+        <TestVibrationRow />
       </CardGroup>
 
       <SectionLabel>{t('settings.hub.data')}</SectionLabel>

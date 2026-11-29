@@ -65,6 +65,9 @@ export const esCore: Record<keyof typeof enCore, string> = {
   'settings.haptics': 'Vibración háptica',
   'settings.hapticsSub': 'Toques sutiles en botones e interruptores',
   'settings.testVibration': 'Probar vibración',
+  'settings.testVibrationSent':
+    'Vibración enviada. Si no notaste nada, revisa No molestar o los ajustes de vibración.',
+  'settings.testVibrationUnsupported': 'Este dispositivo no puede vibrar.',
   'settings.privacy': 'Privacidad e integridad',
   'settings.lock': 'Bloqueo maestro',
   'settings.lockSub': 'PIN, desbloqueo biométrico y código de recuperación',
@@ -121,4 +124,6 @@ export const esCore: Record<keyof typeof enCore, string> = {
   'teaser.preset.midnight-ink': 'Tinta nocturna',
   'teaser.preset.warm-paper': 'Papel cálido',
   'teaser.preset.system-glow': 'Brillo del sistema',
+  'legacy.cue': 'Señal v1 heredada. Elimínala y añade una señal v2.',
+  'legacy.delete': 'Eliminar',
 };

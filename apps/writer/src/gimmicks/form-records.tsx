@@ -22,7 +22,7 @@ import {
   setCell,
   textOf,
 } from './form-model.ts';
-import { OptionGrid } from '../forms/controls/OptionGrid.tsx';
+import { OptionGrid } from '../ui/controls/OptionGrid.tsx';
 
 type ListSpec = Extract<BlueprintFieldSpec, { type: 'list' }>;
 type RecordsSpec = Extract<BlueprintFieldSpec, { type: 'records' }>;

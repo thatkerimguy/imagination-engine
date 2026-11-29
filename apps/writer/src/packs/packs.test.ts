@@ -3,11 +3,13 @@
 import { randomSecretKeyHex, publicKeyHex, signPackPayload } from '@kn/core/gimmicks/pack-sign';
 import { sha256Hex, type GenrePackPayload, type SignedGenrePack } from '@kn/core/gimmicks/packs';
 import { STARTER_BLUEPRINT_LIST } from '@kn/engines/blueprints';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CatalogRepository, PackVerificationError } from '../db/catalog-repo.ts';
 import { createMemoryDatabase } from '../db/memory-driver.ts';
 import { seedCatalog, SEED_KEY } from '../gimmicks/catalog-seed.ts';
+import { seedStamp } from '../gimmicks/catalog-seed-install.ts';
 import { BUNDLED_PACKS } from './bundled.ts';
+import { BUNDLED_PACK_STAMP } from './bundled-stamp.ts';
 import { fetchManifest, installRemotePack, PackFetchError, type FetchLike } from './r2-client.ts';
 
 const seed = randomSecretKeyHex();
@@ -81,6 +83,24 @@ describe('CatalogRepository.installSignedPack', () => {
     await expect(repo.removePack('pack-remote-test')).rejects.toThrow(/built-in/);
     expect(await repo.removePack('pack-remote-test', { force: true })).toBe(true);
     expect(await count(db)).toBe(0);
+  });
+});
+
+describe('bundled seed stamp (OVERHAUL-07A)', () => {
+  it('BUNDLED_PACK_STAMP never drifts from the bundled packs', () => {
+    expect(BUNDLED_PACK_STAMP).toBe(seedStamp(BUNDLED_PACKS));
+  });
+
+  it('warm launch skips the installer; a stale stamp loads it and reseeds', async () => {
+    const db = createMemoryDatabase();
+    await seedCatalog(db);
+    const load = vi.fn(async () => await import('../gimmicks/catalog-seed-install.ts'));
+    expect(await seedCatalog(db, undefined, load)).toBe(false);
+    expect(load).not.toHaveBeenCalled();
+    await db.setSetting(SEED_KEY, JSON.stringify('1:old'));
+    expect(await seedCatalog(db, undefined, load)).toBe(true);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(await db.getSetting(SEED_KEY)).toBe(JSON.stringify(BUNDLED_PACK_STAMP));
   });
 });
 

@@ -142,6 +142,11 @@ try {
     $env:EXPO_NO_GIT_STATUS = '1'
     Invoke-Checked 'expo prebuild' { & pnpm --filter '@kn/writer' exec expo prebuild --platform android --clean }
   }
+  # OVERHAUL-07A: `prebuild --clean` wipes android/app/src/main/assets/reader/. Without this step the
+  # APK shipped zero reader files and Live Preview answered HTTP 404 on the handset. Gradle's
+  # verifyKnReaderAssets now also fails release builds that lack (or carry stale) reader assets.
+  Write-Step 'Copying the split offline reader into assets/reader (pnpm build:preview-assets)'
+  Invoke-Checked 'build:preview-assets' { & pnpm build:preview-assets }
   Set-Content -Path (Join-Path $AndroidDir 'local.properties') -Encoding ASCII `
     -Value ('sdk.dir=' + ($Sdk -replace '\\', '\\' -replace ':', '\:'))
 

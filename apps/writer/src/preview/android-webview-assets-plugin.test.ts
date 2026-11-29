@@ -8,6 +8,8 @@ const plugin = require('../../plugins/android-webview-assets.js') as {
   WEBKIT: string;
   managerKt: (pkg: string) => string;
   packageKt: (pkg: string) => string;
+  normalizeReaderPath: (path: string) => string;
+  GUARD: string;
 };
 
 describe('android-webview-assets plugin', () => {
@@ -26,7 +28,8 @@ describe('android-webview-assets plugin', () => {
       // Gate 4: the handler gets the suffix after /reader/, so it must re-prefix reader/.
       'addPathHandler("/reader/") { path -> assets.handle("reader/" + path) }',
     );
-    expect(kt).toContain('loader.shouldInterceptRequest(request.url)');
+    expect(kt).toContain('val url = normalize(request.url)');
+    expect(kt).toContain('loader.shouldInterceptRequest(url)');
   });
 
   it('locks the WebView down and quotes every message it evaluates', () => {
@@ -54,5 +57,37 @@ describe('android-webview-assets plugin', () => {
     const pkg = plugin.packageKt('dev.kinetic.writer');
     expect(pkg).toMatch(/^package dev\.kinetic\.writer/);
     expect(pkg).toContain('listOf(KnReaderWebViewManager())');
+  });
+
+  it('OVERHAUL-07A: normalizes query, fragment, trailing slash and stray root paths', () => {
+    const n = plugin.normalizeReaderPath;
+    expect(n('/reader/index.html?preview=1')).toBe('/reader/index.html');
+    expect(n('/reader/index.html#top')).toBe('/reader/index.html');
+    expect(n('/reader/')).toBe('/reader/index.html');
+    expect(n('/reader')).toBe('/reader/index.html');
+    expect(n('/')).toBe('/reader/index.html');
+    expect(n('/assets/main-abc.js')).toBe('/reader/assets/main-abc.js');
+    expect(n('//reader//assets/lazy/x.js')).toBe('/reader/assets/lazy/x.js');
+    expect(n('/reader/assets/lazy/x.js')).toBe('/reader/assets/lazy/x.js');
+    // The Kotlin twin applies the same four steps before WebViewAssetLoader sees the URI.
+    expect(kt).toContain('.clearQuery().fragment(null).build()');
+    expect(kt).toContain('if (p == "/reader") p = ROOT');
+    expect(kt).toContain('if (p.endsWith("/")) p += "index.html"');
+  });
+
+  it('OVERHAUL-07A: logs every asset miss and forwards the missing path to JS', () => {
+    expect(kt).toContain('res == null || res.data == null || res.statusCode >= 400');
+    expect(kt).toContain('"404 asset miss: raw="');
+    expect(kt).toContain('"HTTP " + res.statusCode + " assets" + normalize(request.url).path');
+  });
+
+  it('OVERHAUL-07A: release builds verify assets/reader before preBuild', () => {
+    const g = plugin.GUARD;
+    expect(g).toContain('tasks.register("verifyKnReaderAssets")');
+    expect(g).toContain('file("src/main/assets/reader")');
+    expect(g).toContain('index.length() < 200');
+    expect(g).toContain('refs.any { it.endsWith(".js") }');
+    expect(g).toContain('Stale reader assets');
+    expect(g).toContain('tasks.matching { it.name ==~ /pre\\w*ReleaseBuild/ }');
   });
 });

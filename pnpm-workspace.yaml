@@ -14,3 +14,6 @@ allowBuilds:
   '@sentry/cli': false
   # Native assets for code highlight / LaTeX are opted out in package.json "enriched-markdown".
   react-native-enriched-markdown: false
+
+patchedDependencies:
+  react-native-enriched-markdown@1.2.0: patches/react-native-enriched-markdown@1.2.0.patch

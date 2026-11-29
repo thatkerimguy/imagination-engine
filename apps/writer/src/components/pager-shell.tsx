@@ -1,20 +1,18 @@
 // Shared plumbing of both RootTabsPager builds (native UI-thread and web): the three root pages,
-// lazy mounting with an idle warm-up of the neighbours, Android back unwinding (Notes / Search →
+// lazy mounting (tabs mount on first visit, no idle warm-up), Android back unwinding (Notes / Search →
 // Library → exit) and the page row markup with its accessibility hiding.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { LibraryView } from '../library/LibraryView.tsx';
 import { NotesWorkspace } from '../notes/NotesWorkspace.tsx';
 import { SearchView } from '../search/SearchView.tsx';
-import { runAfterInteractions } from '../ui/after-interactions.ts';
 import { PageActiveContext } from '../ui/ScreenOptions.tsx';
 import { useBackIntercept } from '../ui/use-back-intercept.ts';
+import { initialMounted, withMounted } from './pager-mount.ts';
 import { setRootTab } from './root-tab.ts';
 import { clampIndex, rootBackTarget } from './tab-pager-math.ts';
 
 export const SEARCH_TAB = 2;
-/** Neighbouring tabs mount this long after the first idle, so the first swipe never hitches. */
-const WARM_MS = 1200;
 
 // Created once: React reuses identical elements, so switching tabs never re-renders the pages.
 const PAGES: readonly ReactNode[] = [
@@ -25,21 +23,9 @@ const PAGES: readonly ReactNode[] = [
 
 /** Which pages are mounted, plus `mountAround(i)` for the tabs a drag may reveal. */
 export function usePagerShell(index: number) {
-  const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set([index]));
-  const mount = (...ids: number[]): void =>
-    setMounted((m) => (ids.every((i) => m.has(i)) ? m : new Set([...m, ...ids])));
+  const [mounted, setMounted] = useState<ReadonlySet<number>>(() => initialMounted(index));
+  const mount = (...ids: number[]): void => setMounted((m) => withMounted(m, ...ids));
   const mountAround = (i: number): void => mount(clampIndex(i - 1), clampIndex(i + 1));
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const handle = runAfterInteractions(() => {
-      timer = setTimeout(() => mount(...PAGES.map((_, i) => i)), WARM_MS);
-    });
-    return () => {
-      handle.cancel();
-      if (timer) clearTimeout(timer);
-    };
-  }, []);
 
   useBackIntercept([{ open: index !== 0, close: () => setRootTab(rootBackTarget(index) ?? 0) }]);
   return { mounted, mount, mountAround };

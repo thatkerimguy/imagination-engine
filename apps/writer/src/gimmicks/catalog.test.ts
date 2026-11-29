@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { CatalogRepository } from '../db/catalog-repo.ts';
 import { createMemoryDatabase } from '../db/memory-driver.ts';
 import { searchQuery } from './catalog-model.ts';
-import { ensureCatalogSeeded, seedCatalog, seedStamp, SEED_KEY } from './catalog-seed.ts';
+import { ensureCatalogSeeded, seedCatalog, SEED_KEY } from './catalog-seed.ts';
+import { seedStamp } from './catalog-seed-install.ts';
 import { buildCueBlock, cueFieldProps, cueSummary, isV2Cue, starterCueBlueprint } from './cue.ts';
 
 describe('catalog seed', () => {
@@ -43,7 +44,9 @@ describe('catalog pre-warm (OVERHAUL-06A)', () => {
       expect(b).toBe(a);
       await Promise.all([a, b, ensureCatalogSeeded(db)]);
       expect(spy).toHaveBeenCalledTimes(8);
-      expect(new Set(spy.mock.calls.map(([raw]) => (raw as { packId: string }).packId)).size).toBe(8);
+      expect(new Set(spy.mock.calls.map(([raw]) => (raw as { packId: string }).packId)).size).toBe(
+        8,
+      );
       expect(await new CatalogRepository(db).search({ limit: 1500 })).toHaveLength(100);
     } finally {
       spy.mockRestore();

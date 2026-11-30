@@ -84,7 +84,7 @@ export const enContent = {
   'novel.details': 'Details',
   'novel.readingTheme': 'Reading theme',
   'novel.workspaceMode': 'Workspace mode',
-  'novel.modules': 'Gimmick modules',
+  'novel.modules': 'Cue modules',
   'novel.modulesHint':
     'Interactive modules live in Interactive Studio. Switch anytime — you won’t lose a word.',
   'novel.insights': 'Insights',
@@ -119,7 +119,7 @@ export const enContent = {
 
   // Help headings
   'help.formatting': 'Formatting & shortcuts',
-  'help.gimmicks': 'Gimmick module guide',
+  'help.gimmicks': 'Cue guide',
   'help.backup': 'Backup, EPUB 3 & publishing',
   'help.whatsNew': 'What’s new (v1.0)',
 

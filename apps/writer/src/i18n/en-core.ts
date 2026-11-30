@@ -123,7 +123,7 @@ export const enCore = {
   'teaser.cover': 'Show cover thumbnail',
   'teaser.exportPng': 'Export 9:16 PNG',
   'teaser.recordFrame': 'Open 9:16 Record Frame',
-  'teaser.recordHint': 'Opens Live Preview in a 9:16 frame so you can screen-record the gimmick.',
+  'teaser.recordHint': 'Opens Live Preview in a 9:16 frame so you can screen-record the cue.',
   'teaser.exporting': 'Rendering…',
   'teaser.saved': 'Saved {{name}}',
   'teaser.failed': 'Could not create the image.',

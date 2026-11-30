@@ -17,54 +17,26 @@ export async function offlinePreviewShot(page, ctx) {
     ok('offline preview renders the edited, unsaved line inside the srcdoc reader');
   else fail('edited line missing from the offline srcdoc reader');
   const note = (await tid('preview-mode-note').textContent()) ?? '';
-  if (/^Live · Built-in offline reader · /.test(note.trim())) ok(`preview caption: ${note.trim()}`);
-  else fail(`preview caption is not "Built-in offline reader": ${note}`);
+  if (/^(Draft preview|Saved chapter)$/.test(note.trim())) ok(`preview caption: ${note.trim()}`);
+  else fail(`preview caption is not a plain "Draft preview" / "Saved chapter": ${note}`);
   if (blocked.length) fail(`offline preview tried the network: ${blocked.slice(0, 3).join(', ')}`);
   else ok('offline preview made zero external requests (reader server never started)');
   await page.waitForTimeout(300);
   await shot('03-offline-live-preview-no-server');
 }
 
-/** Collapse each toolbar half, check persistence across a reload, then restore both. */
+/** OVERHAUL-07B: ONE docked bar (formatting strip + pinned Insert popover), no collapse halves. */
 export async function toolbarPass(page, { tid, editor, shotsAt, ok, fail }) {
   await editor();
-  const visible = async (id) => tid(id).isVisible();
-  const state = async () => ({
-    formatCollapsed: await visible('toolbar-expand-format'),
-    addCollapsed: await visible('toolbar-expand-add'),
-  });
-  const settle = () => page.waitForTimeout(450);
-  if ((await visible('toolbar-expand-format')) || (await visible('toolbar-expand-add')))
-    return fail('toolbar starts collapsed (expected both halves expanded)');
-
-  await tid('toolbar-collapse-add').click();
-  await tid('toolbar-expand-add').waitFor({ timeout: 3000 });
-  await settle();
-  const addCollapsed = await page.screenshot();
-  await tid('toolbar-expand-add').click();
-  await tid('toolbar-collapse-add').waitFor({ timeout: 3000 });
-
-  await tid('toolbar-collapse-format').click();
-  await tid('toolbar-expand-format').waitFor({ timeout: 3000 });
-  await settle();
-  const formatCollapsed = await page.screenshot();
-  await composite(page, shotsAt, '02-toolbar-halves-collapsed', [addCollapsed, formatCollapsed]);
-
-  await tid('toolbar-collapse-add').click();
-  await tid('toolbar-expand-add').waitFor({ timeout: 3000 });
-  await settle();
-  await editor();
-  const after = await state();
-  if (after.formatCollapsed && after.addCollapsed)
-    ok('both toolbar halves stay collapsed after reload');
-  else fail(`toolbar collapse not persisted: ${JSON.stringify(after)}`);
-
-  await tid('toolbar-expand-format').click();
-  await tid('toolbar-expand-add').click();
-  await tid('toolbar-collapse-format').waitFor({ timeout: 3000 });
-  await tid('toolbar-collapse-add').waitFor({ timeout: 3000 });
-  await settle();
-  ok('toolbar halves collapse, persist across reload and restore');
+  for (const gone of ['toolbar-collapse-format', 'toolbar-collapse-add', 'metrics-collapse'])
+    if ((await tid(gone).count()) > 0) return fail(`removed toggle still rendered: ${gone}`);
+  await tid('insert-button').click();
+  await tid('insert-dialogue').waitFor({ timeout: 3000 });
+  await tid('insert-scene-break').waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${shotsAt}/02-docked-bar-insert-menu.png` });
+  await page.getByTestId('insert-backdrop').click({ position: { x: 8, y: 8 } });
+  ok('one docked bar: formatting strip + Insert popover (Speaker line, Scene break)');
 }
 
 /** 04 App Settings (haptics on the root, preview selector on Web Publishing & API) and 05 the

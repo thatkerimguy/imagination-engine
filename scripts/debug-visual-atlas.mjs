@@ -673,9 +673,11 @@ async function captureWriterScreens(browser, report) {
       // Bonus: Cue Picker open inside editor
       await page.goto(`${WRITER_URL}novel/vertical-slice/chapter/s01/ch01`);
       await page.waitForTimeout(1200);
-      const addBtn = page.getByTestId('tool-addGimmick');
+      // OVERHAUL-07B: Insert cue lives in the docked bar's Insert popover.
+      const addBtn = page.getByTestId('insert-button');
       if (await addBtn.count()) {
         await addBtn.click();
+        await page.getByTestId('insert-gimmick').click({ timeout: 5000 });
         await page.waitForTimeout(900);
         const snapPath = join(dir, `cue-picker-${theme}.png`);
         const buf = await page.screenshot({ path: snapPath });

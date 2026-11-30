@@ -117,8 +117,8 @@ export async function ov01Pass(browser, { WRITER, packAt, ok, fail }) {
   const b = await freshPage(browser, errors, { width: 844, height: 390 });
   await b.goto(`${WRITER}novel/vertical-slice/chapter/s01/ch01`);
   await b.getByTestId('metrics-ribbon').waitFor({ timeout: 20000 });
-  const toggle = b.getByTestId('metrics-collapse');
-  if ((await toggle.getAttribute('aria-label')) === 'Hide metrics')
+  // OVERHAUL-07B: collapsed = 0 dp, so the ribbon is simply absent from the DOM.
+  if (await b.getByTestId('metrics-ribbon').isVisible())
     ok('landscape, keyboard down: ribbon expanded');
   else fail('ribbon collapsed before typing');
   // OVERHAUL-02: prose is a live run surface, so one tap focuses it directly.
@@ -126,9 +126,7 @@ export async function ov01Pass(browser, { WRITER, packAt, ok, fail }) {
   await b.locator('textarea').first().waitFor({ timeout: 10000 });
   await b.locator('textarea').first().focus();
   await b.waitForFunction(
-    () =>
-      document.querySelector('[data-testid="metrics-collapse"]')?.getAttribute('aria-label') ===
-      'Show metrics',
+    () => !document.querySelector('[data-testid="metrics-ribbon"]'),
     null,
     { timeout: 5000 },
   );
@@ -137,9 +135,7 @@ export async function ov01Pass(browser, { WRITER, packAt, ok, fail }) {
   if (packAt) await b.screenshot({ path: path('03-landscape-metrics-autocollapse') });
   await b.locator('textarea').first().blur();
   await b.waitForFunction(
-    () =>
-      document.querySelector('[data-testid="metrics-collapse"]')?.getAttribute('aria-label') ===
-      'Hide metrics',
+    () => !!document.querySelector('[data-testid="metrics-ribbon"]'),
     null,
     { timeout: 5000 },
   );

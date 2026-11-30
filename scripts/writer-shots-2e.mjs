@@ -66,8 +66,7 @@ export async function phase2ePass(page, { WRITER, ID, tid, shotsAt, ok, fail, ed
   if (clip && clip.right <= clip.edge)
     ok(`metrics ribbon fits at rest, last label ${clip.edge - clip.right}px clear`);
   else fail(`metrics ribbon label clipped at rest: ${JSON.stringify(clip)}`);
-  await tid('toolbar-collapse-format').waitFor();
-  await tid('toolbar-collapse-add').waitFor();
+  await tid('insert-button').waitFor();
   await shot('03-editor-metrics-unclipped');
 
   // 04 Live Preview from Paper Daylight: the dark theater surround (the v1 native-shake dice
@@ -90,14 +89,11 @@ export async function phase2ePass(page, { WRITER, ID, tid, shotsAt, ok, fail, ed
   // 05 Standalone Note Editor: toolbar halves + metrics ribbon.
   await page.goto(`${WRITER}folders/note/d-fog`);
   await tid('metrics-ribbon').waitFor({ timeout: 15000 });
-  await tid('toolbar-collapse-format').waitFor();
-  await tid('toolbar-collapse-add').click();
-  await tid('toolbar-expand-add').waitFor({ timeout: 3000 });
-  ok('Note Editor has the metrics ribbon and collapsible toolbar halves');
+  await tid('insert-button').waitFor();
+  ok('Note Editor has the metrics ribbon and the shared docked bar');
   const noteClip = await ribbonClearance(page);
   if (noteClip && noteClip.right <= noteClip.edge) ok('Note Editor ribbon fits at rest');
   else fail(`Note Editor ribbon clipped at rest: ${JSON.stringify(noteClip)}`);
   await settle();
   await shot('05-note-editor-parity');
-  await tid('toolbar-expand-add').click();
 }

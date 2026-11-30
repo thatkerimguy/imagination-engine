@@ -93,7 +93,13 @@ export async function ov02Pass(browser, { WRITER, packAt, ok, fail }) {
   await a.getByTestId(run).waitFor({ timeout: 20000 });
   const chrome = {
     preview: await a.getByTestId('preview-button').count(),
-    cue: await a.getByTestId('tool-addGimmick').count(),
+    cue: await (async () => {
+      await a.getByTestId('insert-button').click();
+      await a.getByTestId('insert-dialogue').waitFor({ timeout: 3000 });
+      const n = await a.getByTestId('insert-gimmick').count();
+      await a.getByTestId('insert-backdrop').click({ position: { x: 8, y: 8 } });
+      return n;
+    })(),
     pills: await a.locator('[data-testid^="pill-"]').count(),
   };
   if (!chrome.preview && !chrome.cue && !chrome.pills)
@@ -107,7 +113,7 @@ export async function ov02Pass(browser, { WRITER, packAt, ok, fail }) {
   const tail = a.locator('textarea[data-testid^="prose-text-"]').last();
   const before = await a.evaluate(countProse);
   await tail.fill(`${await tail.inputValue()}\n\nThe tide came in under the door.`);
-  await a.getByTestId('save-status').filter({ hasText: 'Saved' }).waitFor({ timeout: 8000 });
+  await a.getByTestId('save-status-saved').waitFor({ state: 'attached', timeout: 8000 });
   await a.reload();
   await a.getByTestId(run).waitFor({ timeout: 20000 });
   const after = await a.evaluate(countProse);
@@ -126,7 +132,9 @@ export async function ov02Pass(browser, { WRITER, packAt, ok, fail }) {
   await b.goto(`${WRITER}${CHAPTER}`);
   await b.getByTestId(`pill-${ID.chat}`).waitFor({ timeout: 20000 });
   await b.getByTestId('preview-button').waitFor();
-  await b.getByTestId('tool-addGimmick').waitFor();
+  await b.getByTestId('insert-button').click();
+  await b.getByTestId('insert-gimmick').waitFor();
+  await b.getByTestId('insert-backdrop').click({ position: { x: 8, y: 8 } });
   const runs = await b.locator('[data-testid^="run-"]').count();
   if (runs >= 2)
     ok(`Interactive Studio: ${runs} prose runs interleaved with cue cards, ⚡ + Live Preview`);
@@ -140,15 +148,16 @@ export async function ov02Pass(browser, { WRITER, packAt, ok, fail }) {
   await seedPlace(b);
   const area = b.getByTestId(run);
   await area.fill(`${await area.inputValue()} The quays of [[Harbour District]] glittered.`);
-  await b.getByTestId('save-status').filter({ hasText: 'Saved' }).waitFor({ timeout: 8000 });
+  await b.getByTestId('save-status-saved').waitFor({ state: 'attached', timeout: 8000 });
   await b.goto(`${WRITER}folders`);
   await b.getByTestId('notes-kind-filter-location').click();
   await b.getByTestId(`kind-pill-${PLACE.id}`).waitFor({ timeout: 10000 });
   ok('Notes kind filter shows the Location with its kind pill');
   const list = await b.screenshot();
   await b.goto(`${WRITER}folders/note/${PLACE.id}`);
-  await b.getByTestId('backlinks-section').waitFor({ timeout: 10000 });
+  // OVERHAUL-07B: backlinks sit behind the quiet `N links` chip in the note header.
   const toggle = b.getByTestId('backlinks-toggle');
+  await toggle.waitFor({ timeout: 10000 });
   if (!(await b.getByTestId('backlink-ch01').count())) await toggle.click();
   try {
     await b.getByTestId('backlink-ch01').waitFor({ timeout: 8000 });

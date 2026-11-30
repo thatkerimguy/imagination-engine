@@ -189,7 +189,8 @@ async function localeShots(browser, { WRITER, path, ok, fail, errors }) {
   const card = await d.getByTestId('novel-card-vertical-slice').innerText();
   const trOver = await overflowX(d);
   const library = await d.screenshot();
-  if (/bölüm/.test(card) && trOver <= 0)
+  // OVERHAUL-07B grid tile shows words + last edit ("118 kelime · az önce").
+  if (/bölüm|kelime/.test(card) && trOver <= 0)
     ok(`Türkçe Library: "${card.split('\n')[1] ?? ''}", 0 px overflow`);
   else fail(`Türkçe Library card="${card}" overflow=${trOver}px`);
   await d.goto(`${WRITER}settings`);

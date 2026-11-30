@@ -113,6 +113,7 @@ export function InsertMenu(p: InsertMenuProps): ReactNode {
             style={StyleSheet.absoluteFill}
             onPress={() => setAt(null)}
             accessibilityLabel={t('common.closeMenu')}
+            testID="insert-backdrop"
           />
           <View
             accessibilityRole="menu"

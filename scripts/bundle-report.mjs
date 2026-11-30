@@ -66,7 +66,7 @@ const sources = (f) => {
 };
 const in3d = (f) =>
   sources(f).every((s) =>
-    /bespoke-3d|webgl-stage|node_modules[\\/](\.pnpm[\\/])?(three|cannon-es)/.test(s),
+    /bespoke-3d|webgl-stage|gl-guard|node_modules[\\/](\.pnpm[\\/])?(three|cannon-es)/.test(s),
   );
 const leaks = lazy.filter(
   (f) => (heavyFiles.includes(f) || heavyFiles.some((h) => src(f).includes(h))) && !in3d(f),

@@ -33,7 +33,4 @@ export const esNotes: Record<keyof typeof enNotes, string> = {
   'note.meta.words.one': '{{n}} palabra',
   'note.meta.words.other': '{{n}} palabras',
   'note.untitled': 'Nota sin título',
-  'editor.blankTitle': 'Una página en blanco',
-  'editor.blankHint': 'Usa la barra inferior para añadir prosa, diálogo o un salto de escena.',
-  'editor.blankHintCues': 'Usa la barra inferior para añadir prosa, diálogo, un salto de escena o un efecto.',
 };

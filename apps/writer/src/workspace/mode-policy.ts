@@ -93,14 +93,14 @@ export const MODE_CHOICES: readonly {
 }[] = [
   {
     mode: 'prose',
-    label: 'Classic Novel',
-    hint: 'Clean, distraction-free prose. Export anywhere.',
+    label: 'Standard',
+    hint: 'Clean prose. Exports anywhere.',
     labelKey: 'mode.prose',
     hintKey: 'mode.proseHint',
   },
   {
     mode: 'interactive',
-    label: 'Interactive Studio',
+    label: 'Interactive',
     hint: 'Kinetic cues, Live Preview and 9:16 teasers.',
     labelKey: 'mode.interactive',
     hintKey: 'mode.interactiveHint',

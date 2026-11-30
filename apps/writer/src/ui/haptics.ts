@@ -1,8 +1,14 @@
 // Subtle tactile feedback. Haptics are a nicety: unsupported platforms (web) silently skip.
 // The on/off preference lives in WriterPrefs; a module flag keeps the callers synchronous.
 import * as Haptics from 'expo-haptics';
-import { Platform, Vibration } from 'react-native';
-import { runTestVibration, SUCCESS_MS, type VibrationOutcome } from './vibration.ts';
+import { NativeModules, Platform, Vibration } from 'react-native';
+import {
+  parseVibrationStatus,
+  runTestVibration,
+  SUCCESS_MS,
+  type VibrationOutcome,
+  type VibrationStatus,
+} from './vibration.ts';
 import { loadWriterPrefs } from '../store/writer-prefs.ts';
 import type { NovelRepository } from '../store/repository.ts';
 
@@ -52,14 +58,34 @@ async function iosTestSequence(): Promise<void> {
   await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 }
 
+interface KnVibrationNative {
+  pulseTest(): Promise<string>;
+  getVibrationStatus(): Promise<unknown>;
+}
+
+/** OVERHAUL-07B native module (apps/writer/plugins/android-vibration.js); undefined elsewhere. */
+const knVibration = (): KnVibrationNative | undefined =>
+  Platform.OS === 'android'
+    ? (NativeModules.KnVibration as KnVibrationNative | undefined)
+    : undefined;
+
 /**
- * The Settings "Test vibration" button: runs regardless of the enabled flag. Android drives
- * VibratorManager via Vibration.vibrate (two pulses); iOS plays the expo-haptics sequence.
+ * The Settings "Test vibration" button: runs regardless of the enabled flag. Android prefers
+ * KnVibration.pulseTest() (USAGE_MEDIA waveform), then Vibration.vibrate; iOS plays expo-haptics.
  */
 export function triggerTestVibration(): Promise<VibrationOutcome> {
+  const native = knVibration();
   return runTestVibration({
     os: Platform.OS,
     vibrate: (p) => Vibration.vibrate(p),
     hapticSequence: iosTestSequence,
+    ...(native ? { nativePulse: () => native.pulseTest() } : {}),
   });
+}
+
+/** Real hardware / OS state for Settings (Android with the native module only, else null). */
+export async function readVibrationStatus(): Promise<VibrationStatus | null> {
+  const native = knVibration();
+  if (!native) return null;
+  return parseVibrationStatus(await native.getVibrationStatus().catch(() => null));
 }

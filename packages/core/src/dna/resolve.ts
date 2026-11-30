@@ -62,15 +62,15 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
   const tint = Math.min(0.04, chroma * 0.18 + Math.abs(warmth) * 0.012);
   const at = (l: number, c: number, h: number): Oklch => ({ l, c, h });
 
-  const bg = oklchToHex(at(dark ? (high ? 0.13 : 0.17) : high ? 0.985 : 0.965, tint, neutral));
-  const surface = oklchToHex(at(dark ? (high ? 0.18 : 0.215) : 0.995, tint * 0.8, neutral));
-  const surfaceAlt = oklchToHex(at(dark ? (high ? 0.22 : 0.26) : 0.935, tint * 1.2, neutral));
+  const bg = oklchToHex(at(dark ? (high ? 0.185 : 0.21) : high ? 0.985 : 0.965, tint, neutral));
+  const surface = oklchToHex(at(dark ? (high ? 0.22 : 0.245) : 0.995, tint * 0.8, neutral));
+  const surfaceAlt = oklchToHex(at(dark ? (high ? 0.26 : 0.29) : 0.935, tint * 1.2, neutral));
   // Archetype B paper sheets sit a touch warmer than the card; the bespoke-3d felt plaque a touch
   // deeper. Both join the contrast grounds so ink / accents stay legible on them too.
   const warmHue = lerpHue(neutral, 70, 0.3);
-  const paperBg = oklchToHex(at(dark ? (high ? 0.2 : 0.235) : 0.985, tint * 1.1 + 0.004, warmHue));
+  const paperBg = oklchToHex(at(dark ? (high ? 0.235 : 0.265) : 0.985, tint * 1.1 + 0.004, warmHue));
   // OVERHAUL-05: dark felt sits +0.03 L ABOVE the card (was -0.025) so the plaque reads on dark grounds.
-  const feltL = dark ? (high ? 0.21 : 0.245) : 0.925;
+  const feltL = dark ? (high ? 0.245 : 0.275) : 0.925;
   const feltBg = oklchToHex(at(feltL, Math.min(chroma * 0.5, 0.055), lerpHue(hue, neutral, 0.35)));
   const grounds = [bg, surface, surfaceAlt, paperBg, feltBg];
   const fit = (c: Oklch, t: ContrastTarget): string =>
@@ -114,11 +114,14 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
   // Redaction bars: deep ink on light; on dark a depressed obsidian strictly below the surface
   // (never a near-white highlighter) with a 1 px border and a faint censor hatch.
   const redactBg = oklchToHex(dark ? at(0.11, 0.01, hue) : at(0.2, Math.min(tint, 0.01), neutral));
-  // Soft Page Harmony: a page ground barely tinted by the book (the reader's Aa choice wins).
+  // Soft Page Harmony: a page ground tinted by the book (the reader's Aa choice wins).
+  // OVERHAUL-07B: dark pages sit on a calibrated L 0.145–0.17 floor instead of crushing to
+  // #000, with a small per-DNA chroma so each book's hue reads; cards stay ≥ +0.04 L above.
+  const pageHue = lerpHue(neutral, hue, 0.5);
   const pageBg = oklchToHex(
     dark
-      ? at(0.095, Math.min(chroma * 0.18, 0.015), neutral)
-      : at(0.968, Math.min(chroma * 0.15, 0.012), neutral),
+      ? at(high ? 0.145 : 0.17, Math.min(chroma * 0.24, 0.03), pageHue)
+      : at(0.968, Math.min(chroma * 0.17, 0.016), neutral),
   );
 
   const [ease, durScale] = EASE[dna.motion.personality];

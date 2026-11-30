@@ -62,7 +62,8 @@ async function catalog(page, { WRITER, packAt, ok, fail, tid }) {
   await last.waitFor({ timeout: 20000 });
   await last.scrollIntoViewIfNeeded();
   await last.click();
-  await tid('tool-addGimmick').click();
+  await tid('insert-button').click();
+  await tid('insert-gimmick').click();
   await tid('catalog-sheet').waitFor({ timeout: 10000 });
   await tid('catalog-hub').waitFor();
   await tid('catalog-hub-all').click();
@@ -96,9 +97,8 @@ async function catalog(page, { WRITER, packAt, ok, fail, tid }) {
 }
 
 async function dnaStudio(page, { WRITER, packAt, ok, fail, tid }) {
-  await page.goto(`${WRITER}novel/vertical-slice/settings`);
-  await tid('settings-visual-dna-row').waitFor({ timeout: 15000 });
-  await tid('settings-visual-dna-row').click();
+  // OVERHAUL-07B: Visual DNA is the Look tab of the merged, auto-saving Book Studio.
+  await page.goto(`${WRITER}novel/vertical-slice/settings?tab=look`);
   await tid('dna-studio').waitFor({ timeout: 10000 });
   await tid('dna-preview-card').waitFor();
   const cards = await page.locator('[data-testid^="dna-archetype-"]').count();

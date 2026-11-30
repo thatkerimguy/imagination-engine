@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkReaderAssets } from './reader-assets.mjs';
+import { join } from 'node:path';
+import { checkReaderAssets, listDistChunks } from './reader-assets.mjs';
 
 const apk = [
   { name: 'assets/reader/index.html', size: 2100 },
@@ -38,5 +39,24 @@ describe('checkReaderAssets (OVERHAUL-07A)', () => {
     );
     expect(r.ok).toBe(false);
     expect(r.detail).toContain('only 12 B');
+  });
+});
+
+describe('lazy chunk coverage (OVERHAUL-07B)', () => {
+  it('fails an artifact missing a lazy bespoke-3d chunk the reader build has', () => {
+    const ok = checkReaderAssets(apk, false, ['main-abc.js', 'lazy/dom-x.js']);
+    expect(ok.ok).toBe(true);
+    const r = checkReaderAssets(apk, false, ['main-abc.js', 'lazy/dom-x.js', 'high-3d.js']);
+    expect(r.ok).toBe(false);
+    expect(r.missing).toEqual(['high-3d.js']);
+    expect(r.detail).toContain('1 reader chunk(s) missing: high-3d.js');
+  });
+
+  it('lists every built reader chunk with forward slashes, [] when unbuilt', () => {
+    expect(listDistChunks(join(import.meta.dirname, 'no-such-dir'))).toEqual([]);
+    const real = listDistChunks(
+      join(import.meta.dirname, '..', '..', 'apps', 'reader', 'dist', 'assets'),
+    );
+    for (const c of real) expect(c).not.toContain(String.fromCharCode(92));
   });
 });

@@ -5,7 +5,7 @@ export const esGimmicks: Record<keyof typeof enGimmicks, string> = {
   // Catalog browser
   'catalog.title': 'Insertar señal',
   'catalog.count': '{{n}} efectos',
-  'catalog.search': 'Buscar efectos',
+  'catalog.search': 'Buscar señales',
   'catalog.close': 'Cerrar catálogo',
   'catalog.recent': 'Recientes',
   'catalog.loading': 'Cargando el catálogo…',

@@ -52,7 +52,7 @@ describe('workspaceCapabilities', () => {
 describe('MODE_CHOICES', () => {
   it('offers prose then interactive with copy', () => {
     expect(MODE_CHOICES.map((c) => c.mode)).toEqual(['prose', 'interactive']);
-    expect(MODE_CHOICES.map((c) => c.label)).toEqual(['Classic Novel', 'Interactive Studio']);
+    expect(MODE_CHOICES.map((c) => c.label)).toEqual(['Standard', 'Interactive']);
     for (const c of MODE_CHOICES) expect(c.hint.length).toBeGreaterThan(0);
   });
 });

@@ -121,10 +121,11 @@ export function parseReaderMessage(raw: unknown): ReaderMessage | null {
   }
 }
 
-/** Android KnReaderWebView's own events (renderer death, main-frame load failure). */
+/** Android KnReaderWebView's own events (renderer death, main-frame load failure, console errors). */
 export type NativeFrameEvent =
   | { type: 'kn-native-render-gone'; didCrash: boolean }
-  | { type: 'kn-native-load-error'; description: string };
+  | { type: 'kn-native-load-error'; description: string }
+  | { type: 'kn-native-console-error'; message: string };
 
 export function parseNativeEvent(raw: string): NativeFrameEvent | null {
   let msg: unknown;
@@ -136,6 +137,8 @@ export function parseNativeEvent(raw: string): NativeFrameEvent | null {
   if (!msg || typeof msg !== 'object') return null;
   const m = msg as Record<string, unknown>;
   if (m.type === 'kn-native-render-gone') return { type: m.type, didCrash: m.didCrash === true };
+  if (m.type === 'kn-native-console-error')
+    return typeof m.message === 'string' ? { type: m.type, message: m.message } : null;
   if (m.type === 'kn-native-load-error')
     return {
       type: m.type,

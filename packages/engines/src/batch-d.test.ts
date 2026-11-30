@@ -56,7 +56,8 @@ describe('bespoke-3d engine', () => {
     expect(result()).toBe('2× D6 Ivory settle on [1, 1]Snake eyes');
     const vals = root.querySelector('.kn-e-bespoke-3d__vals')!;
     expect(vals.textContent).toBe('[1, 1]');
-    expect(vals.parentElement?.className).toContain('kn-e-bespoke-3d__line');
+    expect(vals.closest('.kn-e-bespoke-3d__line')).not.toBeNull();
+    expect(vals.parentElement?.className).toContain('kn-e-bespoke-3d__tail');
     const sub = root.querySelector('.kn-e-bespoke-3d__sub')!;
     expect(sub.textContent).toBe('Snake eyes');
     expect(root.querySelector('.kn-e-bespoke-3d__result')?.textContent).not.toMatch(/[·•]/);
@@ -74,7 +75,10 @@ describe('bespoke-3d engine', () => {
     const p = inst.trigger();
     for (let i = 0; i < 40 && !result(); i++) await flush(t, 400); // three.js import is slow
     await p;
-    expect(root.querySelectorAll('.kn-e-bespoke-3d__die')).toHaveLength(2);
+    // Either the lite tumble (stage lost after import) or, when the slow import outlives the
+    // 07B first-frame watchdog, the settled vector faces: two dice either way, never blank.
+    const dice = root.querySelectorAll('.kn-e-bespoke-3d__die, .kn-e-bespoke-3d__faces svg');
+    expect(dice).toHaveLength(2);
     expect(result()).toContain('[1, 1]');
     inst.destroy();
     expect(t.pending()).toBe(0);

@@ -14,6 +14,7 @@ import {
   type NativeSyntheticEvent,
   type ViewProps,
 } from 'react-native';
+import { crashReporter } from '../observability/reporter.ts';
 import { ActionButton } from '../ui/ActionButton.tsx';
 import { EmptyState } from '../ui/Page.tsx';
 import { useTheme } from '../ui/theme.tsx';
@@ -113,6 +114,8 @@ export function KnReaderFrame({ onMessage, onLoadError, ref }: Props): ReactNode
         const ev = parseNativeEvent(raw);
         if (ev?.type === 'kn-native-render-gone') return onRendererGone(ev.didCrash);
         if (ev?.type === 'kn-native-load-error') return onLoadError(ev.description);
+        if (ev?.type === 'kn-native-console-error')
+          return crashReporter.captureException(new Error(`[reader] ${ev.message}`));
         const msg = parseReaderMessage(raw);
         if (msg) onMessage(msg);
       }}

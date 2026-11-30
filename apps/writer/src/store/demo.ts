@@ -30,7 +30,9 @@ export async function seedOnFirstLaunch(repo: NovelRepository): Promise<boolean>
   if (await repo.docs.read<boolean>(SEEDED)) return false;
   const books = await repo.db.listNodes({ kinds: ['book'], includeDeleted: true });
   const empty = books.length === 0;
-  if (empty) await repo.importBundle(demoBundle());
+  // Starter-only cues: never wait for the 8-pack seed here, so Library paints at once on a clean
+  // install; _layout pre-warms the packs after first paint (OVERHAUL-07B).
+  if (empty) await repo.importBundle(demoBundle(), { awaitSeed: false });
   await repo.docs.write(SEEDED, true);
   return empty;
 }

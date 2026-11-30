@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   a11yMessage,
   lifecycleMessage,
+  parseNativeEvent,
   parseReaderMessage,
   previewDna,
   tierMessage,
@@ -66,5 +67,17 @@ describe('OVERHAUL-03 live tier + Visual DNA', () => {
     expect(previewDna({ id: 'vertical-slice' })).toBe('noir-rain');
     expect(previewDna({ id: 'my-book' })).toBe('editorial-minimal');
     expect(previewDna({ id: 'vertical-slice', visualDna: 'celestial-ink' })).toBe('celestial-ink');
+  });
+});
+
+describe('native frame events (07B console bridge)', () => {
+  it('parses forwarded console errors and rejects malformed ones', () => {
+    expect(
+      parseNativeEvent(JSON.stringify({ type: 'kn-native-console-error', message: 'x (a.js:3)' })),
+    ).toEqual({
+      type: 'kn-native-console-error',
+      message: 'x (a.js:3)',
+    });
+    expect(parseNativeEvent(JSON.stringify({ type: 'kn-native-console-error' }))).toBeNull();
   });
 });

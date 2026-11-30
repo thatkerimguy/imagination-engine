@@ -10,6 +10,8 @@ import {
   docFields,
   meterExports,
   meterFields,
+  docFieldsPaged,
+  withPages,
   msgs,
 } from '../grounded-kit.ts';
 
@@ -23,7 +25,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['smoky', 'grim'],
     tags: ['newsprint', 'broadsheet', 'clipping', 'headline', 'evening-edition'],
     name: 'Front-Page Broadsheet Clipping',
-    tagline: 'A yellowed evening-edition column, cut with scissors and filed with a pin.',
+    tagline: 'A yellowed newspaper column clipped and pinned to the case file.',
     fields: docFields,
     defaultProps: {
       docType: 'newsprint',
@@ -60,8 +62,8 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['procedural', 'dry'],
     tags: ['docket', 'court', 'filing', 'continuance', 'clerk'],
     name: 'Court Docket Update',
-    tagline: 'A clerk-typed docket sheet where one line changes the whole case.',
-    fields: docFields,
+    tagline: 'A typed docket sheet with extra filing pages the reader flips through.',
+    fields: docFieldsPaged,
     defaultProps: {
       docType: 'contract',
       referenceNo: 'No. 52-CR-0417',
@@ -74,6 +76,17 @@ export const PART_A: GimmickBlueprint[] = [
         'Motion taken under advisement. Court adjourned until Monday.',
       ],
       signature: 'J. Pruitt, Deputy Clerk',
+      pages: [
+        {
+          heading: 'Motion to suppress',
+          body: 'Statement taken at Sixth Precinct, 11:40 p.m., no counsel present.',
+        },
+        {
+          heading: 'Witness list',
+          body: 'Mabel Oakes (out of county), Det. Reyes, Sgt. Doyle.',
+        },
+        { heading: 'Order', body: 'Continued to Monday, 9:30 a.m., Dept. 6.' },
+      ],
     },
     sampleProps: {
       docType: 'contract',
@@ -91,7 +104,7 @@ export const PART_A: GimmickBlueprint[] = [
     }),
     sound: { patch: 'seal-crack', gain: 0.4 },
     haptics: 'tap',
-    exports: docExports('f6f3ea', '22262e'),
+    exports: withPages(docExports('f6f3ea', '22262e')),
   },
   {
     ...base,
@@ -102,7 +115,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['secretive', 'bureaucratic'],
     tags: ['foia', 'redact', 'memo', 'records', 'declassified'],
     name: 'FOIA Redacted Memo',
-    tagline: 'A released memo with black bars the reader peels off one name at a time.',
+    tagline: 'A released memo whose black bars the reader peels off name by name.',
     fields: alchemyFields,
     defaultProps: {
       mode: 'redact',
@@ -135,7 +148,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['urgent', 'furtive'],
     tags: ['sms', 'tip-line', 'burner', 'source', 'newsroom'],
     name: 'Source Tip Line SMS',
-    tagline: 'A reporter and a nervous source trade short texts before the meeting.',
+    tagline: 'A reporter and a nervous source trade short texts.',
     fields: chatFields,
     defaultProps: {
       channel: 'Tip line (555) 0142',
@@ -172,7 +185,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['tense', 'cynical'],
     tags: ['poll', 'precinct', 'election', 'bars', 'ward'],
     name: 'Precinct Poll Meter',
-    tagline: 'Ward-by-ward returns climbing toward a number somebody already knew.',
+    tagline: 'Ward-by-ward election returns shown as bars with a leading or trailing badge.',
     fields: meterFields,
     defaultProps: {
       label: 'Ward 9 returns',
@@ -186,10 +199,14 @@ export const PART_A: GimmickBlueprint[] = [
         { name: 'Absentee', value: 90, max: 100 },
       ],
       style: 'bars',
+      statusLabel: 'LEADING',
+      steadyLabel: 'TRAILING',
       sound: false,
     },
     sampleProps: {
       label: 'Council seat 3',
+      statusLabel: 'LEADING',
+      steadyLabel: 'TRAILING',
       unit: '%',
       value: 34,
       max: 100,

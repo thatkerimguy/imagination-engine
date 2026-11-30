@@ -57,29 +57,3 @@ export function iconFor(id: string): SVGSVGElement {
   );
 }
 
-/** Monochrome centre waveform for the editorial beat divider. */
-export function waveform(): SVGSVGElement {
-  const hs = [3, 7, 11, 6, 13, 5, 9, 4, 2];
-  return svgEl(
-    'svg',
-    {
-      class: 'kn-e-audio-stinger__wave',
-      viewBox: '0 0 54 16',
-      width: 54,
-      height: 16,
-      'aria-hidden': 'true',
-      focusable: 'false',
-    },
-    ...hs.map((h, i) =>
-      svgEl('line', {
-        x1: 3 + i * 6,
-        x2: 3 + i * 6,
-        y1: 8 - h / 2,
-        y2: 8 + h / 2,
-        stroke: 'currentColor',
-        'stroke-width': 1.6,
-        'stroke-linecap': 'round',
-      }),
-    ),
-  );
-}

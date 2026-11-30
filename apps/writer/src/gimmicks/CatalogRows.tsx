@@ -14,6 +14,7 @@ export interface CatalogRowsProps {
   favorites: ReadonlySet<string>;
   onInsert(bp: GimmickBlueprint): void;
   onToggleFavorite(id: string): void;
+  onPreview(bp: GimmickBlueprint): void;
   testID: string;
   accessibilityLabel: string;
 }
@@ -21,7 +22,7 @@ export interface CatalogRowsProps {
 const keyOf = (e: CatalogEntry): string => e.row.id;
 
 export function CatalogRows(p: CatalogRowsProps): ReactNode {
-  const { dna, look, favorites, onInsert, onToggleFavorite } = p;
+  const { dna, look, favorites, onInsert, onToggleFavorite, onPreview } = p;
   const render = useCallback(
     ({ item }: { item: CatalogEntry }) =>
       item.blueprint ? (
@@ -32,9 +33,10 @@ export function CatalogRows(p: CatalogRowsProps): ReactNode {
           favorite={favorites.has(item.row.id)}
           onInsert={onInsert}
           onToggleFavorite={onToggleFavorite}
+          onPreview={onPreview}
         />
       ) : null,
-    [dna, look, favorites, onInsert, onToggleFavorite],
+    [dna, look, favorites, onInsert, onToggleFavorite, onPreview],
   );
   return (
     <FlatList

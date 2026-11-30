@@ -63,7 +63,9 @@ async function searchGates(page, { WRITER, tid, ok, fail, shot }) {
 
 async function sheetAndGrowthGates(page, { tid, editor, ok, fail }) {
   await editor();
-  await tid('stats-pill').click();
+  // OVERHAUL-07B: the word pill folds the metrics ribbon; tapping a metric opens analysis.
+  if (!(await tid('metrics-ribbon').isVisible())) await tid('stats-pill').click();
+  await tid('metrics-ribbon').locator('[data-testid^="metric-"]').first().click();
   await tid('text-analysis-sheet').waitFor();
   for (const t of ['frequency', 'extract', 'overview']) await tid(`analysis-tab-${t}`).click();
   await tabsUnclipped(page, ok, fail, 'Text Analysis', ['Overview', 'Frequency', 'Extract']);
@@ -80,13 +82,11 @@ async function toolbarGates(page, { WRITER, tid, editor, ok, fail, shot }) {
     const h = await tid('formatting-toolbar').evaluate((el) => el.getBoundingClientRect().height);
     if (h >= 44) ok(`${name} toolbar is ${Math.round(h)}px tall (>= 44)`);
     else fail(`${name} toolbar height ${h}px < 44`);
-    for (const half of ['format', 'add']) {
-      await tid(`toolbar-collapse-${half}`).click();
-      await tid(`toolbar-expand-${half}`).waitFor({ timeout: 3000 });
-      await tid(`toolbar-expand-${half}`).click();
-      await tid(`toolbar-collapse-${half}`).waitFor({ timeout: 3000 });
-    }
-    ok(`${name} toolbar collapse/expand works for the format and add halves`);
+    // OVERHAUL-07B: one docked bar, no collapsible halves; Insert opens a popover.
+    await tid('insert-button').click();
+    await tid('insert-dialogue').waitFor({ timeout: 3000 });
+    await page.getByTestId('insert-backdrop').click({ position: { x: 8, y: 8 } });
+    ok(`${name} docked bar: Insert popover opens and closes`);
   };
   const seen = await withConsole(page, async () => {
     await editor();

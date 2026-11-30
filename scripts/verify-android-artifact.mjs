@@ -13,11 +13,15 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { checkElfAlignment, hex, PAGE_16K } from './lib/elf-align.mjs';
-import { checkReaderAssets } from './lib/reader-assets.mjs';
+import { checkReaderAssets, listDistChunks } from './lib/reader-assets.mjs';
 import { listZipEntries, readZipEntry } from './lib/zip-read.mjs';
 
 const PROGUARD_MAP = 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map';
 const DEBUG_SYMBOLS = 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/';
+/** Every reader JS chunk (lazy ones included) the artifact must carry; [] when unbuilt. */
+const DIST_CHUNKS = listDistChunks(
+  join(import.meta.dirname, '..', 'apps', 'reader', 'dist', 'assets'),
+);
 const SO_PATH = /(?:^|\/)lib\/([^/]+)\/([^/]+\.so)$/;
 
 function findZipalign() {
@@ -72,7 +76,7 @@ export function verifyArtifact(file) {
     entryCount: entries.length,
     rows,
     zipalign: runZipalign(file, isAab),
-    reader: checkReaderAssets(entries, isAab),
+    reader: checkReaderAssets(entries, isAab, DIST_CHUNKS),
     proguardMap: isAab ? names.has(PROGUARD_MAP) : null,
     debugSymbols: isAab ? symbols : null,
   };

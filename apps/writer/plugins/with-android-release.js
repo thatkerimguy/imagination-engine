@@ -15,6 +15,8 @@
 //  6. Verified App Links, `autoVerify` intent filter (DIRECTIVE-04): see android-app-links.js.
 //  7. Home-screen writing widget, Master Lock-redacted (DIRECTIVE-07): see android-widget.js.
 //  8. Offline split reader via WebViewAssetLoader (OVERHAUL-03): see android-webview-assets.js.
+//  9. KnVibration test pulse + status (OVERHAUL-07B): see android-vibration.js.
+// 10. Windows MAX_PATH-safe CMake dirs (OVERHAUL-07B, knShortCxx v4): see android-short-cxx.js.
 const fs = require('fs');
 const path = require('path');
 const {
@@ -27,6 +29,8 @@ const withAndroidInput = require('./android-input');
 const withAppLinks = require('./android-app-links');
 const withAndroidWidget = require('./android-widget');
 const withWebviewAssets = require('./android-webview-assets');
+const withAndroidVibration = require('./android-vibration');
+const withShortCxx = require('./android-short-cxx');
 
 const MARK = '// kn-android-release';
 const DEBUG_ONLY = ['android.permission.SYSTEM_ALERT_WINDOW'];
@@ -106,6 +110,10 @@ function withReleaseOverlay(config) {
 }
 
 module.exports = function withAndroidRelease(config) {
+  return withShortCxx(withAndroidVibration(withReleaseChain(config)));
+};
+
+function withReleaseChain(config) {
   return withWebviewAssets(
     withAndroidWidget(
       withAppLinks(
@@ -115,7 +123,7 @@ module.exports = function withAndroidRelease(config) {
       ),
     ),
   );
-};
+}
 module.exports.RELEASE_REMOVED = RELEASE_REMOVED;
 module.exports.stripBackInvokedCallback = stripBackInvokedCallback;
 module.exports.BACK_ATTR = BACK_ATTR;

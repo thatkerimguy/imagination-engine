@@ -21,8 +21,8 @@ import { PopoverMenu } from '../ui/PopoverMenu.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import { KindFilter, type KindFilterValue } from './KindFilter.tsx';
-import type { StoryKind } from './kind-meta.ts';
-import { KIND_META, STORY_KINDS } from './kind-meta.ts';
+import { filterNotes } from './note-filter.ts';
+import { Fab } from '../components/Fab.tsx';
 import { Breadcrumbs } from './Breadcrumbs.tsx';
 import { MoveSheet } from './MoveSheet.tsx';
 import { NameSheet } from './NameSheet.tsx';
@@ -44,16 +44,15 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
   const [newFolder, setNewFolder] = useState(false);
   const [filter, setFilter] = useState<KindFilterValue>('all');
   const { items: all = [], meta, crumbs = [], folder, sort = 'date-edited' } = data.data ?? {};
-  const items =
-    filter === 'all' ? all : all.filter((i) => i.kind === 'folder' || i.storyKind === filter);
+  const items = filterNotes(all, filter);
   const title = folderId ? (folder?.title ?? '') : t('tab.notes');
 
   const open = (item: NoteItem): void =>
     router.push(
       item.kind === 'folder' ? folderHref(item.id, folderId) : routes.note(item.id, folderId),
     );
-  const addDoc = async (kind: StoryKind): Promise<void> => {
-    const doc = await createDoc(repo, folderId, { kind });
+  const addDoc = async (): Promise<void> => {
+    const doc = await createDoc(repo, folderId, { kind: 'note' });
     router.push(routes.note(doc.id, folderId));
   };
   const importDoc = async (): Promise<void> => {
@@ -71,134 +70,126 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
   const columns = gridColumns(useLayoutClass());
 
   return (
-    <Page wide>
-      <ScreenOptions
-        options={{
-          title: '',
-          headerRight: () => (
-            <View style={{ flexDirection: 'row' }}>
-              <PopoverMenu
-                icon="file-plus"
-                accessibilityLabel={t('notes.createNew')}
-                testID="notes-new"
-                items={[
-                  ...STORY_KINDS.map((k) => ({
-                    label: t(KIND_META[k].labelKey),
-                    icon: KIND_META[k].icon,
-                    onPress: () => void addDoc(k),
-                    testID: `notes-new-${k}`,
-                  })),
-                  {
-                    label: t('kind.folder'),
-                    icon: 'folder-plus' as const,
-                    onPress: () => setNewFolder(true),
-                    testID: 'notes-new-folder',
-                  },
-                ]}
-              />
-              <IconBtn
-                icon="download"
-                accessibilityLabel={t('notes.import')}
-                onPress={() => void importDoc()}
-                testID="notes-import"
-              />
-            </View>
-          ),
-        }}
-      />
-      <Txt
-        variant="display"
-        accessibilityRole="header"
-        style={{ paddingTop: space.xs }}
-        numberOfLines={1}
-      >
-        {title}
-      </Txt>
-      {folderId ? null : <RecentStrip />}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flex: 1 }}>{folderId ? <Breadcrumbs crumbs={crumbs} /> : null}</View>
-        <PopoverMenu
-          icon="sliders"
-          accessibilityLabel={t('notes.sort', { order: t(`notes.sort.${sort}`) })}
-          testID="notes-sort"
-          items={SORTS.map((m) => ({
-            label: t(`notes.sort.${m}`),
-            icon: m === sort ? 'check' : undefined,
-            onPress: () => void data.setSort(m),
-            testID: `sort-${m}`,
-          }))}
+    <View style={{ flex: 1 }}>
+      <Page wide>
+        <ScreenOptions
+          options={{
+            title: '',
+            headerRight: () => (
+              <View style={{ flexDirection: 'row' }}>
+                <IconBtn
+                  icon="folder-plus"
+                  accessibilityLabel={t('notes.newFolder')}
+                  onPress={() => setNewFolder(true)}
+                  testID="notes-new-folder"
+                />
+                <IconBtn
+                  icon="download"
+                  accessibilityLabel={t('notes.import')}
+                  onPress={() => void importDoc()}
+                  testID="notes-import"
+                />
+              </View>
+            ),
+          }}
         />
-      </View>
-      <KindFilter value={filter} onChange={setFilter} />
-      {data.data && items.length === 0 ? (
-        <EmptyState
-          icon={folderId ? 'folder' : 'edit-3'}
-          title={
-            filter !== 'all'
-              ? t('notes.empty.filtered')
-              : folderId
-                ? t('notes.empty.folder')
-                : t('notes.empty.none')
-          }
-          body={t('notes.empty.body')}
-        />
-      ) : null}
-      <Grid columns={columns} testID="notes-grid">
-        {items.map((item) => (
-          <NoteRow
-            key={`${item.kind}:${item.id}`}
-            item={item}
-            meta={meta?.get(item.id)}
-            menu={menu.menuFor(item, meta?.get(item.id))}
-            onOpen={() => open(item)}
+        <Txt
+          variant="display"
+          accessibilityRole="header"
+          style={{ paddingTop: space.xs }}
+          numberOfLines={1}
+        >
+          {title}
+        </Txt>
+        {folderId ? null : <RecentStrip />}
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <View style={{ flex: 1 }}>{folderId ? <Breadcrumbs crumbs={crumbs} /> : null}</View>
+          <PopoverMenu
+            icon="sliders"
+            accessibilityLabel={t('notes.sort', { order: t(`notes.sort.${sort}`) })}
+            testID="notes-sort"
+            items={SORTS.map((m) => ({
+              label: t(`notes.sort.${m}`),
+              icon: m === sort ? 'check' : undefined,
+              onPress: () => void data.setSort(m),
+              testID: `sort-${m}`,
+            }))}
           />
-        ))}
-      </Grid>
+        </View>
+        <KindFilter value={filter} onChange={setFilter} />
+        {data.data && items.length === 0 ? (
+          <EmptyState
+            icon={folderId ? 'folder' : 'edit-3'}
+            title={
+              filter !== 'all'
+                ? t('notes.empty.filtered')
+                : folderId
+                  ? t('notes.empty.folder')
+                  : t('notes.empty.none')
+            }
+            body={t('notes.empty.body')}
+          />
+        ) : null}
+        <Grid columns={columns} testID="notes-grid">
+          {items.map((item) => (
+            <NoteRow
+              key={`${item.kind}:${item.id}`}
+              item={item}
+              meta={meta?.get(item.id)}
+              menu={menu.menuFor(item, meta?.get(item.id))}
+              onOpen={() => open(item)}
+            />
+          ))}
+        </Grid>
 
-      <NameSheet
-        visible={newFolder}
-        title={t('notes.newFolder')}
-        initial=""
-        confirmLabel={t('common.create')}
-        onClose={() => setNewFolder(false)}
-        onSubmit={(name) => {
-          setNewFolder(false);
-          void createFolder(repo, name, folderId);
-        }}
-      />
-      <NameSheet
-        visible={picked?.sheet === 'rename'}
-        title={t('common.rename')}
-        initial={picked?.item.title ?? ''}
-        confirmLabel={t('common.save')}
-        onClose={menu.close}
-        onSubmit={(name) => picked && void menu.rename(picked.item, name)}
-      />
-      <MoveSheet
-        visible={picked?.sheet === 'move'}
-        itemTitle={picked?.item.title ?? ''}
-        folders={allFolders.data ?? []}
-        movingFolderId={picked?.item.kind === 'folder' ? picked.item.id : null}
-        currentParentId={picked?.item.parentId ?? null}
-        onPick={(id) => picked && void menu.move(picked.item, id)}
-        onClose={menu.close}
-      />
-      <ItemMetaSheet
-        visible={picked?.sheet === 'meta'}
-        itemId={picked?.item.id ?? ''}
-        title={picked?.item.title ?? ''}
-        onClose={menu.close}
-      />
-      <PromoteSheet
-        visible={picked?.sheet === 'promote'}
-        noteTitle={picked?.item.title ?? ''}
-        onClose={menu.close}
-        onPick={(n, s) => {
-          const id = picked?.item.id;
-          menu.close();
-          if (id) void promote(id, n, s);
-        }}
-      />
-    </Page>
+        <NameSheet
+          visible={newFolder}
+          title={t('notes.newFolder')}
+          initial=""
+          confirmLabel={t('common.create')}
+          onClose={() => setNewFolder(false)}
+          onSubmit={(name) => {
+            setNewFolder(false);
+            void createFolder(repo, name, folderId);
+          }}
+        />
+        <NameSheet
+          visible={picked?.sheet === 'rename'}
+          title={t('common.rename')}
+          initial={picked?.item.title ?? ''}
+          confirmLabel={t('common.save')}
+          onClose={menu.close}
+          onSubmit={(name) => picked && void menu.rename(picked.item, name)}
+        />
+        <MoveSheet
+          visible={picked?.sheet === 'move'}
+          itemTitle={picked?.item.title ?? ''}
+          folders={allFolders.data ?? []}
+          movingFolderId={picked?.item.kind === 'folder' ? picked.item.id : null}
+          currentParentId={picked?.item.parentId ?? null}
+          onPick={(id) => picked && void menu.move(picked.item, id)}
+          onClose={menu.close}
+        />
+        <ItemMetaSheet
+          visible={picked?.sheet === 'meta'}
+          itemId={picked?.item.id ?? ''}
+          title={picked?.item.title ?? ''}
+          onClose={menu.close}
+        />
+        <PromoteSheet
+          visible={picked?.sheet === 'promote'}
+          noteTitle={picked?.item.title ?? ''}
+          onClose={menu.close}
+          onPick={(n, s) => {
+            const id = picked?.item.id;
+            menu.close();
+            if (id) void promote(id, n, s);
+          }}
+        />
+      </Page>
+      <Fab label={t('notes.new')} onPress={() => void addDoc()} testID="notes-new" />
+    </View>
   );
 }

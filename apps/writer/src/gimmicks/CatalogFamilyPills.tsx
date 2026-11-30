@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
+import type { StringKey } from '../i18n/i18n.ts';
 import { Glyph } from '../ui/Glyph.tsx';
 import { Press } from '../ui/Press.tsx';
 import { Txt } from '../ui/Txt.tsx';
@@ -56,7 +57,17 @@ export function CatalogFamilyPills(p: CatalogFamilyPillsProps): ReactNode {
         return pill(
           id,
           t(f.labelKey),
-          <Glyph name={f.icon} size={18} color={p.value === id ? 'accent' : 'inkSecondary'} />,
+          <>
+            <Glyph name={f.icon} size={16} color={p.value === id ? 'accent' : 'inkSecondary'} />
+            <Txt
+              variant="caption"
+              color={p.value === id ? 'ink' : 'inkSecondary'}
+              numberOfLines={1}
+              style={styles.short}
+            >
+              {t(`picker.short.${id}` as StringKey)}
+            </Txt>
+          </>,
         );
       })}
     </View>
@@ -74,5 +85,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.sm,
     paddingHorizontal: 2,
+    gap: 2,
   },
+  short: { fontSize: 10, lineHeight: 12 },
 });

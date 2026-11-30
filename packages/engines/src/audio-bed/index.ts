@@ -13,6 +13,7 @@ import { cls, el, injectEngineStyle, setText } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { isStill, mountFrame, variantOf } from '../shared/kit.ts';
 import { iconFor } from './icons.ts';
+import { buildStrip } from './strips.ts';
 import { buildBed, ramp, SCENE_IDS, SCENES, type BuiltBed } from './scenes.ts';
 import { CSS } from './styles.ts';
 
@@ -49,7 +50,9 @@ export const audioBedEngine: GimmickEngine = {
       { class: 'kn-eq', 'aria-hidden': 'true', 'data-playing': 'false' },
       ...[0, 1, 2, 3].map(() => el('i', { class: 'kn-eq-bar' })),
     );
-    body.append(ico, text, status, eq);
+    const strip = buildStrip(scene);
+    root.dataset.strip = String(strip.dataset.strip);
+    body.append(ico, text, strip, status, eq);
 
     const show = (state: 'idle' | 'playing' | 'muted' | 'stopped'): void => {
       root.dataset.state = state;

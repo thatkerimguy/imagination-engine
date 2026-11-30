@@ -9,6 +9,7 @@ import { PopoverMenu } from '../../../ui/PopoverMenu.tsx';
 import { View } from 'react-native';
 import { shareJson } from '../../../export/share-json';
 import { GimmickLine } from '../../../library/GimmickLine.tsx';
+import { isFlatOutline } from '../../../library/outline-model.ts';
 import { SeasonSection } from '../../../library/SeasonSection.tsx';
 import { routes } from '../../../routes.ts';
 import { useRepoQuery, useRepository } from '../../../store/context.tsx';
@@ -186,7 +187,8 @@ export default function OutlineScreen(): ReactNode {
           chapters={chapters}
           index={i}
           count={data.seasons.length}
-          sectionLabel={data.novel.sectionLabel}
+          sectionLabel={t(`section.${data.novel.sectionLabel}`)}
+          flat={isFlatOutline(data.seasons.length)}
           onRename={(t) => void run(() => renameSeason(repo, novelId, season.id, t))}
           onMove={(d) => void run(() => moveSeason(repo, novelId, season.id, d))}
           onAddChapter={() => void run(() => addChapter(repo, novelId, season.id))}
@@ -217,8 +219,7 @@ export default function OutlineScreen(): ReactNode {
           <ActionButton
             variant="secondary"
             icon="plus"
-            label={`Add ${novel.sectionLabel.toLowerCase()}`}
-            accessibilityLabel={`Add ${novel.sectionLabel}`}
+            label={t('outline.addPart')}
             onPress={() => void run(() => addSeason(repo, novelId))}
             testID="add-season"
           />

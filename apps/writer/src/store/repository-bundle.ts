@@ -19,7 +19,7 @@ import { recordBaseline } from './growth-store.ts';
 import { bookNode, chapterNode, seasonNode } from './node-mapping.ts';
 import { check, type NovelRepository } from './repository.ts';
 import { mentionLinks } from './repository-writes.ts';
-import { catalogResolver } from './blueprint-resolver.ts';
+import { catalogResolver, type ResolverOptions } from './blueprint-resolver.ts';
 import { prepareChapter } from './sanitize.ts';
 
 export interface SeasonBundle {
@@ -72,12 +72,17 @@ export function newNovelBundle(input: NewNovelInput): NovelBundle {
   };
 }
 
-export async function importBundleInto(repo: NovelRepository, bundle: NovelBundle): Promise<void> {
+export async function importBundleInto(
+  repo: NovelRepository,
+  bundle: NovelBundle,
+  opts: ResolverOptions = {},
+): Promise<void> {
   const novel = check('Novel', parseNovelManifest(bundle.novel));
   const db = repo.db;
   const resolve = await catalogResolver(
     db,
     bundle.seasons.flatMap((s) => s.chapters),
+    opts,
   );
   const seasons = bundle.seasons.map((s) => ({
     season: check(`Season ${s.season.id}`, parseSeasonManifest(s.season)),

@@ -1,7 +1,14 @@
 // LitRPG & System, part A: four frame-hud panels (decree, system, bounty, tarot layouts).
 import { base, look } from '../kit.ts';
 import type { GimmickBlueprint } from '../kit.ts';
-import { HUD_FIELDS, blueBoxExports, hudExports } from '../speculative-kit.ts';
+import {
+  ACTIONS_FIELD,
+  HUD_FIELDS,
+  VIEWS_FIELD,
+  blueBoxExports,
+  hudExports,
+  withHudExtras,
+} from '../speculative-kit.ts';
 
 export const LITRPG_HUD: GimmickBlueprint[] = [
   {
@@ -13,8 +20,8 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
     mood: ['urgent', 'rewarding'],
     tags: ['quest', 'decree', 'objective', 'reward'],
     name: 'Quest Decree',
-    tagline: 'A formal quest order with objectives, a deadline and a payout.',
-    fields: HUD_FIELDS,
+    tagline: 'A quest order listing objectives, deadline and reward, with tap-to-inspect rows.',
+    fields: [...HUD_FIELDS, ACTIONS_FIELD],
     defaultProps: {
       header: '[QUEST ISSUED]',
       title: 'Clear the Drowned Cellar',
@@ -26,6 +33,10 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
         'Penalty for refusal: none',
       ],
       footer: 'Accept this quest?',
+      actions: [
+        { label: 'Mire Rats', reveal: 'Bite for 4 damage. They swarm in packs of six.' },
+        { label: 'Reward', reveal: '35 silver, paid by the Guild clerk on return.' },
+      ],
       sound: true,
     },
     sampleProps: {
@@ -39,7 +50,7 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
     visual: look('system', { borderStyle: 'double', motionPreset: 'stamp' }),
     sound: { patch: 'seal-crack', gain: 0.5 },
     haptics: 'heavy',
-    exports: blueBoxExports('[QUEST] '),
+    exports: withHudExtras(blueBoxExports('[QUEST] ')),
   },
   {
     ...base,
@@ -50,8 +61,8 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
     mood: ['rewarding', 'tense'],
     tags: ['skill', 'evolution', 'rank-up', 'stats'],
     name: 'Skill Evolution HUD',
-    tagline: 'A skill panel that rewrites itself the moment its rank breaks.',
-    fields: HUD_FIELDS,
+    tagline: 'A skill panel that shows the rank-up, with Stats, Skills and Titles tabs.',
+    fields: [...HUD_FIELDS, VIEWS_FIELD],
     defaultProps: {
       header: '[SKILL EVOLUTION]',
       title: 'Rustblade -> Gravewind Cut',
@@ -63,6 +74,15 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
         'New passive: Hollow Echo',
       ],
       footer: 'Proficiency reset to 0 percent.',
+      views: [
+        { label: 'Stats', lines: 'STR 31\nAGI 28\nINT 12\nMana 140' },
+        {
+          label: 'Skills',
+          lines: 'Gravewind Cut, rank 4\nHollow Echo (passive)\nRustblade (retired)',
+          badge: 'NEW',
+        },
+        { label: 'Titles', lines: 'Gravewalker\nFirst Rank Break' },
+      ],
       sound: true,
     },
     sampleProps: {
@@ -76,7 +96,7 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
     visual: look('system', { borderStyle: 'glow', motionPreset: 'sweep' }),
     sound: { patch: 'chime', gain: 0.5 },
     haptics: 'double',
-    exports: blueBoxExports('[SKILL] '),
+    exports: withHudExtras(blueBoxExports('[SKILL] ')),
   },
   {
     ...base,
@@ -88,7 +108,7 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
     mood: ['rewarding', 'greedy'],
     tags: ['loot', 'drop', 'chest', 'rarity'],
     name: 'Dungeon Loot Reveal',
-    tagline: 'A bounty slip listing the drop, its rarity and the price of carrying it.',
+    tagline: 'A bounty slip listing the drop, its rarity and the cost of carrying it.',
     fields: HUD_FIELDS,
     defaultProps: {
       header: '[BOSS DEFEATED]',
@@ -125,7 +145,7 @@ export const LITRPG_HUD: GimmickBlueprint[] = [
     mood: ['awe', 'rewarding'],
     tags: ['class', 'title', 'awakening', 'unlock'],
     name: 'Class and Title Unlock',
-    tagline: 'A tarot-style card that deals the hero a class nobody else holds.',
+    tagline: 'A tarot-style card announcing a unique class for the hero.',
     fields: HUD_FIELDS,
     defaultProps: {
       header: 'CLASS AWAKENED',

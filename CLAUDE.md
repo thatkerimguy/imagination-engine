@@ -1,114 +1,180 @@
-# CLAUDE.md — Engineering Constitution & Guardrails
+# CLAUDE.md — Engineering Constitution & Guardrails (v2)
 
 > **Read this file before writing a single line of code.**
-> This repository powers a **modular linear kinetic novel platform**. The **Author** (human) handles 100% of writing and creative direction. **Claude** acts as Lead Engineer and VFX Artist.
+> This repository powers a **linear interactive-novel platform**. The **Author** (human) handles 100% of writing and
+> creative direction. **Claude** acts as Lead Engineer and VFX Artist.
 
 ---
 
 ## 1. The Core Mandate
 
-Build a rock-solid, minimal platform with two tightly scoped apps and one clean plugin boundary:
-1. **Native Mobile Writer (`apps/writer`):** A fast, offline-first phone app where the Author writes prose and configures kinetic gimmicks through auto-generated native GUIs—never writing code or markup.
-2. **Browser Kinetic Reader (`apps/reader`):** A fast, zero-install PWA that renders crisp mobile-first typography and lazy-loads high-craft 3D/VFX/audio spectacles in the open screen space around the prose.
-3. **Isolated Gimmick Modules (`packages/modules/*`):** Self-contained plugins that can be enabled, disabled, added, or deleted per novel without touching core code.
+Build a rock-solid, minimal platform with three apps and one clean cue boundary:
 
-**The #1 historical failure mode of this project is scope creep.** Do not "helpfully" generalize this into a game engine. Simplicity, stability, and 60fps tactile craft beat feature count every single time.
+1. **Native Mobile Writer (`apps/writer`):** a fast, offline-first Expo phone app. The Author writes prose and inserts
+   interactive cues through native forms generated from blueprint schemas — never code or markup.
+2. **Browser Reader (`apps/reader`):** a zero-install Vanilla TS + Vite PWA that renders mobile-first typography and
+   lazy-loads engine renderers on demand. The same build ships inside the Writer as the offline preview
+   (`WebViewAssetLoader`, `https://appassets.androidplatform.net/reader/`).
+3. **Publish API (`apps/publish-api`):** a small Cloudflare Worker for authenticated R2 publishes, share pages and UGC moderation.
+4. **Engines + Blueprints (`packages/engines`, `scripts/gimmick-factory`):** a fixed set of purpose-coded engines;
+   new cues are _data_ (blueprints in signed packs), not new code.
+
+**The #1 historical failure mode of this project is scope creep.** Do not "helpfully" generalize this into a game
+engine. Simplicity, stability and 60 fps tactile craft beat feature count every single time.
 
 ---
 
 ## 2. The "NEVER BUILD" List (Hard Prohibitions)
 
-Unless the Author explicitly amends this section in writing, **NEVER** design, stub, scaffold, or suggest any of the following:
+Unless the Author explicitly amends this section in writing, **NEVER** design, stub, scaffold or suggest:
 
-- **NO branching narratives, choices, or story graphs** (no Passage graphs, FlowViews, exits, rooms, or open-world maps). Stories are strictly linear: `Book → Season → Chapter → Block`.
-- **NO scripting, variables, state flags, or condition builders** (no `if/else` blocks, no expression evaluators, no quest logs).
-- **NO RPG, combat, inventory, or minigame systems** (no stats, HP, enemies, items, skills, or minigame builders).
-- **NO rhythm games, beatmaps, or ML/DSP audio pipelines** (no ONNX models, FFT beat trackers, stem separation, or Spotify/YouTube integrations).
-- **NO desktop web Studio IDE** (all authoring happens in `apps/writer` on mobile; never recreate a multi-panel React IDE).
-- **NO node-based shader graphs or keyframe sequencers** (every gimmick is purpose-coded cleanly inside its own isolated module folder).
-- **NO custom text-markup syntax for the Author** (the Author never types `:::directive` or JSON; all gimmick controls are driven by declarative schemas rendered as native mobile forms).
-- **NO heavy backend databases or mandatory reader logins** (published books are static JSON + optimized media served from CDN/R2; reader progress lives in `localStorage`).
+- **NO branching narratives, choices or story graphs** (no passage graphs, exits, rooms, open-world maps). Stories are
+  strictly linear: `Book → Part (Season) → Chapter → Block`.
+- **NO scripting languages, variables, state flags or condition builders** (no `if/else` blocks, expression
+  evaluators, quest logs, or state that persists between cues).
+- **NO game engines, combat, inventory or minigame systems** (no HP, enemies, item systems or minigame builders).
+- **NO rhythm games, beatmaps or ML/DSP audio pipelines** (no ONNX, FFT beat trackers, stem separation, streaming integrations).
+- **NO desktop web Studio IDE** (all authoring happens in `apps/writer` on mobile).
+- **NO node-based shader graphs or keyframe sequencers.**
+- **NO custom text-markup syntax for the Author** (never `:::directive` or JSON; every cue control is a native form).
+- **NO heavy backend databases or mandatory reader logins** (published books are static JSON + media on R2; reader
+  progress lives in `localStorage`).
+
+**Explicitly allowed** (these are display, not game logic):
+
+- **LitRPG diegetic display panels** — status windows, level-up notices, stat sheets as _authored static text_.
+- **Declarative multi-view interactive windows** — tabs (`views[]`), pages (`pages[]`), tap-to-inspect / tap-to-reveal
+  states inside one cue. Every view is authored content; nothing a reader taps changes later prose.
 
 ---
 
-## 3. Architectural Fences & Ownership Boundaries
+## 3. Architecture Map & Ownership Boundaries
 
 ```text
 /
 ├── packages/
-│   ├── core/              # FROZEN after Phase 1. Types, schema validator, plugin contract.
-│   └── modules/           # ISOLATED plugins. One folder per gimmick (<genre>-<name>/).
+│   ├── core/                # FROZEN by default. Types, zod schemas, node model, renderer contract.
+│   │   └── src/dna/         # 22 Book Visual DNAs (7-axis identity, palettes, APCA/WCAG contrast).
+│   ├── engines/             # 14 engines in 4 Physical Archetypes + shared/ kit + blueprints/.
+│   │                        #   frame-hud, artifact-doc, chat-thread, margin-note, tactile-reveal,
+│   │                        #   telemetry-meter, kinetic-prose, text-alchemy, spatial-layout,
+│   │                        #   screen-fx, particle-field, audio-bed, audio-stinger, bespoke-3d
+│   └── modules/             # Legacy v1 modules (read-only reference; do not extend).
+├── scripts/gimmick-factory/ # Blueprint sources → 8 Ed25519-signed packs (100 blueprints) + 5-gate critic.
 ├── apps/
-│   ├── writer/            # Expo (React Native) native phone authoring app.
-│   ├── reader/            # Vanilla TS + Vite PWA browser reader & Gimmick Sandbox.
-│   └── publish-api/       # Tiny Cloudflare Worker handling authenticated R2 publishes.
-├── CLAUDE.md              # This constitution.
-├── docs/directives/       # Phase briefs; the active one is attached to the session (your ONLY scope).
-├── docs/handoffs/         # One HANDOFF-<nn>-*.md report per directive.
-└── PROJECT_PLAN.md        # Reference catalog (DO NOT pre-build items from here).
+│   ├── writer/              # Expo (React Native) authoring app. src/gimmicks/ = Cue Picker + forms.
+│   ├── reader/              # Vanilla TS + Vite PWA reader, sandbox and Writer preview.
+│   └── publish-api/         # Cloudflare Worker (R2 publish, share pages, moderation).
+├── docs/directives/         # Phase briefs; the active one is attached to the session (your ONLY scope).
+├── docs/handoffs/           # One HANDOFF-<id>.md per directive (§9 protocol).
+└── PROJECT_PLAN.md          # Reference catalog (DO NOT pre-build items from here).
 ```
 
 ### Strict Boundary Rules
-1. **Frozen Core Rule:** Adding, editing, or deleting a gimmick in `packages/modules/` MUST NEVER require changes to `packages/core/` or `apps/writer/`.
-2. **Schema-Driven Mobile UI Rule:** `apps/writer` renders gimmick settings dynamically from each module's `schema.ts`. Never hand-code bespoke React Native screens for individual gimmicks unless explicitly requested by a Directive.
-3. **Zero Heavy Imports in Writer:** `apps/writer` MUST NEVER import Three.js, physics engines (`cannon-es`/Rapier), GLSL shaders, or Web Audio renderers. It imports ONLY `meta`, `schema`, and `formatCardSummary` from a module. Live visual preview runs exclusively via the embedded WebView pointing at `apps/reader`.
-4. **Per-Novel Tree-Shaking:** `apps/reader` MUST dynamically `import()` module renderers on demand based on `novel.json`'s `enabledModules[]`. If a novel does not enable `bl-dice-3d`, Three.js and physics MUST NOT be loaded for that novel.
-5. **Single Shared WebGL Stage:** Never mount multiple concurrent `<canvas>` WebGL contexts. All `overlay-vfx` 3D/shader modules MUST mount onto the reader's singleton Transparent Stage Overlay (`position: fixed; inset: 0; pointer-events: none` unless explicitly interactive) and cleanly dispose of geometries, materials, and listeners on unmount.
+
+1. **Cues are data:** a new cue is a blueprint (engine id + `defaultProps` + `sampleProps` + schema) in a factory
+   source, signed into a pack. Never add an engine for something an existing engine can express with props.
+2. **Schema-driven mobile UI:** the Writer renders cue settings from blueprint schemas. No bespoke per-cue RN screens
+   unless a directive asks for one.
+3. **Zero heavy imports in the Writer:** `apps/writer` never imports Three.js, physics, GLSL or Web Audio renderers.
+   Live preview runs in the embedded reader WebView. List thumbnails are pure-RN shapes, never WebViews.
+4. **Lazy engines:** the reader `import()`s engine renderers on demand. `three` / `cannon-es` load only inside
+   `bespoke-3d`'s `high` tier.
+5. **Single shared WebGL stage:** never mount concurrent WebGL contexts; dispose geometries, materials and listeners on unmount.
 
 ---
 
-## 4. The Mandatory 3-Part Module Contract
+## 4. Engine Craft Standards (Non-Negotiable)
 
-Every gimmick lives in `packages/modules/<module-id>/` and exports exactly three clean entry points:
-
-```text
-packages/modules/bl-dice-3d/
-├── schema.ts      # Pure TS metadata, version, render layer, declarative GUI fields, defaults.
-├── card.ts        # Pure TS 1-line human summary for the mobile writer pill.
-├── renderer.ts    # Web-only lazy-loaded spectacle + mandatory reducedMotionFallback().
-├── assets/        # Optional local .glb / textures / audio (strictly compressed).
-└── index.ts       # Barrel exporting schema + card (NEVER re-exporting renderer.ts).
-```
-
-### Module Craft Standards (Non-Negotiable)
-- **Scripted Physics Integrity:** Any physics spectacle whose visual outcome affects prose (dice, coins, roulette, cards) MUST support `mode: "scripted"` using invisible pre-simulation + UV/face remapping so real physics play out while guaranteeing the Author's chosen result lands cleanly.
-- **3-Tier Performance & Accessibility:** Every `renderer.ts` MUST handle three tiers passed by the Stage:
-  - `high`: Full 3D/WebGL/shader spectacle at 60fps on mid-range mobile GPUs.
-  - `lite`: Lightweight 2D Canvas/CSS/SVG version for older phones or battery saver.
-  - `reduced`: Respects `prefers-reduced-motion`—no strobes, no rapid screen shake, instant calm visual reveal with crisp typography/iconography.
-- **Safe Margins:** Overlay spectacles MUST respect safe areas and prefer empty screen margins / pauses so they elevate the prose instead of making text unreadable.
-- **Sensor Fallbacks:** Any gyroscope or shake trigger (`DeviceMotionEvent`) MUST always work seamlessly with a simple tap fallback on desktop and iOS Safari.
-- **Strict Asset Budget:** Keep individual module JS + assets lightweight (aim for `< 300 KB` gzipped per module, excluding shared Three.js chunk). Always dispose GPU buffers on idle.
+- **3 tiers:** every engine handles `high` (full spectacle, 60 fps on mid-range phones), `lite` (2D canvas/CSS/SVG)
+  and `reduced` (`prefers-reduced-motion` / Calm: no strobes or shake, instant calm reveal, 0 ms height glides).
+- **Graceful degradation:** WebGL / chunk / font failures fall back to the full settled `lite` result, never a blank box.
+- **Scripted outcomes:** physics whose result affects prose (dice, coins) lands the Author's chosen result.
+- **Height changes glide:** any in-card state change that resizes a card uses `shared/stage-glide.ts#glideHeight`
+  so the prose below never jumps.
+- **Safe margins, tap fallbacks** for every sensor trigger, and `< 300 KB` gz per engine chunk (excl. shared `three`).
+- **`sampleProps` must match `defaultProps` on the primary mechanic key** (`foley`, `scene`, `preset`, `effect`,
+  `style`, `layout`, `mode`) — enforced by critic Gate 3.
 
 ---
 
-## 5. How We Work (Directive & Sandbox Workflow)
+## 5. How We Work
 
-1. **Build ONLY what is in the active directive brief** (attached to the session; archived under `docs/directives/`). Treat `PROJECT_PLAN.md` as a menu for the future—never preemptively build unrequested modules, abstractions, or "just in case" hooks.
-2. **Gimmick Sandbox First:** Every new gimmick MUST be registered in `apps/reader`'s standalone `/sandbox` route with live interactive controls generated from its `schema.ts` and a quality-tier switcher (`high` / `lite` / `reduced`). The Author reviews gimmicks directly on their phone via the Sandbox URL and gives creative feedback on weight, pacing, lighting, and sound.
-3. **Keep Files Small & Readable:** Prefer clear, modular files (target `< 250 lines` per file) with strict TypeScript (`strict: true`, zero `any`).
-4. **Verify Before Handing Off:** Before declaring a Directive task done, run the §7 gate commands and verify zero console errors and clean bundle splitting.
-5. **Ask, Don't Invent:** If a creative nuance is ambiguous (e.g., how fast a smoke wisp dissipates or whether a dice throw blocks scrolling), make a tasteful default, expose it as a simple schema control if useful, and flag the choice briefly in your handoff summary.
-6. **One Report File Per Review Pass:** Every Orchestrator review pass gets its own new report at `docs/qa/pass-<n>-report.md`, plus a row in the `docs/qa/README.md` index. Never rewrite an earlier pass's report. Screenshots are attached to the handoff, not committed (`qa-shots*/` is git-ignored).
+1. **Build ONLY what is in the active directive.** `PROJECT_PLAN.md` is a menu, not a backlog.
+2. **Sandbox first:** engines are reviewable in `apps/reader`'s `/sandbox` with tier switching.
+3. **Files:** target `<= 250` lines, hard cap `300`. Split by responsibility, never micro-split a cohesive component
+   just to hit a number. `strict: true`, zero `any`.
+4. **Verify before handing off** (§7 gates), zero console errors.
+5. **Ask, don't invent:** make a tasteful default for creative ambiguity and flag it in the handoff.
+6. **Screenshots and audits** are attached to handoffs, not committed (`qa-shots*/`, `debug-audit/` are git-ignored).
 
 ---
 
 ## 6. Approved Tech Stack
 
-- **Monorepo:** `pnpm` workspaces + TypeScript (`strict: true`)
-- **Validation:** `zod` (or lightweight zero-dep runtime validators) in `packages/core`
-- **Mobile Writer (`apps/writer`):** Expo (React Native) + Expo Router + `expo-sqlite` / `expo-file-system` + `react-native-webview` + `expo-haptics`
-- **Web Reader (`apps/reader`):** Vanilla TypeScript (or Preact strictly if shell state demands it) + Vite + `vite-plugin-pwa`
-- **3D & Physics (Lazy Modules Only):** Tree-shaken `three` + `cannon-es`
-- **Audio:** Native Web Audio API (simple playback, crossfades, stereo panning, low-pass filters—no DSP/ML)
-- **Publishing (`apps/publish-api`):** Cloudflare Worker + Cloudflare R2 bucket (+ optional static GitHub archive export)
+- **Monorepo:** `pnpm` workspaces + TypeScript (`strict: true`), ESLint, Prettier, Vitest (`happy-dom`).
+- **Validation:** `zod` in `packages/core` (never in the reader's initial chunk).
+- **Writer:** Expo + Expo Router + `expo-sqlite` + `react-native-webview` + `react-native-enriched-markdown`; native
+  Android code only through our Expo config plugins in `apps/writer/plugins/` (no new native npm dependencies).
+- **Reader:** Vanilla TS + Vite + `vite-plugin-pwa`; `three` + `cannon-es` lazy inside `bespoke-3d` only.
+- **Audio:** native Web Audio API (playback, crossfades, panning, filters — no DSP/ML).
+- **Packs:** Ed25519 (`@noble/*`) signing/verification in the Writer and factory, never in the reader.
+- **Publishing:** Cloudflare Worker + R2.
+
 ---
 
 ## 7. Immutable Invariants & Gate Commands
 
-- **Frozen core:** zero edits to `packages/core/` (`git diff 0246947..HEAD -- packages/core` stays empty).
-- **Source files:** `<= 250` lines each, `strict: true`, zero `any`.
-- **Writer UI:** Folio UI tokens/components only; icons are Feather via `@expo/vector-icons` only. No Three.js, physics, shaders or Web Audio anywhere in the Writer's Hermes JS bundle.
-- **Reader budgets:** initial reader JS `<= 20.0 KB` gzipped (hard ceiling `< 40 KB` in `bundle-report.mjs`); each module's lazy chunk `< 300 KB` gzipped excluding shared Three.js.
-- **Gate commands (repo root):** `pnpm check` (typecheck + lint + vitest) · `pnpm build` (reader build + `scripts/bundle-report.mjs`) · `pnpm build:preview-bundle` (rebuilds `apps/writer/assets/reader-preview.html` after any renderer change) · `pnpm smoke` / `node scripts/smoke-*.mjs` · `node scripts/writer-shots.mjs --shots <dir>`.
-- **Harness:** `.claude/settings.json` blocks destructive shell commands and secret files, and auto-formats edited files with Prettier. Delegate long verification sweeps to the `qa-runner` agent; small targeted edits run in the main session.
+- **Core is frozen by default:** edit `packages/core/` ONLY when the active directive explicitly authorizes the exact
+  directory; check with `git diff main -- packages/core`.
+- **Reader budget:** initial JS `<= 13.0 KB gz`; zero `zod`, `@noble/*` or `.knpack.json` in `apps/reader/dist`.
+- **Source files:** target `<= 250` lines, hard cap `300`; zero `any`; ESLint `0` warnings.
+- **Writer UI:** Folio UI tokens/components; Feather icons via `@expo/vector-icons` only.
+- **Android release:** target API 36, `62/62` `.so` at 16 KB (`0x4000`) alignment, `assets/reader/` Gradle release
+  guard (`verifyKnReaderAssets`), `allowBackup="false"`, `0` restricted permissions, no new `.so` binaries.
+  Phone installs are built with `pnpm android:apk` (the same path the Author uses).
+- **Windows + Playwright:** global Playwright needs `NODE_PATH="$(npm root -g)"`.
+- **Never commit** `apps/writer/android/`, `debug-audit/`, `qa-shots*/`, or private keys (`*.knkey`, `*.key`, `*.pem`).
+- **Gate commands (repo root):** `pnpm check` · `pnpm build` (+ `scripts/bundle-report.mjs`) · `pnpm factory:critic` ·
+  `node scripts/smoke.mjs` / `smoke-packs.mjs` / `smoke-publish.mjs` · `pnpm writer:export` ·
+  `node scripts/writer-shots.mjs --shots <dir>` · `node scripts/debug-visual-atlas.mjs --with-writer --split-themes` ·
+  `node scripts/verify-android-artifact.mjs` after Android builds.
+- **Never run Vitest concurrently with Gradle** (they starve each other on Windows and produce false timeouts).
+- **Harness:** `.claude/settings.json` blocks destructive shell commands and secret files, and auto-formats edited
+  files. Delegate long verification sweeps to `qa-runner`; small targeted edits run in the main session.
+
+---
+
+## 8. Editorial Voice Rules (Anti-AI-Slop)
+
+All user-facing copy (Writer chrome, Settings, Help, Cue Picker, DNA names, blueprint taglines, sample prose) and handoffs follow these:
+
+1. **Concrete over poetic.** Say what a style or control looks like or does ("Manila folder tones, red stamps"),
+   not how it feels ("whispers of forgotten archives").
+2. **No poetic triplets.** Ban the "X, Y and Z" rhythm used for flavour. Lists of real, distinct items are fine.
+3. **Settings subtitles are 3–6 plain words** ("Touch feedback on controls").
+4. **No self-congratulatory status labels** ("Live · Built-in offline reader · draft"). Show state only when it is
+   actionable ("Draft preview").
+5. **Blank means blank.** An empty chapter or note shows a live cursor and a quiet placeholder ("Write here..."),
+   never an instruction wall.
+
+---
+
+## 9. Two-Tier Uncapped Handoff Protocol
+
+`docs/handoffs/HANDOFF-<id>.md` has **NO line limit**. Depth beats brevity; noise does not.
+
+**Tier 1 — Decision Header (`<= 25` lines):** branch & base SHA · overall verdict · diff footprint · key measured
+numbers · attached artifacts.
+
+**Tier 2 — Deep Technical Record (uncapped):**
+
+1. Root causes & mechanical changes (file + symbol).
+2. Contracts & surface deltas (props, schema, storage, i18n keys).
+3. Deviations & trade-offs (what differs from the directive, and why).
+4. **Verification Boundary** (mandatory): `Proven` (measured, with the command) vs `Inferred / Static only` vs
+   `Untested / Needs physical handset`.
+5. Visual & UX self-critique (what still looks weak).
+6. Leftover debt & follow-ups.
+
+**Anti-noise rule:** never paste raw terminal logs. Failure traces `<= 10` lines; full logs go to `%TEMP%`.

@@ -3,6 +3,7 @@
 import { enContent } from './en-content.ts';
 import { enCore } from './en-core.ts';
 import { enDna } from './en-dna.ts';
+import { enEditor } from './en-editor.ts';
 import { enDnaPresets } from './en-dna-presets.ts';
 import { enGimmicks } from './en-gimmicks.ts';
 import { enHelp } from './en-help.ts';
@@ -24,6 +25,7 @@ export const en = {
   ...enNotes,
   ...enPicker,
   ...enMetrics,
+  ...enEditor,
 } as const;
 
 export type StringKey = keyof typeof en;

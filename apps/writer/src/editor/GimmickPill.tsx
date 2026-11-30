@@ -28,12 +28,9 @@ function LegacyPill(p: { block: ModuleBlockT; onDelete(id: string): void }): Rea
   const { colors } = useTheme();
   const { t } = useI18n();
   return (
-    <View
-      style={[styles.strip, { backgroundColor: colors.surface }]}
-      testID={`pill-${p.block.id}`}
-    >
+    <View style={[styles.strip, { backgroundColor: colors.surface }]} testID={`pill-${p.block.id}`}>
       <Txt variant="meta" color="inkSecondary" style={styles.text}>
-        {t('legacy.cue')}
+        {t('editor.legacyCue')}
       </Txt>
       <ActionButton
         label={t('legacy.delete')}

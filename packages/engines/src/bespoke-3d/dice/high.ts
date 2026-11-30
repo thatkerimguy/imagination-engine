@@ -188,6 +188,7 @@ export function playDiceHigh(
       }
     }
     lease.render();
+    if (!run.framed && !lease.lost && lease.renderer.info.render.calls > 0) run.framed = true;
     cancelFrame = ctx.raf(frame);
   };
   pose(0);

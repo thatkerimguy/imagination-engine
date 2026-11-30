@@ -2,9 +2,10 @@
 // reading at value v) and an optional `loop(dtMs)` for the steady ekg / radar motion.
 import { svgEl } from '../shared/dom-safe.ts';
 import { bars } from './bars.ts';
+import { dial } from './dial.ts';
 
 const S = 'kn-e-telemetry-meter';
-export const STYLES = ['bars', 'countdown', 'ekg', 'radar', 'compass'] as const;
+export const STYLES = ['bars', 'countdown', 'ekg', 'radar', 'compass', 'dial'] as const;
 export type MeterStyle = (typeof STYLES)[number];
 
 export interface MeterItem {
@@ -205,5 +206,7 @@ export function buildGfx(style: MeterStyle, spec: GfxSpec): Gfx {
       return radar(spec);
     case 'compass':
       return compass();
+    case 'dial':
+      return dial(spec);
   }
 }

@@ -22,7 +22,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['breathless', 'tender'],
     tags: ['heartbeat', 'stumble', 'falling-lines', 'first-look', 'verse'],
     name: 'Skipped Heartbeat Line',
-    tagline: 'A sentence that loses its footing mid-line, the way her pulse did at the door.',
+    tagline: 'A sentence that stumbles to a lower line partway through.',
     fields: spatialFields,
     defaultProps: {
       layout: 'falling-lines',
@@ -54,7 +54,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['golden', 'lazy'],
     tags: ['sunlight', 'leaves', 'dappled', 'fireflies', 'orchard'],
     name: 'Sun-Dappled Leaves',
-    tagline: 'Specks of afternoon light shifting under an apple tree, slow as a held hand.',
+    tagline: 'Slow specks of sunlight shifting as if under leaves.',
     fields: particleFields,
     defaultProps: {
       preset: 'fireflies',
@@ -85,7 +85,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['snug', 'dim'],
     tags: ['vinyl', 'lo-fi', 'record-player', 'crackle', 'slow-dance'],
     name: 'Lo-Fi Vinyl Bed',
-    tagline: 'Surface crackle and a needle in the run-out groove, played low for two.',
+    tagline: 'Quiet vinyl crackle with the needle in the run-out groove.',
     fields: bedFields,
     defaultProps: {
       scene: 'vinyl-crackle',
@@ -116,7 +116,7 @@ export const PART_B: GimmickBlueprint[] = [
     mood: ['intimate', 'glowing'],
     tags: ['spotlight', 'slow-dance', 'vignette', 'warm-glow', 'ballroom'],
     name: 'Soft Spotlight Moment',
-    tagline: 'The room dims at the edges and the page holds one warm circle of light.',
+    tagline: 'The screen edges dim, leaving one warm circle of light on the page.',
     fields: fxFields,
     defaultProps: {
       effect: 'spotlight',

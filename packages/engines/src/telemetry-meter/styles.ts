@@ -34,4 +34,15 @@ background-size:16px 16px;box-shadow:inset 0 3px 12px var(--dna-recessed,rgba(0,
 .kn-e-telemetry-meter__range{fill:none;stroke:var(--kn-e-meter);stroke-width:1.5;stroke-dasharray:3 2;vector-effect:non-scaling-stroke;transform-origin:50px 50px;transform:scale(0)}
 .kn-e-telemetry-meter__blip{fill:var(--kn-e-meter)}
 [data-tier=lite] .kn-e-telemetry-meter__line,[data-tier=lite] .kn-e-telemetry-meter__needle,[data-tier=lite] .kn-e-telemetry-meter__range{transition:transform calc(var(--dna-dur,240ms)*2) var(--dna-ease,ease-out)}
-[data-tier=lite] .kn-e-telemetry-meter__arc{transition:stroke-dashoffset calc(var(--dna-dur,240ms)*2) var(--dna-ease,ease-out)}`;
+[data-tier=lite] .kn-e-telemetry-meter__arc{transition:stroke-dashoffset calc(var(--dna-dur,240ms)*2) var(--dna-ease,ease-out)}
+/* 07B dial: brass bezel from DNA tokens, needle sweep on high, ease on lite, static on reduced. */
+.kn-e-telemetry-meter--dial .kn-e-telemetry-meter__svg{max-width:240px;margin:0 auto}
+.kn-e-telemetry-meter__dial-bezel{fill:none;stroke:var(--dna-brass-accent,var(--dna-border-strong));stroke-width:3;stroke-linecap:round}
+.kn-e-telemetry-meter__dial-rim{fill:none;stroke:var(--dna-border-strong);stroke-width:1}
+.kn-e-telemetry-meter__dial-face{fill:var(--dna-surface-alt,var(--dna-bg));stroke:none}
+.kn-e-telemetry-meter__dial-tick{stroke:var(--dna-ink);stroke-width:1;opacity:.75}
+.kn-e-telemetry-meter__dial-warn{stroke:var(--dna-warn,#f6ad55);stroke-width:2.4;stroke-linecap:round}
+.kn-e-telemetry-meter__dial-needle{stroke:var(--kn-e-meter);stroke-width:1.8;stroke-linecap:round}
+.kn-e-telemetry-meter__dial-hub{fill:var(--dna-brass-accent,var(--dna-border-strong));stroke:var(--dna-border-strong);stroke-width:.8}
+[data-tier=lite] .kn-e-telemetry-meter__dial-needle{transition:transform calc(var(--dna-dur,240ms)*2) var(--dna-ease,ease-out)}
+`;

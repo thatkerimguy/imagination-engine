@@ -127,6 +127,17 @@ function gate2(bp, pack, variants) {
   return errs;
 }
 
+/** G3: a sample must show the same mechanic as the default (variant key). */
+export function sampleMechanicIssues(bp, variants) {
+  const key = variants[bp.engine]?.key;
+  if (!key) return [];
+  const s = bp.sampleProps?.[key];
+  const d = bp.defaultProps?.[key];
+  return s !== undefined && s !== d
+    ? [`G3: sampleProps.${key} "${s}" must match defaultProps "${d}"`]
+    : [];
+}
+
 /** G3 (05A): sci-fi channel copy must not leak into packs whose genres have no ciphers. */
 const NO_SCIFI_PACKS = new Set([
   'pack-fantasy-myth',
@@ -227,6 +238,7 @@ export function runStaticGates(drafts, tax) {
       errs.push(...gate2(bp, d.spec, tax.variants));
       for (const re of BANNED_SLOP) if (re.test(textBlob)) errs.push(`G3: banned cliche ${re}`);
       errs.push(...sciFiLeak(bp, d.spec.packId));
+      errs.push(...sampleMechanicIssues(bp, tax.variants));
       const tokens = tokenize(bp);
       const peers = byEngine.get(bp.engine) ?? [];
       for (const peer of peers) {

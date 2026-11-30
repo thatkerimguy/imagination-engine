@@ -17,6 +17,8 @@ export const CSS = `
 [data-fx=sepia-flash] .kn-e-screen-fx__fx{background:color-mix(in srgb,var(--dna-warn,#d9a35f) 60%,transparent)}
 [data-fx=rain-streaks] .kn-e-screen-fx__fx{inset:-20%;background:repeating-linear-gradient(90deg,transparent 0 13px,color-mix(in srgb,var(--dna-ink,#cfe) 45%,transparent) 13px 14px);-webkit-mask-image:repeating-linear-gradient(to bottom,transparent 0 50px,#000 50px 90px);mask-image:repeating-linear-gradient(to bottom,transparent 0 50px,#000 50px 90px);transform:rotate(8deg)}
 [data-fx=sepia-flash]{animation-name:kn-fx-slow}
+.kn-e-screen-fx[data-layout=sepia-flash]{position:relative;overflow:hidden;clip-path:inset(0);isolation:isolate}
+.kn-e-screen-fx__ov[data-scope=stage]{position:absolute;inset:0;z-index:0;contain:paint}
 @keyframes kn-fx-slow{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 [data-tier=high][data-fx=blood-pulse] .kn-e-screen-fx__fx{animation:kn-fx-beat 1.6s ease-in-out infinite}
 [data-tier=high][data-fx=crt-scanlines] .kn-e-screen-fx__fx{animation:kn-fx-scan 1s steps(6) infinite}

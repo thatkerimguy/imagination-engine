@@ -3,17 +3,16 @@
 // scene-break and — in Interactive Studio — cue cards. Classic Novel hides cues without ever
 // dropping them (see prose-runs.ts). Rows are memoized with id-taking, ref-stable handlers.
 import type { Block } from '@kn/core';
-import { memo, useMemo, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { memo, useMemo, useRef, type ReactNode } from 'react';
+import { useWindowDimensions, View } from 'react-native';
 import type { ChapterStyles } from '../store/chapter-styles.ts';
-import { useI18n } from '../i18n/I18nProvider.tsx';
-import { EmptyState } from '../ui/Page.tsx';
+import { newBlockId } from '../store/ids.ts';
 import { BlockStrip } from './BlockStrip.tsx';
 import { BlockView, type BlockViewProps } from './BlockView.tsx';
 import type { ProseBlock } from './block-types.ts';
 import type { Selection } from './inline-edit.ts';
 import { ProseRun, type RunSegment } from './ProseRun.tsx';
-import { blocksToSegments } from './prose-runs.ts';
+import { blocksToSegments, type EditorSegment } from './prose-runs.ts';
 import type { SurfaceTools } from './use-surface-tools.ts';
 
 type RowHandlers = Pick<
@@ -31,12 +30,10 @@ export interface UnifiedBlocksProps extends RowHandlers {
   blocks: readonly Block[];
   selectedId: string | null;
   focusId: string | null;
-  enabledModules: readonly string[];
   styles: ChapterStyles;
   /** Interactive Studio shows cue cards; Classic Novel and notes keep them hidden (not dropped). */
   includeCues: boolean;
   samsungSafeIme?: boolean;
-  emptyBody?: string;
   forcedSelection(blockId: string): Selection | undefined;
   onLayout(id: string, y: number): void;
   onRunChange(run: RunSegment, markdown: string): void;
@@ -63,10 +60,19 @@ const AtomicRow = memo(function AtomicRow({
 
 export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
   const { blocks, styles, includeCues, tools } = p;
-  const segments = useMemo(
+  // Blank means blank: with nothing to show, one empty run fills the screen. The first keystroke
+  // creates the block under this same id, so the surface (and its focus) is never remounted.
+  const blankId = useRef(newBlockId()).current;
+  const { height } = useWindowDimensions();
+  const real = useMemo(
     () =>
       blocksToSegments(blocks, { includeCues, standalone: (b) => isStandaloneProse(b, styles) }),
     [blocks, styles, includeCues],
+  );
+  const blank = real.length === 0;
+  const segments = useMemo<EditorSegment[]>(
+    () => (blank ? [blankRun(blankId)] : real),
+    [blank, blankId, real],
   );
   const runs = useMemo(
     () => segments.filter((s): s is RunSegment => s.kind === 'prose-run'),
@@ -74,7 +80,6 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
   );
   tools.setRuns(runs);
 
-  if (blocks.length === 0) return <BlankPage body={p.emptyBody} cues={includeCues} />;
   return segments.map((seg) => {
     if (seg.kind === 'prose-run') {
       const forcedBlockId = seg.blockIds.find((id) => p.forcedSelection(id));
@@ -88,7 +93,8 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
           <ProseRun
             run={seg}
             selectedId={selected}
-            autoFocus={seg.blockIds.some((id) => id === p.focusId)}
+            autoFocus={blank || seg.blockIds.some((id) => id === p.focusId)}
+            fillHeight={blank ? Math.round(height * 0.6) : undefined}
             samsungSafeIme={p.samsungSafeIme}
             forcedBlockId={forcedBlockId}
             forcedSel={forcedBlockId ? p.forcedSelection(forcedBlockId) : undefined}
@@ -118,7 +124,6 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
         block={b}
         selected={p.selectedId === b.id}
         autoFocus={p.focusId === b.id}
-        moduleEnabled={b.kind !== 'module' || p.enabledModules.includes(b.moduleId)}
         blockStyle={styles[b.id]}
         samsungSafeIme={p.samsungSafeIme}
         selection={p.forcedSelection(b.id)}
@@ -135,8 +140,11 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
   });
 }
 
-function BlankPage(p: { body?: string; cues: boolean }): ReactNode {
-  const { t } = useI18n();
-  const hint = p.body ?? t(p.cues ? 'editor.blankHintCues' : 'editor.blankHint');
-  return <EmptyState icon="edit-3" title={t('editor.blankTitle')} body={hint} />;
-}
+/** The empty canvas' stand-in run (see `useUnifiedEditing.onRunChange` for how it becomes real). */
+export const blankRun = (id: string): RunSegment => ({
+  kind: 'prose-run',
+  id,
+  blockIds: [id],
+  markdown: '',
+  single: true,
+});

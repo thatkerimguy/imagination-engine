@@ -46,8 +46,11 @@ export async function dir07Pass(page, { WRITER, packAt, shotsAt, tid, ok, fail, 
 
   // 01 — Help & Legal Gimmick Guide.
   await page.goto(`${WRITER}help`);
-  const guide = tid('help-gimmick-guide');
-  await guide.waitFor({ timeout: 15000 });
+  await tid('help-gimmick-guide').waitFor({ timeout: 15000 });
+  // OVERHAUL-07B: compact summary card; the 28-row guide opens in the View cue types modal.
+  await tid('help-view-cue-types').click();
+  const guide = tid('help-cue-types');
+  await guide.waitFor({ timeout: 5000 });
   const modules = await page.locator('[data-testid^="help-module-"]').count();
   if (modules === 28)
     ok('Gimmick Guide lists all 28 starter blueprints (generated, no per-gimmick copy)');
@@ -64,6 +67,7 @@ export async function dir07Pass(page, { WRITER, packAt, shotsAt, tid, ok, fail, 
   await page.waitForTimeout(300);
   const helpB = await page.screenshot();
   if (packAt) await composite(page, [helpA, helpB], path('01-help-no-emojis-and-28-blueprints'));
+  await tid('sheet-close').last().click();
 
   // 02 — Live Preview renders the System window; Compiler offers Royal Road.
   await page.goto(`${WRITER}`);

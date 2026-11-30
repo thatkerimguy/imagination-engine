@@ -20,6 +20,8 @@ border:var(--dna-stroke,1px) solid var(--kn-e-accent);border-radius:999px;letter
 .kn-e-bespoke-3d__result{margin:10px 0 0;font-family:var(--dna-font-diegetic,monospace);color:var(--dna-ink);
 letter-spacing:.04em;opacity:0;transition:opacity var(--dna-dur,320ms) var(--dna-ease,ease)}
 .kn-e-bespoke-3d__vals{white-space:nowrap}
+.kn-e-bespoke-3d__tail{white-space:nowrap}
+.kn-e-bespoke-3d{min-height:110px}
 .kn-e-bespoke-3d__line .kn-e-bespoke-3d__vals{display:inline-block;padding:0 8px;border:1px solid var(--kn-e-accent);
 border-radius:999px;font-variant-numeric:tabular-nums}
 .kn-e-bespoke-3d__sub{display:block;margin-top:4px;font-family:var(--dna-font-prose,serif);font-style:italic;font-size:.9em;color:var(--dna-muted)}

@@ -11,18 +11,17 @@ import { MetricsRibbon } from '../editor/MetricsRibbon.tsx';
 import { UnifiedBlocks } from '../editor/UnifiedBlocks.tsx';
 import { useBlockHandlers } from '../editor/use-block-handlers.ts';
 import { useKeyboardDock } from '../editor/use-keyboard-dock';
+import { useRibbonCollapse } from '../editor/use-ribbon-collapse.ts';
 import { useLiveMetrics } from '../editor/use-live-metrics.ts';
 import { useScrolledFlag } from '../editor/use-scrolled-flag.ts';
 import { useEditorCore } from '../editor/use-unified-editing.ts';
 import { ColorPopover } from '../editor/EditorChrome.tsx';
 import { UNTITLED } from '../store/folders.ts';
-import { Field } from '../ui/Field.tsx';
 import type { MenuItem } from '../ui/PopoverMenu.tsx';
 import { useOpenBacklink } from './backlink-nav.ts';
-import { BacklinksSection } from './BacklinksSection.tsx';
+import { NoteHeader } from './NoteHeader.tsx';
 import { useWriterPrefs } from '../ui/theme.tsx';
 import { useBackIntercept } from '../ui/use-back-intercept.ts';
-import { useToolbarCollapse } from '../ui/use-toolbar-collapse.ts';
 import { useEditorTypography } from '../ui/typography.ts';
 import { NoteTopBar } from './NoteTopBar.tsx';
 import { usePromote } from './promote.ts';
@@ -38,8 +37,6 @@ export interface NoteEditorProps {
   /** Appended to the ⋯ menu (e.g. "Version history"). */
   extraMenu?: MenuItem[];
 }
-
-const NO_MODULES: readonly string[] = [];
 
 export function NoteEditor(p: NoteEditorProps): ReactNode {
   const { draft } = p;
@@ -60,18 +57,16 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
   const openBacklink = useOpenBacklink();
   const [sheet, setSheet] = useState<NoteSheet>(null);
   const [findOpen, setFindOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   const [scrolled, onScroll] = useScrolledFlag();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const h = useBlockHandlers(a, scroller, undefined);
   const metrics = useLiveMetrics(blocks);
   const dock = useKeyboardDock();
+  const ribbon = useRibbonCollapse(dock.keyboardOpen);
   useBackIntercept([
     { open: f.colorFor !== null, close: f.closeColor },
     { open: findOpen, close: () => setFindOpen(false) },
   ]);
-  const onCollapse = useToolbarCollapse();
-  const toggleRibbon = useCallback(() => setCollapsed((c) => !c), []);
   const openAnalysis = useCallback(() => setSheet('analysis'), []);
   const openMetrics = useCallback(() => setSheet('metrics'), []);
   const { jump } = h;
@@ -123,13 +118,14 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
         menu={menu}
         onBack={p.onBack}
         onStats={() => setSheet('analysis')}
+        ribbonOpen={!ribbon.collapsed}
+        onToggleRibbon={prefs.showMetricsRibbon ? ribbon.toggle : undefined}
       />
       {prefs.showMetricsRibbon ? (
         <MetricsRibbon
           metrics={metrics}
           visible={prefs.visibleMetrics}
-          collapsed={collapsed}
-          onToggleCollapsed={toggleRibbon}
+          collapsed={ribbon.collapsed}
           onOpenAnalysis={openAnalysis}
           onCustomize={openMetrics}
         />
@@ -155,22 +151,19 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
           onScroll={onScroll}
           testID="note-stream"
         >
-          <Field
-            serif
-            value={draft.title}
-            onChangeText={draft.setTitle}
-            placeholder={autoTitle}
-            accessibilityLabel={t('note.titleA11y', { title: shownTitle })}
-            returnKeyType="done"
-            disableFullscreenUI
-            testID="note-title"
+          <NoteHeader
+            docId={p.docId}
+            title={draft.title}
+            titleA11y={t('note.titleA11y', { title: shownTitle })}
+            onTitle={draft.setTitle}
+            onOpenBacklink={openBacklink}
+            showLinks={u.caps.backlinks}
           />
           <UnifiedBlocks
             {...h}
             blocks={blocks}
             selectedId={a.selectedId}
             focusId={a.focusId}
-            enabledModules={NO_MODULES}
             styles={draft.styles}
             includeCues={u.caps.cues}
             samsungSafeIme={prefs.samsungSafeIme}
@@ -179,7 +172,6 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
             onRunChange={u.onRunChange}
             tools={u.tools}
           />
-          {u.caps.backlinks ? <BacklinksSection targetId={p.docId} onOpen={openBacklink} /> : null}
         </ScrollView>
         {f.colorFor ? (
           <ColorPopover channel={f.colorFor} onPick={f.pickColor} onClose={f.closeColor} />
@@ -191,9 +183,6 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
           align={f.align}
           disabledText={!f.textSelected}
           onTool={u.onTool}
-          formatCollapsed={prefs.toolbarFormatCollapsed}
-          addCollapsed={prefs.toolbarAddCollapsed}
-          onCollapse={onCollapse}
           keyboardOpen={dock.keyboardOpen}
         />
         <dock.Spacer />

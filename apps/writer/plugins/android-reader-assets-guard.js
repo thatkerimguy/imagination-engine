@@ -8,6 +8,9 @@
 // and is non-trivial, it references at least one JS chunk, every chunk it references exists, and it
 // matches apps/reader/dist/index.html when that build exists (stale copy). Debug builds stay
 // unblocked so Metro dev loops never depend on a reader build.
+// OVERHAUL-07B: lazy chunks (bespoke-3d, three, cannon-es) are import()ed at runtime and never
+// appear in index.html, so EVERY .js under apps/reader/dist/assets/ must also be present with the
+// same size, or the 3D dice silently fail on the handset.
 const { withAppBuildGradle } = require('expo/config-plugins');
 
 const GUARD_MARK = '// kn-reader-assets-guard';
@@ -16,6 +19,7 @@ const GUARD = String.raw`
 ${GUARD_MARK} (OVERHAUL-07A): a release build without the offline reader 404s in Live Preview.
 def knReaderDir = file("src/main/assets/reader")
 def knReaderDist = file("../../../reader/dist/index.html")
+def knReaderDistAssets = file("../../../reader/dist/assets")
 def knVerifyReaderAssets = tasks.register("verifyKnReaderAssets") {
     group = "verification"
     description = "Fails release builds whose assets/reader/ is missing, incomplete or stale."
@@ -37,7 +41,23 @@ def knVerifyReaderAssets = tasks.register("verifyKnReaderAssets") {
         if (knReaderDist.isFile() && knReaderDist.getText("UTF-8") != html) {
             throw new GradleException("Stale reader assets: " + index + " differs from apps/reader/dist/index.html. " + hint)
         }
-        logger.lifecycle("verifyKnReaderAssets: OK (" + refs.size() + " referenced chunks present)")
+        def lazyCount = 0
+        if (knReaderDistAssets.isDirectory()) {
+            def base = knReaderDistAssets.toPath()
+            def absent = []
+            knReaderDistAssets.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                // build-preview-assets.mjs never ships the standalone sandbox route (SKIP list).
+                if (!f.name.endsWith(".js") || (f.parentFile == knReaderDistAssets && f.name.startsWith("sandbox-"))) return
+                lazyCount++
+                def rel = base.relativize(f.toPath()).toString().replace('\\', '/')
+                def copy = new File(knReaderDir, "assets/" + rel)
+                if (!copy.isFile() || copy.length() != f.length()) absent << rel
+            }
+            if (absent) {
+                throw new GradleException("Missing or stale lazy reader chunks in " + knReaderDir + "/assets: " + absent.join(", ") + ". " + hint)
+            }
+        }
+        logger.lifecycle("verifyKnReaderAssets: OK (" + refs.size() + " referenced, " + lazyCount + " total JS chunks present)")
     }
 }
 tasks.matching { it.name ==~ /pre\w*ReleaseBuild/ }.configureEach { dependsOn(knVerifyReaderAssets) }

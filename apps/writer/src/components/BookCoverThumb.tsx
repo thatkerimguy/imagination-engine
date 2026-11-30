@@ -11,25 +11,28 @@ export function BookCoverThumb({
   title,
   accent,
   coverUri,
+  width = 44,
 }: {
   title: string;
   /** Spine colour; defaults to the app accent. */
   accent?: string;
   /** Cover art; the cached `.thumb.jpg` is preferred. */
   coverUri?: string;
+  /** Cover width in dp (default 44); height keeps the 44 × 62 ratio. */
+  width?: number;
 }): ReactNode {
   const { colors } = useTheme();
   const [failed, setFailed] = useState<string | null>(null);
   const art = coverUri && failed !== coverUri ? coverUri : null;
   return (
     <View
-      style={[styles.page, { backgroundColor: colors.surface, borderColor: colors.hairline }]}
+      style={[styles.page, { width, height: Math.round((width * 62) / 44), backgroundColor: colors.surface, borderColor: colors.hairline }]}
       accessible={false}
     >
       {art ? (
         <CoverImage uri={art} style={StyleSheet.absoluteFill} onFail={() => setFailed(art)} />
       ) : (
-        <Txt variant="heading" style={styles.mono}>
+        <Txt variant={width > 80 ? 'display' : 'heading'} style={styles.mono}>
           {(title.trim()[0] ?? '?').toUpperCase()}
         </Txt>
       )}
@@ -40,8 +43,6 @@ export function BookCoverThumb({
 
 const styles = StyleSheet.create({
   page: {
-    width: 44,
-    height: 62,
     borderRadius: radius.xs,
     borderWidth: 1,
     overflow: 'hidden',

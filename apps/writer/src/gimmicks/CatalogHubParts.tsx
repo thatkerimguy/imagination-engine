@@ -1,20 +1,21 @@
-// Presentational tiles and rows of the Cue Picker hub.
+// Presentational rows of the Cue Picker tabs: one compact, labeled, hairline-separated row.
 import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
-import { Glyph } from '../ui/Glyph.tsx';
+import { StyleSheet, View } from 'react-native';
+import { Glyph, type GlyphName } from '../ui/Glyph.tsx';
 import { Press } from '../ui/Press.tsx';
 import { Txt } from '../ui/Txt.tsx';
+import { MIN_TOUCH } from '../ui/a11y.ts';
 import { radius, space } from '../ui/tokens.ts';
 import { useTheme } from '../ui/theme.tsx';
 
-export function Tile(p: {
+export function HubRow(p: {
   testID: string;
   a11y: string;
-  minHeight: number;
-  /** Column layout (icon row, title, subtitle) instead of the default icon-left row. */
-  stacked?: boolean;
+  title: string;
+  subtitle?: string;
+  count?: number;
+  icon?: GlyphName;
   onPress(): void;
-  children: ReactNode;
 }): ReactNode {
   const { colors } = useTheme();
   return (
@@ -23,62 +24,47 @@ export function Tile(p: {
       accessibilityLabel={p.a11y}
       testID={p.testID}
       onPress={p.onPress}
-      style={[
-        styles.tile,
-        p.stacked && styles.stacked,
-        { minHeight: p.minHeight, backgroundColor: colors.surface, borderColor: colors.hairline },
-      ]}
+      style={[styles.row, { borderColor: colors.hairline }]}
     >
-      {p.children}
-    </Press>
-  );
-}
-
-export function NavRow(p: {
-  testID: string;
-  label: string;
-  meta: string;
-  last?: boolean;
-  onPress(): void;
-}): ReactNode {
-  return (
-    <Press
-      accessibilityRole="button"
-      accessibilityLabel={`${p.label}, ${p.meta}`}
-      testID={p.testID}
-      onPress={p.onPress}
-      style={styles.navRow}
-    >
-      <Txt variant="bodyStrong" numberOfLines={2} style={styles.grow}>
-        {p.label}
-        <Txt variant="body" color="inkSecondary">{` · ${p.meta}`}</Txt>
-      </Txt>
-      <Glyph name="chevron-right" />
+      {p.icon ? (
+        <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
+          <Glyph name={p.icon} size={18} color="accent" />
+        </View>
+      ) : null}
+      <View style={styles.text}>
+        <Txt variant="bodyStrong" numberOfLines={1}>
+          {p.title}
+        </Txt>
+        {p.subtitle ? (
+          <Txt variant="meta" color="inkSecondary" numberOfLines={1}>
+            {p.subtitle}
+          </Txt>
+        ) : null}
+      </View>
+      {p.count !== undefined ? (
+        <Txt variant="meta" color="inkSecondary">
+          {p.count}
+        </Txt>
+      ) : null}
+      <Glyph name="chevron-right" size={16} />
     </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  tile: {
-    flexBasis: '48%',
-    flexGrow: 1,
-    flexShrink: 1,
-    minWidth: 0,
+  row: {
+    minHeight: MIN_TOUCH + 8,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
-    paddingHorizontal: space.sm,
-    paddingVertical: space.xs,
-    borderWidth: 1,
-    borderRadius: radius.md,
+    gap: space.sm,
+    borderBottomWidth: 1,
   },
-  stacked: { flexDirection: 'column', alignItems: 'stretch', gap: 2, paddingVertical: space.sm },
-  grow: { flex: 1, minWidth: 0 },
-  navRow: {
-    minHeight: 52,
-    flexDirection: 'row',
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
     alignItems: 'center',
-    gap: space.xs,
-    paddingHorizontal: space.md,
+    justifyContent: 'center',
   },
+  text: { flex: 1, minWidth: 0 },
 });

@@ -15,19 +15,19 @@ export const GROUNDED_IDS = [
 export type GroundedDnaId = (typeof GROUNDED_IDS)[number];
 
 export const GROUNDED_NAMES: Record<GroundedDnaId, string> = {
-  'literary-folio': 'Literary Folio',
-  'sunlit-epistolary': 'Sunlit Epistolary',
-  'broadsheet-press': 'Broadsheet Press',
-  'clinical-chart': 'Clinical Chart',
-  'heirloom-chronicle': 'Heirloom Chronicle',
-  'field-journal': 'Field Journal',
-  'domestic-tension': 'Domestic Tension',
-  'campus-archive': 'Campus Archive',
+  'literary-folio': 'Literary',
+  'sunlit-epistolary': 'Stationery',
+  'broadsheet-press': 'Broadsheet',
+  'clinical-chart': 'Clinical',
+  'heirloom-chronicle': 'Chronicle',
+  'field-journal': 'Field Notes',
+  'domestic-tension': 'Quiet Room',
+  'campus-archive': 'Library Card',
 };
 
 export const GROUNDED_DNA: Record<GroundedDnaId, BookVisualDna> = {
   'literary-folio': {
-    palette: { hue: 230, chroma: 0.08, warmth: 0.2, secondaryHue: 28, contrastMode: 'balanced' },
+    palette: { hue: 205, chroma: 0.05, warmth: 0.5, secondaryHue: 28, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'serif-editorial',
@@ -41,7 +41,7 @@ export const GROUNDED_DNA: Record<GroundedDnaId, BookVisualDna> = {
     sonic: { timbre: 'acoustic-warm', gain: 0.35 },
   },
   'sunlit-epistolary': {
-    palette: { hue: 12, chroma: 0.1, warmth: 0.4, secondaryHue: 154, contrastMode: 'balanced' },
+    palette: { hue: 42, chroma: 0.1, warmth: 0.4, secondaryHue: 28, contrastMode: 'balanced' },
     typography: {
       display: 'serif-literary',
       prose: 'serif-literary',
@@ -55,7 +55,7 @@ export const GROUNDED_DNA: Record<GroundedDnaId, BookVisualDna> = {
     sonic: { timbre: 'acoustic-warm', gain: 0.4 },
   },
   'broadsheet-press': {
-    palette: { hue: 24, chroma: 0.12, warmth: 0.1, secondaryHue: 244, contrastMode: 'balanced' },
+    palette: { hue: 60, chroma: 0.03, warmth: -0.2, secondaryHue: 244, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'serif-editorial',
@@ -69,7 +69,7 @@ export const GROUNDED_DNA: Record<GroundedDnaId, BookVisualDna> = {
     sonic: { timbre: 'mechanical-click', gain: 0.45 },
   },
   'clinical-chart': {
-    palette: { hue: 188, chroma: 0.1, warmth: -0.3, secondaryHue: 242, contrastMode: 'balanced' },
+    palette: { hue: 172, chroma: 0.07, warmth: -0.7, secondaryHue: 242, contrastMode: 'balanced' },
     typography: {
       display: 'sans-clean',
       prose: 'sans-clean',
@@ -111,7 +111,7 @@ export const GROUNDED_DNA: Record<GroundedDnaId, BookVisualDna> = {
     sonic: { timbre: 'acoustic-warm', gain: 0.4 },
   },
   'domestic-tension': {
-    palette: { hue: 224, chroma: 0.07, warmth: -0.1, secondaryHue: 38, contrastMode: 'balanced' },
+    palette: { hue: 292, chroma: 0.045, warmth: 0.3, secondaryHue: 38, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'serif-editorial',
@@ -125,7 +125,7 @@ export const GROUNDED_DNA: Record<GroundedDnaId, BookVisualDna> = {
     sonic: { timbre: 'silent', gain: 0 },
   },
   'campus-archive': {
-    palette: { hue: 8, chroma: 0.1, warmth: 0.4, secondaryHue: 82, contrastMode: 'balanced' },
+    palette: { hue: 246, chroma: 0.085, warmth: -0.2, secondaryHue: 25, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'serif-literary',

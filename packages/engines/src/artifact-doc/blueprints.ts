@@ -7,7 +7,15 @@ const DOC_FIELDS: BlueprintFieldSpec[] = [
     key: 'docType',
     label: 'Document',
     type: 'select',
-    options: opts('dossier', 'diary', 'newsprint', 'ticket', 'contract'),
+    options: opts(
+      'dossier',
+      'diary',
+      'newsprint',
+      'ticket',
+      'contract',
+      'manifest-ledger',
+      'program-folio',
+    ),
   },
   text('referenceNo', 'Reference number'),
   text('stamp', 'Stamp'),
@@ -26,6 +34,33 @@ const docExports: BlueprintExports = {
     '<blockquote><p><small>{{referenceNo}}</small></p><p><b>{{heading}}</b></p>{{#each body}}<p>{{.}}</p>{{/each}}<p><i>{{signature}}</i> <b>{{stamp}}</b></p></blockquote>',
 };
 
+/** OVERHAUL-07B multi-page case file: optional `pages` records (shared/multi-view.ts readPages). */
+const PAGES_FIELD: BlueprintFieldSpec = {
+  key: 'pages',
+  label: 'File pages',
+  type: 'records',
+  optional: true,
+  minItems: 0,
+  maxItems: 5,
+  itemLabel: 'Page',
+  columns: [
+    { key: 'heading', label: 'Heading', type: 'text', optional: true },
+    { key: 'body', label: 'Page text', type: 'text' },
+  ],
+};
+const pagedExports: BlueprintExports = {
+  ...docExports,
+  transcript: `${docExports.transcript}\n{{#each pages}}{{heading}} {{body}}\n{{/each}}`,
+  epubXhtml: docExports.epubXhtml.replace(
+    /<\/section>$/,
+    '{{#each pages}}<p><strong>{{heading}}</strong> {{body}}</p>{{/each}}</section>',
+  ),
+  royalRoadHtml: docExports.royalRoadHtml.replace(
+    /<\/blockquote>$/,
+    '{{#each pages}}<p><b>{{heading}}</b> {{body}}</p>{{/each}}</blockquote>',
+  ),
+};
+
 export const ARTIFACT_DOC_BLUEPRINTS: GimmickBlueprint[] = [
   {
     ...base,
@@ -37,7 +72,7 @@ export const ARTIFACT_DOC_BLUEPRINTS: GimmickBlueprint[] = [
     tags: ['dossier', 'case-file', 'stamp'],
     name: 'Police Dossier',
     tagline: 'A case file with a stamp that lands on the page.',
-    fields: DOC_FIELDS,
+    fields: [...DOC_FIELDS, PAGES_FIELD],
     defaultProps: {
       docType: 'dossier',
       referenceNo: 'CASE 1947-0312',
@@ -49,6 +84,11 @@ export const ARTIFACT_DOC_BLUEPRINTS: GimmickBlueprint[] = [
         'Witnesses disagree on the coat colour.',
       ],
       signature: 'Det. A. Reyes',
+      pages: [
+        { heading: 'Statement', body: 'Victim last seen leaving the Marlow Hotel at 21:40.' },
+        { heading: 'Evidence log', body: 'One grey coat, size 40, found on the harbor fence.' },
+        { heading: 'Follow-up', body: 'Re-interview the doorman. Check the 21:15 ferry list.' },
+      ],
     },
     sampleProps: {
       docType: 'dossier',
@@ -69,7 +109,7 @@ export const ARTIFACT_DOC_BLUEPRINTS: GimmickBlueprint[] = [
     },
     sound: { patch: 'paper-rustle', gain: 0.5 },
     haptics: 'tap',
-    exports: docExports,
+    exports: pagedExports,
   },
   {
     ...base,

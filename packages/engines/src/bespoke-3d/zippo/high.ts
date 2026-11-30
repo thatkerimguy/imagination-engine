@@ -164,9 +164,11 @@ export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Runni
     if (t > closeAt + 0.25) alpha = 1 - smooth((t - closeAt - 0.25) / 0.4);
     metal.opacity = alpha;
     lease.render();
+    if (!run.framed && !lease.lost && lease.renderer.info.render.calls > 0) run.framed = true;
     if (t > closeAt + 0.7) return stop();
     cancelFrame = ctx.raf(frame);
   };
+  const run: Running = { done, stop };
   cancelFrame = ctx.raf(frame);
-  return { done, stop };
+  return run;
 }

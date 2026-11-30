@@ -21,8 +21,6 @@ export interface BlockViewProps extends BlockActionHandlers {
   block: Block;
   selected: boolean;
   autoFocus: boolean;
-  /** Whether a module block's gimmick is enabled in this novel. */
-  moduleEnabled: boolean;
   onSelect(id: string): void;
   onChange(block: Block): void;
   onOpenGimmick(id: string): void;
@@ -77,11 +75,7 @@ function Body(p: BlockViewProps): ReactNode {
       );
     case 'module':
       return (
-        <GimmickPill
-          block={block}
-          onOpen={() => p.onOpenGimmick(block.id)}
-          onDelete={p.onDelete}
-        />
+        <GimmickPill block={block} onOpen={() => p.onOpenGimmick(block.id)} onDelete={p.onDelete} />
       );
   }
 }

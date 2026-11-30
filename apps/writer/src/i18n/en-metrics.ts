@@ -55,8 +55,6 @@ export const enMetrics = {
   'metric.ari.short': 'ARI',
   'metric.dialogueShare': 'Dialogue share',
   'metric.dialogueShare.short': 'DIALOGUE',
-  'metrics.show': 'Show metrics',
-  'metrics.hide': 'Hide metrics',
   'metrics.customize': 'Customize metrics',
   'metrics.title': 'Metrics',
   'metrics.moveUp': 'Move {{name}} up',

@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { runTestVibration, TEST_PATTERN, type VibrationDeps } from './vibration.ts';
+import {
+  parseVibrationStatus,
+  runTestVibration,
+  TEST_PATTERN,
+  vibrationHint,
+  type VibrationDeps,
+} from './vibration.ts';
 
 const deps = (os: string) => {
   const vibrate = vi.fn<(pattern: number | number[]) => void>();
@@ -36,5 +42,54 @@ describe('runTestVibration (OVERHAUL-07A)', () => {
       throw new Error('no vibrator');
     });
     expect(await runTestVibration(d)).toBe('unsupported');
+  });
+});
+
+describe('KnVibration native module path (OVERHAUL-07B)', () => {
+  it('Android prefers the native USAGE_MEDIA pulse and skips Vibration.vibrate', async () => {
+    const d = { ...deps('android'), nativePulse: vi.fn(() => Promise.resolve('vibrated')) };
+    expect(await runTestVibration(d)).toBe('vibrated');
+    expect(d.nativePulse).toHaveBeenCalledOnce();
+    expect(d.vibrate).not.toHaveBeenCalled();
+  });
+
+  it('reports a phone with no motor instead of claiming a pulse was sent', async () => {
+    const d = { ...deps('android'), nativePulse: () => Promise.resolve('no-vibrator') };
+    expect(await runTestVibration(d)).toBe('no-vibrator');
+    expect(d.vibrate).not.toHaveBeenCalled();
+  });
+
+  it('falls back to Vibration.vibrate when the native call fails', async () => {
+    const d = { ...deps('android'), nativePulse: () => Promise.reject(new Error('x')) };
+    expect(await runTestVibration(d)).toBe('vibrated');
+    expect(d.vibrate).toHaveBeenCalledWith([...TEST_PATTERN]);
+  });
+
+  it('parses status defensively and picks one hint in priority order', () => {
+    expect(parseVibrationStatus(null)).toBeNull();
+    expect(parseVibrationStatus({ ringerMode: 'silent' })).toBeNull();
+    const s = parseVibrationStatus({
+      hasVibrator: true,
+      ringerMode: 'odd',
+      hapticEnabled: false,
+      dnd: 1,
+    });
+    expect(s).toEqual({
+      hasVibrator: true,
+      ringerMode: 'unknown',
+      hapticEnabled: false,
+      dnd: false,
+    });
+    const base = {
+      hasVibrator: true,
+      ringerMode: 'normal',
+      hapticEnabled: true,
+      dnd: false,
+    } as const;
+    expect(vibrationHint(base)).toBeNull();
+    expect(vibrationHint({ ...base, dnd: true })).toBe('dnd');
+    expect(vibrationHint({ ...base, ringerMode: 'silent', dnd: true })).toBe('silent');
+    expect(vibrationHint({ ...base, hasVibrator: false, ringerMode: 'silent' })).toBe('noMotor');
+    expect(vibrationHint(null)).toBeNull();
   });
 });

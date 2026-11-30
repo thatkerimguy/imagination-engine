@@ -23,7 +23,15 @@
     "text-alchemy": { "key": "mode", "values": ["gaslight", "whisper", "redact", "cipher"] },
     "artifact-doc": {
       "key": "docType",
-      "values": ["dossier", "diary", "newsprint", "ticket", "contract"]
+      "values": [
+        "dossier",
+        "diary",
+        "newsprint",
+        "ticket",
+        "contract",
+        "manifest-ledger",
+        "program-folio"
+      ]
     },
     "tactile-reveal": {
       "key": "mechanism",
@@ -31,7 +39,7 @@
     },
     "telemetry-meter": {
       "key": "style",
-      "values": ["bars", "countdown", "ekg", "radar", "compass"]
+      "values": ["bars", "countdown", "ekg", "radar", "compass", "dial"]
     },
     "kinetic-prose": {
       "key": "effect",

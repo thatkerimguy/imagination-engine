@@ -34,7 +34,7 @@ export async function corePass(page, { WRITER, tid, shot, ok, fail, editor, clos
   await tid('undo-button').click();
   await tid('redo-button').click();
   ok('undo / redo buttons respond');
-  await page.getByTestId('save-status').filter({ hasText: 'Saved' }).waitFor({ timeout: 5000 });
+  await page.getByTestId('save-status-saved').waitFor({ state: 'attached', timeout: 5000 });
   const beats = await tid(`block-${ID.dice}`).getByText(/beat/i).count();
   if (beats <= 1) ok(`dice cue strip shows the Beat marker at most once (${beats})`);
   else fail(`dice cue strip repeats the Beat marker ${beats}×`);
@@ -54,7 +54,10 @@ export async function corePass(page, { WRITER, tid, shot, ok, fail, editor, clos
   ok('dice cue opens the schema-driven BlueprintForm');
 
   // 05 Text analysis sheet, Frequency tab, Content filter.
-  await tid('stats-pill').click();
+  // OVERHAUL-07B: the word pill only folds the 0 dp metrics ribbon; a metric opens analysis.
+  if (!(await tid('metrics-ribbon').isVisible())) await tid('stats-pill').click();
+  await tid('metrics-ribbon').waitFor();
+  await tid('metrics-ribbon').locator('[data-testid^="metric-"]').first().click();
   await tid('text-analysis-sheet').waitFor();
   await tid('analysis-tab-frequency').click();
   await tid('freq-filter-content').click();

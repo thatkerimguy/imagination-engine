@@ -1,6 +1,6 @@
 // Shared field specs + export templates for the speculative packs (frame-hud, chat-thread,
 // text-alchemy, artifact-doc, tactile-reveal, telemetry-meter). Pure data, no behaviour.
-import { list, multi, opts, select, sound, text } from './kit.ts';
+import { SEAL_FIELD, list, multi, opts, select, sound, text } from './kit.ts';
 import type { BlueprintExports, BlueprintFieldSpec } from './kit.ts';
 import type { BlueprintRecord } from '../../../packages/core/src/gimmicks/types.ts';
 
@@ -24,6 +24,56 @@ export const hudExports = (lead = ''): BlueprintExports => ({
     '<aside class="kn-hud" role="note"><p><strong>{{header}}</strong></p><h4>{{title}}</h4>{{#if lines}}<ul>{{#each lines}}<li>{{.}}</li>{{/each}}</ul>{{/if}}{{#if footer}}<p><em>{{footer}}</em></p>{{/if}}</aside>',
   royalRoadHtml:
     '<blockquote><p><strong>{{header}}</strong>{{#if badge}} {{badge}}{{/if}}</p><p><strong>{{title}}</strong></p>{{#each lines}}<p>{{.}}</p>{{/each}}{{#if footer}}<p><em>{{footer}}</em></p>{{/if}}</blockquote>',
+});
+
+/** Optional multi-view window: tabs of newline-separated lines (e.g. Stats | Skills | Titles). */
+export const VIEWS_FIELD: BlueprintFieldSpec = {
+  key: 'views',
+  label: 'Window views',
+  type: 'records',
+  optional: true,
+  minItems: 0,
+  maxItems: 5,
+  itemLabel: 'View',
+  columns: [
+    { key: 'label', label: 'Tab label', type: 'text' },
+    { key: 'lines', label: 'Lines (one per line)', type: 'text' },
+    { key: 'badge', label: 'Badge', type: 'text', optional: true },
+  ],
+};
+
+/** Optional tap-to-inspect rows: a label the reader taps and the text it reveals. */
+export const ACTIONS_FIELD: BlueprintFieldSpec = {
+  key: 'actions',
+  label: 'Tap to inspect',
+  type: 'records',
+  optional: true,
+  minItems: 0,
+  maxItems: 4,
+  itemLabel: 'Row',
+  columns: [
+    { key: 'label', label: 'Row label', type: 'text' },
+    { key: 'reveal', label: 'Revealed text', type: 'text' },
+  ],
+};
+
+/** Appends the optional `views` and `actions` loops to a HUD's four export templates. */
+export const withHudExtras = (e: BlueprintExports): BlueprintExports => ({
+  transcript: `${e.transcript}
+{{#each views}}
+[{{label}}]
+{{lines}}
+{{/each}}{{#each actions}}
+> {{label}}: {{reveal}}{{/each}}`,
+  summary: e.summary,
+  epubXhtml: e.epubXhtml.replace(
+    /<\/aside>$/,
+    '{{#each views}}<p><strong>{{label}}</strong></p><p>{{lines}}</p>{{/each}}{{#each actions}}<p>{{label}}: {{reveal}}</p>{{/each}}</aside>',
+  ),
+  royalRoadHtml: e.royalRoadHtml.replace(
+    /<\/tbody><\/table>$/,
+    `{{#each views}}<tr><td style="${RR_CELL}"><b>{{label}}</b> {{lines}}</td></tr>{{/each}}{{#each actions}}<tr><td style="${RR_CELL}">{{label}}: {{reveal}}</td></tr>{{/each}}</tbody></table>`,
+  ),
 });
 
 const RR_TABLE =
@@ -114,7 +164,15 @@ export const alchemyExports: BlueprintExports = {
 };
 
 export const DOC_FIELDS: BlueprintFieldSpec[] = [
-  select('docType', 'Document', ['dossier', 'diary', 'newsprint', 'ticket', 'contract']),
+  select('docType', 'Document', [
+    'dossier',
+    'diary',
+    'newsprint',
+    'ticket',
+    'contract',
+    'manifest-ledger',
+    'program-folio',
+  ]),
   text('referenceNo', 'Reference number'),
   text('stamp', 'Stamp', true),
   text('heading', 'Heading'),
@@ -139,6 +197,7 @@ export const REVEAL_FIELDS: BlueprintFieldSpec[] = [
   text('revealedTitle', 'Revealed title'),
   list('revealedBody', 'Revealed text', 'Line', 8),
   select('mechanism', 'Mechanism', ['wax-seal', 'scratch-off', 'biometric-hold', 'fog-wipe']),
+  SEAL_FIELD,
   sound,
 ];
 
@@ -178,7 +237,9 @@ export const METER_FIELDS: BlueprintFieldSpec[] = [
       { key: 'max', label: 'Maximum', type: 'number' },
     ],
   },
-  select('style', 'Style', ['bars', 'countdown', 'ekg', 'radar', 'compass']),
+  select('style', 'Style', ['bars', 'countdown', 'ekg', 'radar', 'compass', 'dial']),
+  text('statusLabel', 'Badge when past threshold', true),
+  text('steadyLabel', 'Badge otherwise', true),
   sound,
 ];
 

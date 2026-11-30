@@ -14,10 +14,10 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['refined', 'hushed'],
     tags: ['exhibition', 'program', 'gallery', 'catalogue', 'opening-night'],
     name: 'Exhibition Program',
-    tagline: 'A folded gallery card listing rooms, lenders and the one painting not on loan.',
+    tagline: 'A folded gallery program listing rooms, lenders and one painting not on loan.',
     fields: docFields,
     defaultProps: {
-      docType: 'ticket',
+      docType: 'program-folio',
       referenceNo: 'Admit one, Preview',
       stamp: 'Members',
       heading: 'Studies in Grey: Hartwell Collection',
@@ -29,7 +29,7 @@ export const PART_A: GimmickBlueprint[] = [
       signature: 'Curated by R. Aldwych',
     },
     sampleProps: {
-      docType: 'ticket',
+      docType: 'program-folio',
       referenceNo: 'Evening lecture',
       stamp: 'Sold out',
       heading: 'On Translating Silence',
@@ -37,7 +37,7 @@ export const PART_A: GimmickBlueprint[] = [
       body: ['Followed by sherry in the cloister. Gowns are not required.'],
       signature: 'Prof. N. Okafor',
     },
-    visual: look('ticket', {
+    visual: look('program-folio', {
       surface: 'laid-vellum',
       borderStyle: 'hairline',
       motionPreset: 'rise',
@@ -55,7 +55,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['hushed', 'anticipatory'],
     tags: ['manuscript', 'envelope', 'wax', 'submission', 'reader-report'],
     name: 'Sealed Manuscript Envelope',
-    tagline: 'A thick envelope from the press, sealed in wax. Break it to read the verdict.',
+    tagline: 'A thick publisher envelope tied with string. Open it to read the verdict.',
     fields: revealFields,
     defaultProps: {
       prompt: 'Calloway & Pine have answered. The envelope is heavier than a rejection.',
@@ -66,9 +66,11 @@ export const PART_A: GimmickBlueprint[] = [
         'Come to Bedford Row on Friday. Bring the second chapter you said you burned.',
       ],
       mechanism: 'wax-seal',
+      seal: 'manila-string',
       sound: true,
     },
     sampleProps: {
+      seal: 'manila-string',
       prompt: 'Examiner Hoyle left the sealed paper on the desk.',
       label: 'Open the paper',
       revealedTitle: 'Question One',
@@ -92,7 +94,7 @@ export const PART_A: GimmickBlueprint[] = [
     mood: ['scholarly', 'dry'],
     tags: ['footnote', 'editor', 'variant-reading', 'critical-edition', 'apparatus'],
     name: "Editor's Footnote",
-    tagline: 'A numbered scholar’s aside correcting the author with the manuscript in hand.',
+    tagline: 'A numbered scholar’s footnote correcting the author.',
     fields: noteFields,
     defaultProps: {
       anchorText: 'the winter of 1898',
@@ -125,7 +127,7 @@ export const PART_A: GimmickBlueprint[] = [
     tags: ['translator', 'gloss', 'strikethrough', 'idiom', 'untranslatable'],
     name: "Translator's Gloss",
     tagline:
-      'A word struck out in the margin and replaced with the closest English, with apologies.',
+      'A struck-out word in the margin, replaced by the translator’s closest English.',
     fields: noteFields,
     defaultProps: {
       anchorText: 'saudade',

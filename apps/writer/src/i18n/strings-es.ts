@@ -3,6 +3,7 @@
 import { esContent } from './es-content.ts';
 import { esCore } from './es-core.ts';
 import { esDna } from './es-dna.ts';
+import { esEditor } from './es-editor.ts';
 import { esDnaPresets } from './es-dna-presets.ts';
 import { esGimmicks } from './es-gimmicks.ts';
 import { esHelp } from './es-help.ts';
@@ -25,4 +26,5 @@ export const es: Record<StringKey, string> = {
   ...esNotes,
   ...esPicker,
   ...esMetrics,
+  ...esEditor,
 };

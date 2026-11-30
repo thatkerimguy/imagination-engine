@@ -15,19 +15,19 @@ export const GENRE_IDS = [
 export type GenreDnaId = (typeof GENRE_IDS)[number];
 
 export const GENRE_NAMES: Record<GenreDnaId, string> = {
-  'cosmic-eldritch': 'Cosmic Eldritch',
-  'xianxia-jade': 'Xianxia Jade',
-  'cozy-botanical': 'Cozy Botanical',
-  'hard-scifi-orbital': 'Hard SF Orbital',
-  'wasteland-salvage': 'Wasteland Salvage',
-  'dark-academia': 'Dark Academia',
-  'contemporary-romance': 'Contemporary Romance',
-  'mythic-illuminated': 'Mythic Illuminated',
+  'cosmic-eldritch': 'Abyssal',
+  'xianxia-jade': 'Jade Scroll',
+  'cozy-botanical': 'Herbarium',
+  'hard-scifi-orbital': 'Orbital',
+  'wasteland-salvage': 'Salvage',
+  'dark-academia': 'Archive',
+  'contemporary-romance': 'Blush Edition',
+  'mythic-illuminated': 'Illuminated',
 };
 
 export const GENRE_DNA: Record<GenreDnaId, BookVisualDna> = {
   'cosmic-eldritch': {
-    palette: { hue: 168, chroma: 0.11, warmth: -0.1, secondaryHue: 296, contrastMode: 'balanced' },
+    palette: { hue: 208, chroma: 0.11, warmth: -0.1, secondaryHue: 280, contrastMode: 'balanced' },
     typography: {
       display: 'serif-literary',
       prose: 'serif-editorial',
@@ -97,7 +97,7 @@ export const GENRE_DNA: Record<GenreDnaId, BookVisualDna> = {
     sonic: { timbre: 'mechanical-click', gain: 0.55 },
   },
   'dark-academia': {
-    palette: { hue: 80, chroma: 0.11, warmth: 0.5, secondaryHue: 8, contrastMode: 'balanced' },
+    palette: { hue: 28, chroma: 0.06, warmth: 0.6, secondaryHue: 82, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'serif-antique',
@@ -111,7 +111,7 @@ export const GENRE_DNA: Record<GenreDnaId, BookVisualDna> = {
     sonic: { timbre: 'acoustic-warm', gain: 0.45 },
   },
   'contemporary-romance': {
-    palette: { hue: 6, chroma: 0.12, warmth: 0.2, secondaryHue: 278, contrastMode: 'balanced' },
+    palette: { hue: 352, chroma: 0.1, warmth: 0.2, secondaryHue: 278, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'sans-clean',
@@ -125,7 +125,7 @@ export const GENRE_DNA: Record<GenreDnaId, BookVisualDna> = {
     sonic: { timbre: 'acoustic-warm', gain: 0.4 },
   },
   'mythic-illuminated': {
-    palette: { hue: 84, chroma: 0.13, warmth: 0.3, secondaryHue: 22, contrastMode: 'balanced' },
+    palette: { hue: 96, chroma: 0.15, warmth: 0.3, secondaryHue: 22, contrastMode: 'balanced' },
     typography: {
       display: 'serif-classical',
       prose: 'serif-antique',

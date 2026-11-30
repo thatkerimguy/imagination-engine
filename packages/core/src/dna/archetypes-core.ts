@@ -14,12 +14,12 @@ export const CORE_IDS = [
 export type CoreDnaId = (typeof CORE_IDS)[number];
 
 export const CORE_NAMES: Record<CoreDnaId, string> = {
-  'noir-rain': 'Noir Rain',
-  'holographic-system': 'Holographic System',
-  'antique-parchment': 'Antique Parchment',
-  'classified-dossier': 'Classified Dossier',
-  'editorial-minimal': 'Editorial Minimal',
-  'celestial-ink': 'Celestial Ink',
+  'noir-rain': 'Noir Slate',
+  'holographic-system': 'System HUD',
+  'antique-parchment': 'Parchment',
+  'classified-dossier': 'Case File',
+  'editorial-minimal': 'Clean Print',
+  'celestial-ink': 'Night Folio',
 };
 
 export const CORE_DNA: Record<CoreDnaId, BookVisualDna> = {
@@ -52,7 +52,7 @@ export const CORE_DNA: Record<CoreDnaId, BookVisualDna> = {
     sonic: { timbre: 'ethereal', gain: 0.45 },
   },
   'antique-parchment': {
-    palette: { hue: 78, chroma: 0.12, warmth: 0.7, secondaryHue: 12, contrastMode: 'balanced' },
+    palette: { hue: 64, chroma: 0.1, warmth: 0.7, secondaryHue: 12, contrastMode: 'balanced' },
     typography: {
       display: 'serif-antique',
       prose: 'serif-editorial',
@@ -66,7 +66,7 @@ export const CORE_DNA: Record<CoreDnaId, BookVisualDna> = {
     sonic: { timbre: 'acoustic-warm', gain: 0.5 },
   },
   'classified-dossier': {
-    palette: { hue: 28, chroma: 0.14, warmth: 0.3, secondaryHue: 118, contrastMode: 'high' },
+    palette: { hue: 88, chroma: 0.1, warmth: 0.3, secondaryHue: 25, contrastMode: 'high' },
     typography: {
       display: 'sans-condensed',
       prose: 'mono-typewriter',
@@ -80,7 +80,7 @@ export const CORE_DNA: Record<CoreDnaId, BookVisualDna> = {
     sonic: { timbre: 'mechanical-click', gain: 0.55 },
   },
   'editorial-minimal': {
-    palette: { hue: 235, chroma: 0.04, warmth: 0.1, secondaryHue: 45, contrastMode: 'balanced' },
+    palette: { hue: 235, chroma: 0, warmth: 0, secondaryHue: 45, contrastMode: 'balanced' },
     typography: {
       display: 'serif-editorial',
       prose: 'serif-editorial',

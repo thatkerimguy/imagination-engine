@@ -81,9 +81,9 @@ export const SPATIAL_LAYOUT_BLUEPRINTS: GimmickBlueprint[] = [
       sound: false,
     },
     sampleProps: {
-      layout: 'split-timeline',
-      leftLabel: '1999',
-      rightLabel: 'Today',
+      layout: 'dual-pov',
+      leftLabel: 'Then',
+      rightLabel: 'Now',
       entries: [
         { col: 'left', text: 'The house was bright and loud.' },
         { col: 'right', text: 'The house is a shell of damp walls.' },
@@ -121,8 +121,8 @@ export const SPATIAL_LAYOUT_BLUEPRINTS: GimmickBlueprint[] = [
       sound: false,
     },
     sampleProps: {
-      layout: 'staggered-echo',
-      entries: [{ text: 'Hello?' }, { text: 'hello?' }, { text: 'hello…', indent: 6 }],
+      layout: 'falling-lines',
+      entries: [{ text: 'Hello?' }, { text: 'hello?', indent: 3 }, { text: 'hello…', indent: 6 }],
     },
     visual: {
       layout: 'falling-lines',

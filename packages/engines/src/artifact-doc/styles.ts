@@ -56,4 +56,26 @@ position:absolute;top:-9px;width:9px;height:16px;background:var(--dna-bg,var(--d
 .kn-e-artifact-doc--contract .kn-e-artifact-doc__paras p{margin:0;padding:.55em 0;border-bottom:1px solid var(--dna-paper-line,var(--dna-border))}
 .kn-e-artifact-doc--contract .kn-e-artifact-doc__sig{margin-top:1.6em;border-top:var(--dna-stroke,1px) solid var(--dna-ink);
 padding-top:.3em;max-width:70%;margin-left:auto}
+/* 07B: multi-page pager. */
+.kn-e-artifact-doc__pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:.6em;border-top:1px solid var(--dna-border);padding-top:4px}
+.kn-e-artifact-doc__pgbtn{min-height:44px;min-width:44px;padding:0 12px;font:inherit;font-size:.85em;color:var(--dna-ink);background:none;border:1px solid var(--dna-border);border-radius:var(--dna-radius,4px);cursor:pointer}
+.kn-e-artifact-doc__pgbtn:disabled{opacity:.35;cursor:default}
+.kn-e-artifact-doc__pgbtn:focus-visible{outline:2px solid var(--kn-e-accent);outline-offset:2px}
+.kn-e-artifact-doc__pageno{font-family:var(--dna-font-diegetic,monospace);font-size:.78em;color:var(--dna-muted);text-align:center}
+.kn-e-artifact-doc__pghead{margin:0 0 .4em;font-family:var(--dna-font-display,serif);font-size:1em;color:var(--dna-ink)}
+/* 07B: manifest-ledger. */
+.kn-e-artifact-doc--manifest-ledger .kn-e-artifact-doc__paras{border-top:2px solid var(--dna-ink)}
+.kn-e-artifact-doc--manifest-ledger .kn-e-artifact-doc__lrow{display:flex;gap:10px;padding:.4em 0;border-bottom:1px solid var(--dna-paper-line,var(--dna-border))}
+.kn-e-artifact-doc__lcell{flex:1 1 0;min-width:0;overflow-wrap:anywhere;color:var(--dna-ink)}
+.kn-e-artifact-doc__lnum{flex:0 0 auto;text-align:right;font-family:var(--dna-font-diegetic,monospace);font-variant-numeric:tabular-nums}
+.kn-e-artifact-doc--manifest-ledger .kn-e-artifact-doc__heading{text-transform:uppercase;letter-spacing:.1em;font-size:1.05em}
+/* 07B: program-folio. */
+.kn-e-artifact-doc--program-folio{text-align:center;overflow:hidden}
+.kn-e-artifact-doc--program-folio::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:18px;margin-left:-9px;pointer-events:none;
+background:linear-gradient(to right,transparent,color-mix(in srgb,var(--dna-ink) 10%,transparent) 50%,transparent)}
+.kn-e-artifact-doc--program-folio .kn-e-artifact-doc__top{justify-content:center;border-bottom:1px solid var(--dna-border-strong);padding-bottom:.4em}
+.kn-e-artifact-doc--program-folio .kn-e-artifact-doc__heading{text-align:center;font-size:1.4em}
+.kn-e-artifact-doc__fitem{margin:0;padding:.45em 0;border-bottom:1px solid var(--dna-rule,var(--dna-border));color:var(--dna-ink)}
+.kn-e-artifact-doc__fitem:last-child{border-bottom:0}
+.kn-e-artifact-doc--program-folio .kn-e-artifact-doc__meta{justify-content:center}
 `;

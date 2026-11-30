@@ -23,7 +23,7 @@ export const LITRPG_REST: GimmickBlueprint[] = [
     mood: ['tense', 'urgent'],
     tags: ['boss', 'hp', 'mp', 'segmented'],
     name: 'Boss HP and MP Meter',
-    tagline: 'Segmented health bars for a boss that has more than one life.',
+    tagline: 'Segmented health bars for a boss with several health phases.',
     fields: METER_FIELDS,
     defaultProps: {
       label: 'Iron Matriarch',
@@ -58,7 +58,7 @@ export const LITRPG_REST: GimmickBlueprint[] = [
     mood: ['tense', 'playful'],
     tags: ['party', 'raid', 'chat', 'guild'],
     name: 'Raid Party Chat',
-    tagline: 'A party channel scrolling by while the boss door grinds open.',
+    tagline: 'A party chat channel scrolling while the boss door opens.',
     fields: CHAT_FIELDS,
     defaultProps: {
       channel: 'Party: Salt Wolves',
@@ -95,7 +95,7 @@ export const LITRPG_REST: GimmickBlueprint[] = [
     mood: ['uneasy', 'glitchy'],
     tags: ['glitch', 'cipher', 'alert', 'corruption'],
     name: 'Glitching System Alert',
-    tagline: 'An alert that decodes from garbage into a message the System should not send.',
+    tagline: 'An alert that decodes from garbled text into an unexpected System message.',
     fields: ALCHEMY_FIELDS,
     defaultProps: {
       mode: 'cipher',
@@ -125,7 +125,7 @@ export const LITRPG_REST: GimmickBlueprint[] = [
     mood: ['greedy', 'rewarding'],
     tags: ['scratch', 'identify', 'item', 'appraisal'],
     name: 'Appraisal Scratch Card',
-    tagline: 'Scratch the fog off an unidentified item to read its true stats.',
+    tagline: 'Scratch off the fog on an unidentified item to read its stats.',
     fields: REVEAL_FIELDS,
     defaultProps: {
       prompt: 'Unknown Ring, appraisal skill at 12 percent.',

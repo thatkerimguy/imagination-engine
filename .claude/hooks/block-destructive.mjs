@@ -5,6 +5,11 @@ const BLOCKED = [
   [/\bRemove-Item\b[^|;]*-Recurse\b[^|;]*-Force\b/i, 'Remove-Item -Recurse -Force'],
   [/\bgit\s+push\b[^|;&]*\s(--force(-with-lease)?|-f)\b/, 'git push --force'],
   [/\beas\s+submit\b/, 'eas submit'],
+  [/\bgit\s+reset\b[^|;&]*--hard\b/, 'git reset --hard'],
+  [/\bgit\s+clean\b[^|;&]*\s-[a-zA-Z]*[fd][a-zA-Z]*\b/, 'git clean -fd'],
+  [/\bwrangler\s+deploy\b/, 'wrangler deploy'],
+  [/\bwrangler\s+r2\s+object\s+put\b/, 'wrangler r2 object put'],
+  [/\bupload-r2\.mjs\b[^|;&]*--apply\b/, 'upload-r2.mjs --apply'],
 ];
 
 let raw = '';

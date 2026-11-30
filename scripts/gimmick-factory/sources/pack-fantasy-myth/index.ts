@@ -24,7 +24,7 @@ const FANTASY_B: GimmickBlueprint[] = [
     mood: ['serene', 'otherworldly'],
     tags: ['spirit', 'lights', 'motes', 'night'],
     name: 'Spirit Lantern Motes',
-    tagline: 'Pale spirit lights rising off a cold pond, slow as held breath.',
+    tagline: 'Pale lights rising slowly off a pond.',
     fields: PARTICLE_FIELDS,
     defaultProps: {
       preset: 'fireflies',
@@ -36,12 +36,12 @@ const FANTASY_B: GimmickBlueprint[] = [
       fullBleed: false,
     },
     sampleProps: {
-      preset: 'blossoms',
+      preset: 'fireflies',
       density: 14,
       wind: -0.2,
       speed: 0.5,
       colorRole: 'neutral',
-      caption: 'Plum petals on the sword, still frozen.',
+      caption: 'Pale lights hung over the frozen pond.',
     },
     visual: look('fireflies', {
       ornament: 'minimal',
@@ -59,7 +59,7 @@ const FANTASY_B: GimmickBlueprint[] = [
     mood: ['ominous', 'martial'],
     tags: ['horn', 'citadel', 'siege', 'warning'],
     name: 'Citadel Horn',
-    tagline: 'One deep, low call rolling down from the highest wall.',
+    tagline: 'One low horn call from a high wall.',
     fields: STINGER_FIELDS,
     defaultProps: {
       foley: 'thunder',
@@ -67,7 +67,7 @@ const FANTASY_B: GimmickBlueprint[] = [
       gain: 0.6,
       pitchShift: -5,
     },
-    sampleProps: { foley: 'unsheathe', label: 'The gate guard drew', gain: 0.5, pitchShift: -2 },
+    sampleProps: { foley: 'thunder', label: 'The gate guard heard it first', gain: 0.5, pitchShift: -2 },
     visual: look('thunder', { accentRole: 'warning', motionPreset: 'sweep' }),
     haptics: 'heavy',
     exports: stingerExports,
@@ -81,7 +81,7 @@ const FANTASY_B: GimmickBlueprint[] = [
     mood: ['contemplative', 'balanced'],
     tags: ['couplet', 'scripture', 'dao', 'verse'],
     name: 'Dao Scripture Couplet',
-    tagline: 'Two answering columns of verse, heaven set against earth.',
+    tagline: 'Two columns of verse that answer each other, heaven against earth.',
     fields: SPATIAL_FIELDS,
     defaultProps: {
       layout: 'dual-pov',
@@ -116,7 +116,7 @@ const FANTASY_B: GimmickBlueprint[] = [
     mood: ['sharp', 'still'],
     tags: ['sword', 'intent', 'echo', 'duel'],
     name: 'Sword Intent Line',
-    tagline: 'A sentence that trails its own afterimage, like a cut seen late.',
+    tagline: 'A sentence that leaves a fading afterimage behind it.',
     fields: PROSE_FIELDS,
     defaultProps: {
       text: 'He did not draw. The intent left the scabbard first, and the pine behind her fell in halves.',
@@ -140,7 +140,7 @@ const FANTASY_B: GimmickBlueprint[] = [
     mood: ['arcane', 'secretive'],
     tags: ['rune', 'cipher', 'ward', 'inscription'],
     name: 'Rune Cipher Inscription',
-    tagline: 'A ward-script that settles from scratched glyphs into a warning.',
+    tagline: 'Scratched glyphs that settle into a readable warning.',
     fields: ALCHEMY_FIELDS,
     defaultProps: {
       mode: 'cipher',

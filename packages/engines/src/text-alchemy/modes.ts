@@ -4,6 +4,7 @@ import type { EngineRuntimeContext } from '@kn/core/gimmicks';
 import { actionButton, cls, el } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { isStill } from '../shared/kit.ts';
+import { runeRow } from './cipher-glyphs.ts';
 
 export interface AlchemyEnv {
   ctx: EngineRuntimeContext;
@@ -130,7 +131,7 @@ export function cipher(e: AlchemyEnv): ModeRun {
     s?.();
   };
   text.textContent = isStill(e.ctx) ? e.altered : scr(e.altered, 0);
-  e.body.append(text);
+  e.body.append(runeRow(e.altered), text);
   return {
     trigger() {
       if (isStill(e.ctx)) return (end(), done());

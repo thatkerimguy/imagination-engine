@@ -29,10 +29,18 @@ export function useUnifiedEditing(input: {
   }, [input.hiddenTools, caps.cues, caps.dialogue]);
   const onRunChange = useCallback(
     (run: RunSegment, markdown: string) =>
-      update((c) => ({ ...c, blocks: applyRunEdit(c.blocks, run, markdown) }), {
-        kind: 'typing',
-        blockId: run.id,
-      }),
+      update(
+        (c) => ({
+          ...c,
+          blocks: c.blocks.some((b) => run.blockIds.includes(b.id))
+            ? applyRunEdit(c.blocks, run, markdown)
+            : // The empty canvas' first keystroke: the stand-in run becomes a real prose block.
+              markdown === ''
+              ? c.blocks
+              : [...c.blocks, { id: run.id, kind: 'prose' as const, text: markdown }],
+        }),
+        { kind: 'typing', blockId: run.id },
+      ),
     [update],
   );
   const surface = useSurfaceTools({

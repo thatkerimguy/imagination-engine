@@ -85,7 +85,11 @@ export async function dir06Pass(page, { WRITER, packAt, tid, ok, fail, editor })
   const privacy = await page.screenshot();
   await tid('open-help').click();
   await tid('help-screen').waitFor({ timeout: 15000 });
+  // OVERHAUL-07B: the guide is a 3-line summary card; the full list lives in its modal.
+  await tid('help-view-cue-types').click();
+  await tid('help-cue-types').waitFor({ timeout: 5000 });
   const modules = await page.locator('[data-testid^="help-module-"]').count();
+  await tid('sheet-close').last().click();
   if (modules === 28) ok('Gimmick Guide lists all 28 starter blueprints');
   else fail(`Gimmick Guide lists ${modules} modules`);
   for (const id of ['help-open-shortcuts', 'help-replay-tour', 'help-licenses', 'help-open-doctor'])

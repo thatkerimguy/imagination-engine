@@ -6,7 +6,7 @@
 - **Verdict:** **Ready for review / merge.** Every automated gate is green. One handset-class ANR was found on the emulator during this pass and fixed (§1.4). It is proven fixed on the emulator, but a physical handset still needs checking.
 - **Diff footprint:** 242 files, +7,016 / −2,116. `packages/core` touched **only** in the authorized `src/dna/` (4 files, +46/−43). No new npm or native deps, no new `.so`.
 - **Reader:** initial JS **12.0 KB gz** (limit 13.0, now enforced in `bundle-report.mjs`). Zero `zod`, `@noble/*` and `.knpack.json` in `apps/reader/dist`.
-- **Quality gates:** `pnpm check` 158 files / **1,528 tests** green · ESLint 0 warnings · critic **100/100** static + **200/200** Gate 5 renders, 0 problems · `smoke` 31✅ · `smoke-packs` PASS · `writer-shots` **177✅ / 0❌** · `smoke-publish` 32✅ · 0 console/page errors across all of them.
+- **Quality gates:** `pnpm check` 159 files / **1,533 tests** green · ESLint 0 warnings · critic **100/100** static + **200/200** Gate 5 renders, 0 problems · `smoke` 31✅ · `smoke-packs` PASS · `writer-shots` **177✅ / 0❌** · `smoke-publish` 32✅ · 0 console/page errors across all of them.
 - **Visual atlas:** `debug-visual-atlas --with-writer --split-themes` → **0 DOM warnings, 0 sampleProps mismatches** (was 20). Dark page grounds `rgb(0..6)` → `rgb(15..26)`. `bespoke-3d` dice plaque **68 px → 110 px** in light mode.
 - **Emulator boot (`kn_api36_16k`, release APK via `pnpm android:apk`):**
   - Clean install: `[Boot] firstPaint=291ms` (was ≈2.8 s behind the pack seed). The seed now runs after paint (1,829 ms).

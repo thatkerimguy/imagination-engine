@@ -132,11 +132,11 @@ describe('routes', () => {
 describe('sub-page global search header (OVERHAUL-06A)', () => {
   const seals: CatalogRoute = { page: 'family', familyId: 'documents' };
 
-  it('flips a sub-page title to "Search all gimmicks" while a query is active', () => {
+  it('flips a sub-page title to "Search all cues" while a query is active', () => {
     expect(headerTitleKey(seals, '')).toBe('catalog.family.documents');
     expect(headerTitleKey(seals, 'barometer')).toBe('catalog.searchAllTitle');
     expect(headerTitleKey(HUB, '  ')).toBe('catalog.title');
-    expect(t(headerTitleKey(seals, 'barometer'))).toBe('Search all gimmicks');
+    expect(t(headerTitleKey(seals, 'barometer'))).toBe('Search all cues');
     expect(t(headerTitleKey(seals, 'barometer'), undefined, 'tr')).toBe('Tüm efektlerde ara');
   });
 

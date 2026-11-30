@@ -5,6 +5,7 @@
 // unmount stop drawing through the runtime context. Only bespoke-3d imports this file (three.js
 // must never reach the initial reader chunk or any other engine chunk).
 import { ACESFilmicToneMapping, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { createStageContext } from './gl-guard.ts';
 
 export interface WorldBounds {
   halfWidth: number;
@@ -52,6 +53,8 @@ interface Stage {
 }
 
 let stage: Stage | null = null;
+/** A refused stage (software GL in a WebView) stays refused: never re-probe per cue. */
+let refusal: Error | null = null;
 let leases = 0;
 let contextsCreated = 0;
 let idle: ReturnType<typeof setTimeout> | undefined;
@@ -62,7 +65,8 @@ function create(): Stage {
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText =
     'position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:30;display:none';
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+  const context = createStageContext(canvas); // throws -> caller lands the 2D plaque
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping; // keeps ivory from clipping to flat white
   const s: Stage = {
@@ -119,7 +123,13 @@ function destroy(): void {
 export function acquireStage(): StageLease {
   clearTimeout(idle);
   if (stage?.stale && leases === 0) destroy();
-  stage ??= create();
+  if (refusal) throw refusal;
+  try {
+    stage ??= create();
+  } catch (err) {
+    refusal = err instanceof Error ? err : new Error(String(err));
+    throw refusal;
+  }
   const s = stage;
   leases++;
   let released = false;

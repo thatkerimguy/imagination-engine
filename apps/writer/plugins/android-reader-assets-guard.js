@@ -46,7 +46,8 @@ def knVerifyReaderAssets = tasks.register("verifyKnReaderAssets") {
             def base = knReaderDistAssets.toPath()
             def absent = []
             knReaderDistAssets.eachFileRecurse(groovy.io.FileType.FILES) { f ->
-                if (!f.name.endsWith(".js")) return
+                // build-preview-assets.mjs never ships the standalone sandbox route (SKIP list).
+                if (!f.name.endsWith(".js") || (f.parentFile == knReaderDistAssets && f.name.startsWith("sandbox-"))) return
                 lazyCount++
                 def rel = base.relativize(f.toPath()).toString().replace('\\', '/')
                 def copy = new File(knReaderDir, "assets/" + rel)

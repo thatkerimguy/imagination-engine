@@ -47,12 +47,16 @@ export function checkReaderAssets(entries, isAab, expectedChunks = []) {
  */
 export function listDistChunks(dir) {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((d) => d.isFile() && d.name.endsWith('.js'))
-    .map((d) =>
-      relative(dir, join(d.parentPath ?? d.path, d.name))
-        .split(sep)
-        .join('/'),
-    )
-    .sort();
+  return (
+    readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((d) => d.isFile() && d.name.endsWith('.js'))
+      // Mirrors build-preview-assets.mjs SKIP: the standalone sandbox route never ships.
+      .filter((d) => !(d.name.startsWith('sandbox-') && (d.parentPath ?? d.path) === dir))
+      .map((d) =>
+        relative(dir, join(d.parentPath ?? d.path, d.name))
+          .split(sep)
+          .join('/'),
+      )
+      .sort()
+  );
 }

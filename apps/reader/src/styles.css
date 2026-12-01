@@ -89,6 +89,9 @@ button {
 }
 
 /* Top bar */
+html[data-preview='1'] .kn-bar {
+  display: none;
+}
 .kn-bar {
   position: sticky;
   top: 0;

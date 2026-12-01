@@ -43,6 +43,15 @@ export function EditorQol(p: EditorQolProps): ReactNode {
               Story Bible{bible.query ? ` · @${bible.query}` : ''}
             </Txt>
             <IconBtn
+              icon="plus"
+              size={18}
+              accessibilityLabel="New note for this book"
+              onPress={() =>
+                void bible.createScopedNote(bible.query).then((id) => router.push(routes.note(id)))
+              }
+              testID="story-bible-new-note"
+            />
+            <IconBtn
               icon="x"
               size={18}
               accessibilityLabel="Close Story Bible"
@@ -54,6 +63,7 @@ export function EditorQol(p: EditorQolProps): ReactNode {
             visible
             query={bible.query}
             notes={bible.notes}
+            bookId={bible.bookId}
             onInsert={bible.insert}
             onPeek={bible.peek}
           />

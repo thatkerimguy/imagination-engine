@@ -11,7 +11,13 @@ import { useRepoQuery } from '../store/context.tsx';
 import { listAllDocs } from '../store/folders.ts';
 import { hiddenNodeIds } from '../store/trash-model.ts';
 import { loadAllItemMeta } from '../store/item-meta.ts';
-import { recentItems, type RecentInput, type RecentItem } from './recent-items.ts';
+import {
+  filterLibraryRecent,
+  latestChapter,
+  recentItems,
+  type RecentInput,
+  type RecentItem,
+} from './recent-items.ts';
 import { isRedacted } from '../store/unlock-session.ts';
 import type { NovelRepository } from '../store/repository.ts';
 import { runAfterInteractions } from '../ui/after-interactions.ts';
@@ -94,7 +100,9 @@ async function readRecent(repo: NovelRepository): Promise<RecentItem[]> {
     kind: d.kind,
   }));
   const meta = await loadAllItemMeta(repo);
-  return recentItems({ chapters, docs, meta, isLocked: (id) => isRedacted(id, meta.get(id)) });
+  const all = recentItems({ chapters, docs, meta, isLocked: (id) => isRedacted(id, meta.get(id)) });
+  const latest = latestChapter(chapters);
+  return filterLibraryRecent(all, latest?.id ?? null, chapters.length);
 }
 
 export function RecentStrip({ testID = 'recent-strip' }: { testID?: string }): ReactNode {

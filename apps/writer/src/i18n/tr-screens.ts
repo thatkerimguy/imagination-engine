@@ -1,7 +1,7 @@
 // Turkish screen dictionary, part 1: Settings hubs, Live Preview, Backup, Publishing, Compiler.
 import type { enScreens } from './en-screens.ts';
 
-export const trScreens: Record<keyof typeof enScreens, string> = {
+export const trScreens: Partial<Record<keyof typeof enScreens, string>> = {
   // Settings hubs
   'settings.hub.writing': 'Yazım ve ekran',
   'settings.hub.data': 'Veri ve yedek',

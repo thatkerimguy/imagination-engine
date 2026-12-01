@@ -1,6 +1,6 @@
 // Hybrid block text: rendered WYSIWYG when unfocused, raw-markup multiline TextInput when focused.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, type StyleProp, type TextStyle } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Pressable, type StyleProp, type TextInput, type TextStyle } from 'react-native';
 import type { BlockStyle } from '../store/chapter-styles.ts';
 import { GrowingTextInput } from '../ui/GrowingTextInput.tsx';
 import { Txt } from '../ui/Txt.tsx';
@@ -22,6 +22,7 @@ export interface RichProseInputProps {
   onSelectionChange(sel: Selection): void;
   /** Extra text style (e.g. whisper / emphasis) applied in both states. */
   baseStyle?: StyleProp<TextStyle>;
+  inputRef?: Ref<ComponentRef<typeof TextInput>>;
   testID?: string;
 }
 
@@ -87,6 +88,7 @@ export function RichProseInput(p: RichProseInputProps): ReactNode {
   return (
     <GrowingTextInput
       {...ime}
+      ref={p.inputRef}
       // Android landscape: keep typing in the live Folio layout, never the fullscreen extract box.
       disableFullscreenUI
       minHeight={typo.lineHeight}

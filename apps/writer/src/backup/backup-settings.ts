@@ -18,7 +18,11 @@ export interface BackupSettings {
   lastSafMirrorAt?: string;
   /** Why the last mirror failed (folder revoked / unmounted); cleared on the next success. */
   lastSafMirrorError?: string;
+  /** Epoch ms when the Author dismissed the 1,000-word automatic backup prompt on Library. */
+  backupPromptDismissedAt?: number;
 }
+
+export const BACKUP_PROMPT_WORD_THRESHOLD = 1000;
 
 export const DEFAULT_BACKUP_SETTINGS: BackupSettings = { intervalHours: 24, lastBackupAt: null };
 
@@ -42,6 +46,8 @@ export async function loadBackupSettings(repo: NovelRepository): Promise<BackupS
     const err = str(s?.lastSafMirrorError);
     if (err) out.lastSafMirrorError = err;
   }
+  if (typeof s?.backupPromptDismissedAt === 'number')
+    out.backupPromptDismissedAt = s.backupPromptDismissedAt;
   return out;
 }
 
@@ -60,3 +66,9 @@ export async function saveBackupSettings(
 export const isBackupDue = (s: BackupSettings, now: number): boolean =>
   s.intervalHours > 0 &&
   (s.lastBackupAt === null || now - s.lastBackupAt >= s.intervalHours * 3_600_000);
+
+/** True when total library words exceed 1,000, no SAF backup folder is set, and not dismissed. */
+export const shouldShowBackupPrompt = (totalWords: number, s: BackupSettings): boolean =>
+  totalWords > BACKUP_PROMPT_WORD_THRESHOLD &&
+  !s.safFolderUri &&
+  s.backupPromptDismissedAt === undefined;

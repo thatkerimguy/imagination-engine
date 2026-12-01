@@ -96,7 +96,7 @@ export function stripTools(
   const out: (ToolId | 'heading' | 'mention')[] = [];
   let heading = false;
   for (const id of order) {
-    if (hidden.includes(id) || ADD_TOOLS.has(id)) continue;
+    if (id === 'tab' || hidden.includes(id) || ADD_TOOLS.has(id)) continue;
     if (isHeadingTool(id)) {
       if (!heading) out.push('heading');
       heading = true;

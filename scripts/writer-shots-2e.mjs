@@ -2,6 +2,8 @@
 // unclipped metrics ribbon, dark-theater Live Preview from a Day theme
 // surround, and Note Editor parity.
 
+import { seedNote } from './lib/writer-fixtures.mjs';
+
 /** Records the settings-haptics row's top on every frame for 1.5 s after navigation. */
 async function settingsJump(page, url) {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -59,8 +61,9 @@ export async function phase2ePass(page, { WRITER, ID, tid, shotsAt, ok, fail, ed
   await settle();
   await shot('02-appearance-material-you-picker');
 
-  // 03 Editor: ribbon scrolled to its end, last label clear of the customise button.
+  // 03 Editor: ribbon starts collapsed; expand via word pill and check label clearance.
   await editor();
+  if (!(await tid('metrics-ribbon').isVisible().catch(() => false))) await tid('stats-pill').click();
   await tid('metrics-ribbon').waitFor();
   const clip = await ribbonClearance(page);
   if (clip && clip.right <= clip.edge)
@@ -86,8 +89,11 @@ export async function phase2ePass(page, { WRITER, ID, tid, shotsAt, ok, fail, ed
   await settle(600);
   await shot('04-preview-dark-theater');
 
-  // 05 Standalone Note Editor: toolbar halves + metrics ribbon.
+  // 05 Standalone Note Editor: toolbar halves + metrics ribbon (collapsed by default).
+  await seedNote(page, 'd-fog');
   await page.goto(`${WRITER}folders/note/d-fog`);
+  await tid('stats-pill').waitFor({ timeout: 15000 });
+  if (!(await tid('metrics-ribbon').isVisible().catch(() => false))) await tid('stats-pill').click();
   await tid('metrics-ribbon').waitFor({ timeout: 15000 });
   await tid('insert-button').waitFor();
   ok('Note Editor has the metrics ribbon and the shared docked bar');

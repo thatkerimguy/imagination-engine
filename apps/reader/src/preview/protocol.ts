@@ -34,7 +34,9 @@ export type HostControl =
   /** Live tier / Calm Mode switch: engines downgrade in place, no reload (OVERHAUL-03). */
   | { type: 'tier'; tier: TierPreference; calmMode: boolean }
   /** Live Visual DNA (archetype id or 7-axis object): restyles in place, engines get onDnaChange. */
-  | { type: 'dna'; dna: unknown };
+  | { type: 'dna'; dna: unknown }
+  /** Opens the reader's Aa reading settings sheet (quality tier, theme, font size, sound). */
+  | { type: 'settings' };
 
 const TIERS: readonly TierPreference[] = ['auto', 'high', 'lite', 'reduced'];
 
@@ -61,6 +63,7 @@ export function parseHostControl(raw: unknown): HostControl | null {
   if (msg.type === 'record' && typeof msg.on === 'boolean') return { type: 'record', on: msg.on };
   if (msg.type === 'dna' && msg.dna !== undefined && msg.dna !== null)
     return { type: 'dna', dna: msg.dna };
+  if (msg.type === 'settings') return { type: 'settings' };
   if (msg.type === 'tier' && typeof msg.calmMode === 'boolean') {
     const tier = TIERS.find((t) => t === msg.tier);
     if (tier) return { type: 'tier', tier, calmMode: msg.calmMode };

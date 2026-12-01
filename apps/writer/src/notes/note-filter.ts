@@ -11,16 +11,27 @@ export const FILTER_VALUES: readonly KindFilterValue[] = [
   'folder',
 ];
 
+export type BookFilterValue = 'all' | 'general' | (string & {});
+
 interface Filterable {
   kind: 'folder' | 'doc';
   storyKind?: StoryKind | undefined;
+  bookId?: string | undefined;
 }
 
 export function filterNotes<T extends Filterable>(
   items: readonly T[],
   filter: KindFilterValue,
+  bookFilter: BookFilterValue = 'all',
 ): T[] {
-  if (filter === 'all') return [...items];
-  if (filter === 'folder') return items.filter((i) => i.kind === 'folder');
-  return items.filter((i) => i.kind === 'doc' && i.storyKind === filter);
+  const byBook =
+    bookFilter === 'all'
+      ? items
+      : items.filter((i) => {
+          if (i.kind === 'folder') return true;
+          return bookFilter === 'general' ? !i.bookId : i.bookId === bookFilter;
+        });
+  if (filter === 'all') return [...byBook];
+  if (filter === 'folder') return byBook.filter((i) => i.kind === 'folder');
+  return byBook.filter((i) => i.kind === 'doc' && i.storyKind === filter);
 }

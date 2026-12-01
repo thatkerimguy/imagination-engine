@@ -80,6 +80,7 @@ export default function ChapterEditorScreen(): ReactNode {
       {header}
       <ItemLockGate itemId={chapterId} title={chapter.title}>
         <ChapterEditor
+          novelId={novelId}
           chapter={chapter}
           draft={draft}
           onBack={back}

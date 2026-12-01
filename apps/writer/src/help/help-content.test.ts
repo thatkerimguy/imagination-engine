@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/strings-en.ts';
 import { es } from '../i18n/strings-es.ts';
 import { tr } from '../i18n/strings-tr.ts';
-import { BACKUP_CARDS, LICENSES, legalUrl, MARKUP_ROWS, WHATS_NEW_KEYS } from './help-content.ts';
+import { LICENSES, legalUrl, MARKUP_ROWS, WHATS_NEW_KEYS } from './help-content.ts';
 
 describe('legalUrl', () => {
   it('joins base and page', () => {
@@ -36,7 +36,6 @@ describe('help content is localized', () => {
   it('help-content references only existing body keys', () => {
     const used = [
       ...MARKUP_ROWS.map((r) => r.resultKey),
-      ...BACKUP_CARDS.flatMap((c) => [c.titleKey, c.bodyKey]),
       ...WHATS_NEW_KEYS,
       ...LICENSES.flatMap((l) => [l.nameKey, l.noticeKey]),
     ].filter((k): k is NonNullable<typeof k> => k !== undefined);

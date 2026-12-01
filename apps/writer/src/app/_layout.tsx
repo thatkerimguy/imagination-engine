@@ -109,7 +109,7 @@ function ThemedStack(): ReactNode {
           {/* Root tab shell: tabs switch inside RootTabsPager, never by a stack push. */}
           <Stack.Screen name="index" options={{ title: t('tab.library'), animation: 'none' }} />
           <Stack.Screen name="new-novel" options={{ title: t('nav.newNovel') }} />
-          <Stack.Screen name="settings" options={{ title: t('nav.settings') }} />
+          <Stack.Screen name="settings" options={{ title: '', animation: 'none' }} />
           <Stack.Screen name="settings-backup" options={{ title: t('settings.backupRow') }} />
           <Stack.Screen
             name="settings-publishing"
@@ -137,7 +137,7 @@ function ThemedStack(): ReactNode {
           <Stack.Screen name="folders/index" options={{ title: '', animation: 'none' }} />
           <Stack.Screen name="folders/[folderId]" options={{ title: '' }} />
           <Stack.Screen name="folders/note/[docId]" options={{ title: t('kind.note') }} />
-          <Stack.Screen name="search" options={{ title: '', animation: 'none' }} />
+          <Stack.Screen name="search" options={{ title: t('tab.search') }} />
           <Stack.Screen name="novel/[novelId]/compile" options={{ title: t('nav.compiler') }} />
           <Stack.Screen name="compile-folder" options={{ title: t('nav.compiler') }} />
           <Stack.Screen name="doctor" options={{ title: t('settings.doctor') }} />

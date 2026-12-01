@@ -17,7 +17,7 @@ describe('parentHref', () => {
     expect(parentHref('/preview', {})).toBe('/');
   });
   it('sends other screens to the shelf', () => {
-    expect(parentHref('/settings', {})).toBe('/');
+    expect(parentHref('/search', {})).toBe('/');
     expect(parentHref('/new-novel', {})).toBe('/');
   });
 });
@@ -25,7 +25,7 @@ describe('parentHref', () => {
 describe('workspace routes', () => {
   it('treats the three tab roots as roots', () => {
     expect(parentHref('/folders', {})).toBeNull();
-    expect(parentHref('/search', {})).toBeNull();
+    expect(parentHref('/settings', {})).toBeNull();
   });
   it('walks nested folders and notes back up', () => {
     expect(parentHref('/folders/f2', { parent: 'f1' })).toBe('/folders/f1');
@@ -49,7 +49,8 @@ describe('workspace routes', () => {
     expect(tabForPath('/folders')).toBe('notes');
     expect(tabForPath('/folders/f1')).toBe('notes');
     expect(tabForPath('/folders/note/d1')).toBeNull();
-    expect(tabForPath('/search')).toBe('search');
+    expect(tabForPath('/settings')).toBe('settings');
+    expect(tabForPath('/search')).toBeNull();
     expect(tabForPath('/novel/n1')).toBeNull();
   });
 });

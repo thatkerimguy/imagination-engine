@@ -1,6 +1,13 @@
 // Bookshelf row data for each active book: counts, words, accent, cover and latest edit time —
 // straight from node rows (word counts are maintained on every chapter save; no body reads).
-import type { NodeRecord, SectionLabel } from '@kn/core';
+import type { NodeRecord, NovelManifest, SectionLabel } from '@kn/core';
+import {
+  DNA_ARCHETYPES,
+  isDnaArchetypeId,
+  parseVisualDna,
+  resolveVisualDna,
+} from '@kn/core/dna';
+import { previewDna } from '../preview/protocol.ts';
 import { coverUriOf } from './covers.ts';
 import { ms, toManifest } from './node-mapping.ts';
 import type { NovelRepository } from './repository.ts';
@@ -15,11 +22,31 @@ export interface NovelSummary {
   chapterCount: number;
   /** Prose + dialogue words across every active chapter. */
   words: number;
-  /** The novel's `--accent` theme colour, when set. */
+  /** The novel's accent colour (theme `--accent` or Visual DNA accent). */
   accent?: string;
+  /** Visual DNA ground colour for typographic default covers. */
+  coverBg?: string;
+  /** Visual DNA title ink colour for typographic default covers. */
+  coverInk?: string;
   /** Cover art (`media_assets` via `nodes.cover_asset_id`), when set. */
   coverUri?: string;
   updatedAt: number;
+}
+
+function dnaCoverPalette(n: Pick<NovelManifest, 'id' | 'visualDna' | 'theme'>) {
+  const raw = previewDna(n);
+  const parsed = isDnaArchetypeId(raw) ? null : parseVisualDna(raw);
+  const dna = isDnaArchetypeId(raw)
+    ? DNA_ARCHETYPES[raw]
+    : parsed?.ok
+      ? parsed.dna
+      : DNA_ARCHETYPES['editorial-minimal'];
+  const resolved = resolveVisualDna(dna, 'dark');
+  return {
+    coverBg: resolved.tokens['--dna-page-bg'] ?? resolved.colors['--dna-bg'],
+    coverInk: resolved.colors['--dna-ink'],
+    accent: n.theme['--accent'] ?? resolved.colors['--dna-accent'],
+  };
 }
 
 export async function summarizeNovel(
@@ -41,7 +68,7 @@ export async function summarizeNovel(
     updatedAt = Math.max(updatedAt, ms(c.updatedAt));
     words += c.wordCount;
   }
-  const accent = n.theme['--accent'];
+  const dnaCover = dnaCoverPalette(n);
   const coverUri = await coverUriOf(repo, book);
   return {
     id: n.id,
@@ -52,7 +79,9 @@ export async function summarizeNovel(
     seasonCount: seasons.length,
     chapterCount: chapters.length,
     words,
-    ...(accent ? { accent } : {}),
+    accent: dnaCover.accent,
+    coverBg: dnaCover.coverBg,
+    coverInk: dnaCover.coverInk,
     ...(coverUri ? { coverUri } : {}),
     updatedAt,
   };

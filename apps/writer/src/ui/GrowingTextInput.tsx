@@ -8,14 +8,15 @@ export function GrowingTextInput({
   onContentSizeChange,
   ...props
 }: TextInputProps & { minHeight?: number; ref?: Ref<ComponentRef<typeof TextInput>> }): ReactNode {
-  const [height, setHeight] = useState(minHeight);
+  const [contentHeight, setContentHeight] = useState(0);
+  const height = Math.max(minHeight, contentHeight);
   return (
     <TextInput
       multiline
       scrollEnabled={false}
       {...props}
       onContentSizeChange={(e) => {
-        setHeight(Math.max(minHeight, Math.ceil(e.nativeEvent.contentSize.height)));
+        setContentHeight(Math.ceil(e.nativeEvent.contentSize.height));
         onContentSizeChange?.(e);
       }}
       style={[style, { height }]}

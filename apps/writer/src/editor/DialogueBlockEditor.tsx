@@ -1,10 +1,11 @@
 // Dialogue: a tracked uppercase speaker name with a 6px colour dot, the serif line beneath.
-import type { ReactNode } from 'react';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Dot } from '../ui/Page.tsx';
 import { useTheme } from '../ui/theme.tsx';
 import { type as typeScale } from '../ui/type.ts';
 import type { DialogueBlock, InlineEditorProps } from './block-types.ts';
+import { shouldExitDialogue } from './flow.ts';
 import type { RichEditorExtras } from './ProseBlockEditor.tsx';
 import { RichProseInput } from './RichProseInput.tsx';
 
@@ -27,20 +28,30 @@ export function cycleAccent(block: DialogueBlock): DialogueBlock {
 }
 
 export function DialogueBlockEditor(
-  p: InlineEditorProps<DialogueBlock> & RichEditorExtras,
+  p: InlineEditorProps<DialogueBlock> &
+    RichEditorExtras & { onExitDialogue?(id: string, cleanedText: string): void },
 ): ReactNode {
   const { colors } = useTheme();
+  const spokenRef = useRef<ComponentRef<typeof TextInput>>(null);
   const tint = p.block.accentColor ?? colors.inkSecondary;
+  const focusSpeaker = p.autoFocus && !p.block.speaker.trim();
+  const focusLine = p.autoFocus && !!p.block.speaker.trim();
   return (
     <View>
       <View style={styles.head}>
         <Dot color={tint} />
         <TextInput
           disableFullscreenUI
-          autoFocus={p.autoFocus}
+          autoFocus={focusSpeaker}
           value={p.block.speaker}
           onFocus={p.onSelect}
           onChangeText={(speaker) => p.onChange({ ...p.block, speaker })}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => {
+            p.onSelect();
+            spokenRef.current?.focus();
+          }}
           placeholder="SPEAKER"
           placeholderTextColor={colors.inkMuted}
           selectionColor={colors.accent}
@@ -50,14 +61,20 @@ export function DialogueBlockEditor(
         />
       </View>
       <RichProseInput
+        inputRef={spokenRef}
         text={p.block.text}
         blockStyle={p.blockStyle}
         focused={p.focused}
+        autoFocus={focusLine}
         placeholder="Line…"
         samsungSafeIme={p.samsungSafeIme}
         selection={p.selection}
         onFocus={p.onSelect}
-        onChangeText={(text) => p.onChange({ ...p.block, text })}
+        onChangeText={(text) => {
+          const exit = shouldExitDialogue(p.block.text, text);
+          if (exit && p.onExitDialogue) return p.onExitDialogue(p.block.id, exit.cleanedText);
+          p.onChange({ ...p.block, text });
+        }}
         onSelectionChange={p.onSelectionChange}
         testID={`dialogue-text-${p.block.id}`}
       />

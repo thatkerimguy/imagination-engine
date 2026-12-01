@@ -37,6 +37,8 @@ export interface NoteItem extends SortableItem {
   count?: number;
   /** Documents: note, character, location or lore. */
   storyKind?: StoryKind;
+  /** Book owning this note (`undefined` = General note). */
+  bookId?: string;
 }
 
 interface Level {
@@ -79,6 +81,7 @@ export function useNotesData(folderId: string | null) {
           id: d.id,
           kind: 'doc' as const,
           storyKind: d.kind,
+          ...(d.bookId ? { bookId: d.bookId } : {}),
           title: d.title,
           updatedAt: d.updatedAt,
           createdAt: d.createdAt,

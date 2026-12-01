@@ -159,4 +159,7 @@ export const enContent = {
   'studio.tabsA11y': 'Book Studio sections',
   'notes.new': 'New note',
   'notes.filter.folders': 'Folders',
+  'notes.filter.allBooks': 'All books',
+  'notes.filter.general': 'General',
+  'preview.settings': 'Reading settings',
 } as const;

@@ -6,7 +6,7 @@ import { Linking, View } from 'react-native';
 import { ShortcutsSheet } from '../editor/ShortcutsSheet.tsx';
 import { FormattingSection } from '../help/FormattingSection.tsx';
 import { GimmickGuideSection } from '../help/GimmickGuideSection.tsx';
-import { BackupSection, WhatsNewSection } from '../help/HelpSections.tsx';
+import { WhatsNewSection } from '../help/HelpSections.tsx';
 import {
   DEFAULT_LEGAL_BASE,
   legalUrl,
@@ -49,7 +49,6 @@ export default function HelpScreen(): ReactNode {
       <View style={{ gap: space.xl }}>
         <GimmickGuideSection />
         <FormattingSection onOpenShortcuts={() => setShortcuts(true)} />
-        <BackupSection />
         <WhatsNewSection />
         <View style={{ gap: space.xs }}>
           <SectionLabel>{t('help.licenses')}</SectionLabel>

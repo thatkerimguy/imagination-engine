@@ -54,7 +54,7 @@ export async function dir05Pass(page, { WRITER, packAt, tid, ok, fail, editor })
   const fresh = (await tid('backup-freshness').textContent()) ?? '';
   const parts = [
     /Not backed up yet|Backed up/.test(fresh),
-    (await tid('backup-external-folder').textContent())?.includes('survives uninstall'),
+    (await backup.getByTestId('backup-external-folder').textContent())?.includes('survives uninstall'),
     (await tid('backup-transfer-note').textContent())?.includes('Device transfer excludes'),
     trashRow.includes('Trash · 1 item'),
   ];

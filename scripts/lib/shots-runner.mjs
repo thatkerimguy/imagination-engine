@@ -19,9 +19,12 @@ export async function corePass(page, { WRITER, tid, shot, ok, fail, editor, clos
   await editor();
   for (const id of ['editor-top-bar', 'stats-pill', 'undo-button', 'redo-button', 'preview-button'])
     await tid(id).waitFor();
-  await tid('metrics-ribbon').waitFor();
-  await tid('tool-tab').waitFor();
-  ok('slim top bar, metrics strip and formatting rail (with Tab) render');
+  const ribbonHidden = !(await tid('metrics-ribbon').isVisible().catch(() => false));
+  if (ribbonHidden) ok('metrics ribbon defaults to collapsed (0 dp) on fresh chapter open');
+  else fail('metrics ribbon was expanded on fresh chapter open');
+  if ((await tid('tool-tab').count()) === 0) ok('mystery tab glyph removed from formatting bar');
+  else fail('mystery tool-tab still rendered');
+  ok('slim top bar and formatting rail render');
   await tid(`prose-text-${ID.snake}`).click();
   const snake = page.locator(`textarea[data-testid="prose-text-${ID.snake}"]`);
   await snake.waitFor();

@@ -62,13 +62,20 @@ export interface PreviewDnaMessage {
 
 export const dnaMessage = (dna: unknown): PreviewDnaMessage => ({ type: 'dna', dna });
 
+/** Opens the reader's Reading Settings (Aa) sheet from the host Preview header. */
+export interface PreviewSettingsMessage {
+  type: 'settings';
+}
+export const settingsMessage = (): PreviewSettingsMessage => ({ type: 'settings' });
+
 export type PreviewHostMessage =
   | PreviewLoadMessage
   | PreviewDnaMessage
   | PreviewLifecycleMessage
   | PreviewA11yMessage
   | PreviewRecordMessage
-  | PreviewTierMessage;
+  | PreviewTierMessage
+  | PreviewSettingsMessage;
 
 export const recordMessage = (on: boolean): PreviewRecordMessage => ({ type: 'record', on });
 

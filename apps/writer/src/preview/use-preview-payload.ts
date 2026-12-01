@@ -18,6 +18,8 @@ export interface PreviewPayload {
   htmlError: string | null;
   url: string | null;
   readerUrl: string;
+  /** Chapter title shown in the Preview top chrome. */
+  chapterTitle: string;
   /** `at` overrides the start block (the last reported reading position, after a remount). */
   build(tier: PreviewTier, at?: string): PreviewLoadMessage;
   /** True when the chapter came from the open editor rather than storage. */
@@ -80,6 +82,7 @@ export function usePreviewPayload(
           htmlError,
           url: settings.previewMode === 'custom-url' ? previewUrl(settings.readerUrl) : null,
           readerUrl: settings.readerUrl,
+          chapterTitle: chapter.title,
           fromLiveDraft: !!live,
           build: (tier, at) => {
             const start = at && chapter.blocks.some((b) => b.id === at) ? at : startBlockId;

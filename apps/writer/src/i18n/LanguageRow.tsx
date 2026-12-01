@@ -8,7 +8,7 @@ import { space } from '../ui/tokens.ts';
 import { useI18n } from './I18nProvider.tsx';
 import type { LanguageSetting } from './i18n.ts';
 
-export function LanguageRow(): ReactNode {
+export function LanguageRow({ bare = false }: { bare?: boolean } = {}): ReactNode {
   const { t, setting, setLanguage } = useI18n();
   const options: readonly SegmentOption<LanguageSetting>[] = [
     { value: 'system', label: t('settings.language.system'), testID: 'settings-language-system' },
@@ -16,8 +16,8 @@ export function LanguageRow(): ReactNode {
     { value: 'tr', label: t('settings.language.tr'), testID: 'settings-language-tr' },
     { value: 'es', label: t('settings.language.es'), testID: 'settings-language-es' },
   ];
-  return (
-    <CardGroup testID="card-language">
+  const inner = (
+    <View>
       <ListRow
         icon="globe"
         title={t('settings.language')}
@@ -34,6 +34,7 @@ export function LanguageRow(): ReactNode {
           testID="settings-language-control"
         />
       </View>
-    </CardGroup>
+    </View>
   );
+  return bare ? inner : <CardGroup testID="card-language">{inner}</CardGroup>;
 }

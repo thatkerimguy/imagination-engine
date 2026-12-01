@@ -33,6 +33,7 @@ import { useEditorCore } from './use-unified-editing.ts';
 import { UnifiedBlocks } from './UnifiedBlocks.tsx';
 
 export interface ChapterEditorProps {
+  novelId?: string;
   chapter: ChapterDocument;
   draft: ChapterDraft;
   onBack(): void;
@@ -66,7 +67,7 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
   const [refOpen, setRefOpen] = useState(false);
   const [reading, setReading] = useState(false);
   const [teaserOpen, setTeaserOpen] = useState(false);
-  const bible = useStoryBible(f, chapter.blocks, a.selectedId, draft.update);
+  const bible = useStoryBible(f, chapter.blocks, a.selectedId, draft.update, p.novelId);
   const pane = refOpen && cls === 'expanded';
   const metrics = useLiveMetrics(chapter.blocks);
   const dock = useKeyboardDock();

@@ -102,7 +102,8 @@ export function parentHref(
     ].includes(parts[0] ?? '')
   )
     return routes.appSettings;
-  if (parts[0] === 'search') return null;
+  if (parts[0] === 'settings' && parts.length === 1) return null;
+  if (parts[0] === 'search') return routes.shelf;
   if (parts[0] === 'folders') {
     if (parts.length === 1) return null;
     const folder = one('folder');
@@ -116,11 +117,11 @@ export function parentHref(
   return routes.shelf;
 }
 
-/** The three root tabs (Library · Notes · Search) and which tab owns a path. */
+/** The three root tabs (Library · Notes · Settings) and which tab owns a path. */
 export const TAB_ROOTS = [
   { key: 'library', href: routes.shelf, label: 'Library', icon: 'book' },
   { key: 'notes', href: routes.notes, label: 'Notes', icon: 'folder' },
-  { key: 'search', href: routes.search, label: 'Search', icon: 'search' },
+  { key: 'settings', href: routes.appSettings, label: 'Settings', icon: 'settings' },
 ] as const;
 
 export type TabKey = (typeof TAB_ROOTS)[number]['key'];
@@ -129,7 +130,7 @@ export type TabKey = (typeof TAB_ROOTS)[number]['key'];
 export function tabForPath(pathname: string): TabKey | null {
   const parts = pathname.split('/').filter(Boolean);
   if (parts.length === 0) return 'library';
-  if (parts[0] === 'search' && parts.length === 1) return 'search';
+  if (parts[0] === 'settings' && parts.length === 1) return 'settings';
   if (parts[0] === 'folders' && parts[1] !== 'note' && parts.length <= 2) return 'notes';
   return null;
 }

@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { shareJson } from '../export/share-json';
 import { RecentStrip } from '../components/RecentStrip.tsx';
+import { BackupPromptBanner } from './BackupPromptBanner.tsx';
 import { ContinueCard } from './ContinueCard.tsx';
 import { Fab } from '../components/Fab.tsx';
 import { NovelCard } from './NovelCard.tsx';
@@ -53,7 +54,13 @@ export function LibraryView(): ReactNode {
     setView(next);
     void saveSettings(repo, { libraryView: next });
   };
-  const columns = view === 'grid' ? Math.max(GRID_COLUMNS, gridColumns(cls)) : gridColumns(cls);
+  const singleBook = novels?.length === 1;
+  const totalWords = (novels ?? []).reduce((sum, n) => sum + n.words, 0);
+  const columns = singleBook
+    ? 1
+    : view === 'grid'
+      ? Math.max(GRID_COLUMNS, gridColumns(cls))
+      : gridColumns(cls);
   const cover = Math.min(
     MAX_COVER,
     Math.floor((Math.min(winWidth, 960) - 2 * space.gutter) / columns - 2 * space.sm),
@@ -110,17 +117,21 @@ export function LibraryView(): ReactNode {
             title: '',
             headerRight: () => (
               <View style={{ flexDirection: 'row' }}>
+                {!singleBook ? (
+                  <IconBtn
+                    icon={view === 'grid' ? 'list' : 'grid'}
+                    accessibilityLabel={t(
+                      view === 'grid' ? 'library.viewList' : 'library.viewGrid',
+                    )}
+                    onPress={toggleView}
+                    testID="library-view-toggle"
+                  />
+                ) : null}
                 <IconBtn
-                  icon={view === 'grid' ? 'list' : 'grid'}
-                  accessibilityLabel={t(view === 'grid' ? 'library.viewList' : 'library.viewGrid')}
-                  onPress={toggleView}
-                  testID="library-view-toggle"
-                />
-                <IconBtn
-                  icon="settings"
-                  accessibilityLabel={t('nav.settings')}
-                  onPress={() => router.push(routes.appSettings)}
-                  testID="open-settings"
+                  icon="search"
+                  accessibilityLabel={t('tab.search')}
+                  onPress={() => router.push(routes.search)}
+                  testID="open-search"
                 />
               </View>
             ),
@@ -130,6 +141,7 @@ export function LibraryView(): ReactNode {
           {t('library.title')}
         </Txt>
         <ContinueCard />
+        <BackupPromptBanner totalWords={totalWords} />
         <RecentStrip />
         {note ? (
           <Txt
@@ -171,7 +183,7 @@ export function LibraryView(): ReactNode {
               onSettings: () => router.push(routes.novelSettings(n.id)),
               onDelete: () => void remove(n.id, n.title),
             };
-            return view === 'grid' ? (
+            return !singleBook && view === 'grid' ? (
               <NovelTile
                 key={n.id}
                 novel={n}
@@ -180,7 +192,7 @@ export function LibraryView(): ReactNode {
                 onOpen={open}
               />
             ) : (
-              <NovelCard key={n.id} novel={n} onOpen={open} {...on} />
+              <NovelCard key={n.id} novel={n} featured={singleBook} onOpen={open} {...on} />
             );
           })}
         </Grid>

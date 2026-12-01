@@ -78,6 +78,8 @@ export function startPreview(v: ViewContext): void {
     const control = parseHostControl(event.data);
     if (control?.type === 'lifecycle') return dispatchLifecycle(control.state === 'active');
     if (control?.type === 'record') return setRecordMode(control.on);
+    if (control?.type === 'settings')
+      return void import('../views/settings.ts').then((m) => m.openSettings(v.audio));
     if (control?.type === 'tier') {
       // Live: v2 engines downgrade / upgrade in place; the next remount keeps the choice.
       calm = control.calmMode;

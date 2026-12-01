@@ -14,6 +14,7 @@ export interface StoryBiblePopoverProps {
   visible: boolean;
   query: string;
   notes: readonly MentionNote[];
+  bookId?: string;
   onInsert(note: MentionNote): void;
   onPeek(note: MentionNote): void;
   limit?: number;
@@ -22,7 +23,7 @@ export interface StoryBiblePopoverProps {
 export function StoryBiblePopover(p: StoryBiblePopoverProps): ReactNode {
   const s = useStyles();
   if (!p.visible) return null;
-  const hits = matchNotes(p.notes, p.query, p.limit ?? 6);
+  const hits = matchNotes(p.notes, p.query, p.limit ?? 6, p.bookId);
   return (
     <View style={s.box} testID="story-bible-popover">
       {hits.length === 0 ? (

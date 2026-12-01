@@ -1,24 +1,22 @@
 // Shared plumbing of both RootTabsPager builds (native UI-thread and web): the three root pages,
-// lazy mounting (tabs mount on first visit, no idle warm-up), Android back unwinding (Notes / Search →
-// Library → exit) and the page row markup with its accessibility hiding.
+// lazy mounting (tabs mount on first visit, no idle warm-up), Android back unwinding (Notes /
+// Settings → Library → exit) and the page row markup with its accessibility hiding.
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { LibraryView } from '../library/LibraryView.tsx';
 import { NotesWorkspace } from '../notes/NotesWorkspace.tsx';
-import { SearchView } from '../search/SearchView.tsx';
+import { SettingsView } from '../settings/SettingsView.tsx';
 import { PageActiveContext } from '../ui/ScreenOptions.tsx';
 import { useBackIntercept } from '../ui/use-back-intercept.ts';
 import { initialMounted, withMounted } from './pager-mount.ts';
 import { setRootTab } from './root-tab.ts';
 import { clampIndex, rootBackTarget } from './tab-pager-math.ts';
 
-export const SEARCH_TAB = 2;
-
 // Created once: React reuses identical elements, so switching tabs never re-renders the pages.
 const PAGES: readonly ReactNode[] = [
   <LibraryView key="library" />,
   <NotesWorkspace key="notes" folderId={null} />,
-  <SearchView key="search" />,
+  <SettingsView key="settings" />,
 ];
 
 /** Which pages are mounted, plus `mountAround(i)` for the tabs a drag may reveal. */

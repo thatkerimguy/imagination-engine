@@ -48,6 +48,8 @@ export interface RichSurfaceProps {
   onSelectionChange(sel: Selection): void;
   onFocus(): void;
   onBlur?(): void;
+  /** Fires on Backspace inside an empty prose run so a preceding attachment can be deleted/selected. */
+  onBackspaceAtStart?(): void;
   onActiveFormatsChange?(formats: ActiveFormats): void;
   onHandle?(handle: RichSurfaceHandle | null): void;
 }

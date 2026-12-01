@@ -22,7 +22,7 @@ export async function previewPass(page, base, { ok, fail, shot }) {
         chapter.title = headline;
         chapter.status = 'draft';
         chapter.blocks.find((b) => b.kind === 'dialogue').text = line;
-        if (mutate === 'invalid') chapter.blocks[2].text = '';
+        if (mutate === 'invalid') chapter.title = '';
         const dialogue = chapter.blocks.find((b) => b.kind === 'dialogue');
         const extra = start ? { startBlockId: dialogue.id, tier: 'auto' } : { tier: 'lite' };
         window.postMessage({ type: 'kn-preview-load', novel, season, chapter, ...extra }, '*');

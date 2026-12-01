@@ -48,7 +48,7 @@ const serverFetch =
 async function seed() {
   const adapter = createMemoryDatabase();
   const repo = new NovelRepository(adapter, () => 5);
-  const novel = await repo.createNovel({ title: 'Tide', author: 'Me', sectionLabel: 'Season' });
+  const novel = await repo.createNovel({ title: 'Tide', author: 'Me', sectionLabel: 'Part' });
   const season = (await repo.listSeasons(novel.id))[0]!;
   const base = (await repo.listChapters(novel.id, season.id))[0]!;
   const make = (

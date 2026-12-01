@@ -34,8 +34,11 @@ export function NovelTile({
       >
         <BookCoverThumb
           title={novel.title}
+          author={novel.author}
           width={width}
           {...(novel.accent ? { accent: novel.accent } : {})}
+          {...(novel.coverBg ? { coverBg: novel.coverBg } : {})}
+          {...(novel.coverInk ? { coverInk: novel.coverInk } : {})}
           {...(novel.coverUri ? { coverUri: novel.coverUri } : {})}
         />
         <Txt variant="bodyStrong" numberOfLines={2}>

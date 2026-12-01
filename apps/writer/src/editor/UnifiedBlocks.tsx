@@ -10,6 +10,7 @@ import { newBlockId } from '../store/ids.ts';
 import { BlockStrip } from './BlockStrip.tsx';
 import { BlockView, type BlockViewProps } from './BlockView.tsx';
 import type { ProseBlock } from './block-types.ts';
+import { isBridgingEmptyRun } from './flow.ts';
 import type { Selection } from './inline-edit.ts';
 import { ProseRun, type RunSegment } from './ProseRun.tsx';
 import { blocksToSegments, type EditorSegment } from './prose-runs.ts';
@@ -20,6 +21,7 @@ type RowHandlers = Pick<
   | 'onSelect'
   | 'onChange'
   | 'onOpenGimmick'
+  | 'onExitDialogue'
   | 'onToggleBeat'
   | 'onMove'
   | 'onDelete'
@@ -31,12 +33,13 @@ export interface UnifiedBlocksProps extends RowHandlers {
   selectedId: string | null;
   focusId: string | null;
   styles: ChapterStyles;
-  /** Interactive Studio shows cue cards; Classic Novel and notes keep them hidden (not dropped). */
+  /** Shows cue cards for chapters; notes keep cues hidden (not dropped). */
   includeCues: boolean;
   samsungSafeIme?: boolean;
   forcedSelection(blockId: string): Selection | undefined;
   onLayout(id: string, y: number): void;
   onRunChange(run: RunSegment, markdown: string): void;
+  onBackspaceAtStart?(run: RunSegment): void;
   tools: SurfaceTools;
 }
 
@@ -80,11 +83,19 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
   );
   tools.setRuns(runs);
 
-  return segments.map((seg) => {
+  return segments.map((seg, idx) => {
     if (seg.kind === 'prose-run') {
       const forcedBlockId = seg.blockIds.find((id) => p.forcedSelection(id));
       const selected = p.selectedId && seg.blockIds.includes(p.selectedId) ? p.selectedId : null;
       const block = selected ? blocks.find((b) => b.id === selected) : undefined;
+      const isTrailing = idx === segments.length - 1;
+      const isTrailingCanvas = isTrailing && (blank || (idx > 0 && seg.markdown === ''));
+      const fillHeight = blank
+        ? Math.round(height * 0.6)
+        : isTrailingCanvas
+          ? Math.round(height * 0.45)
+          : undefined;
+      const bridging = isBridgingEmptyRun(segments, idx);
       return (
         <View
           key={seg.id}
@@ -94,13 +105,15 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
             run={seg}
             selectedId={selected}
             autoFocus={blank || seg.blockIds.some((id) => id === p.focusId)}
-            fillHeight={blank ? Math.round(height * 0.6) : undefined}
+            fillHeight={fillHeight}
+            bridging={bridging}
             samsungSafeIme={p.samsungSafeIme}
             forcedBlockId={forcedBlockId}
             forcedSel={forcedBlockId ? p.forcedSelection(forcedBlockId) : undefined}
             onRunChange={p.onRunChange}
             onSelect={p.onSelect}
             onSelectionChange={p.onSelectionChange}
+            onBackspaceAtStart={p.onBackspaceAtStart}
             onHandle={tools.onHandle}
             onFocusRun={tools.onFocusRun}
             onActiveFormats={tools.onActiveFormats}
@@ -131,6 +144,7 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
         onSelect={p.onSelect}
         onChange={p.onChange}
         onOpenGimmick={p.onOpenGimmick}
+        onExitDialogue={p.onExitDialogue}
         onToggleBeat={p.onToggleBeat}
         onMove={p.onMove}
         onDelete={p.onDelete}

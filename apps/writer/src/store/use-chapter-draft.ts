@@ -13,6 +13,7 @@ import {
   undo as undoHistory,
   type History,
 } from '../editor/history.ts';
+import { normalizeFlow } from '../editor/flow.ts';
 import { createAutosaver, type Autosaver, type SaveStatus } from './autosave.ts';
 import {
   applyRawText,
@@ -95,7 +96,9 @@ export function useChapterDraft(
       ([c, styles]) => {
         if (!live) return;
         if (!c) return setError(new Error('Chapter not found'));
-        const h = createHistory<DraftState>({ chapter: applyRawText(c, styles), styles });
+        const raw = applyRawText(c, styles);
+        const chapter = { ...raw, blocks: normalizeFlow(raw.blocks) };
+        const h = createHistory<DraftState>({ chapter, styles });
         latest.current = h;
         setLiveDraft(key, h.present.chapter);
         setHistory(h);

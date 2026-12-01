@@ -21,6 +21,8 @@ export interface ProseRunProps {
   autoFocus: boolean;
   /** Empty canvas: the surface fills this height so a tap anywhere focuses it. */
   fillHeight?: number;
+  /** Empty prose between two attachments collapses to a compact 28 dp tap-slot unless focused. */
+  bridging?: boolean;
   samsungSafeIme?: boolean;
   /** Forced selection of one of the run's blocks, in that block's coordinates. */
   forcedBlockId?: string;
@@ -28,6 +30,7 @@ export interface ProseRunProps {
   onRunChange(run: RunSegment, markdown: string): void;
   onSelect(blockId: string): void;
   onSelectionChange?(blockId: string, sel: Selection): void;
+  onBackspaceAtStart?(run: RunSegment): void;
   onHandle(runId: string, handle: RichSurfaceHandle | null): void;
   onFocusRun(runId: string): void;
   onActiveFormats(formats: ActiveFormats): void;
@@ -98,8 +101,9 @@ function ProseRunImpl(p: ProseRunProps): ReactNode {
     [run.markdown, typo],
   );
   const inRun = p.selectedId !== null && run.blockIds.includes(p.selectedId);
+  const compactBridge = !!p.bridging && !inRun;
   return (
-    <View style={styles.run} testID={`run-${run.id}`}>
+    <View style={compactBridge ? styles.bridge : styles.run} testID={`run-${run.id}`}>
       {inRun ? (
         <View style={[styles.rail, { backgroundColor: colors.accent }]} pointerEvents="none" />
       ) : null}
@@ -107,15 +111,16 @@ function ProseRunImpl(p: ProseRunProps): ReactNode {
         value={run.markdown}
         rest={rest}
         {...(forced ? { selection: forced } : null)}
-        placeholder={t('editor.writeHere')}
+        placeholder={compactBridge ? '' : t('editor.writeHere')}
         autoFocus={p.autoFocus}
         samsungSafeIme={p.samsungSafeIme}
-        minHeight={p.fillHeight ?? typo.lineHeight}
+        minHeight={compactBridge ? 28 : (p.fillHeight ?? typo.lineHeight)}
         textStyle={blockTextStyle(undefined, typo)}
         testID={`prose-text-${run.id}`}
         onChangeText={(md) => p.onRunChange(run, md)}
         onSelectionChange={report}
         onFocus={() => p.onFocusRun(run.id)}
+        onBackspaceAtStart={() => p.onBackspaceAtStart?.(run)}
         onActiveFormatsChange={p.onActiveFormats}
         onHandle={(h) => p.onHandle(run.id, h)}
       />
@@ -138,5 +143,6 @@ export const ProseRun = memo(ProseRunImpl, (a, b) => {
 
 const styles = StyleSheet.create({
   run: { paddingVertical: 6 },
+  bridge: { paddingVertical: 0 },
   rail: { position: 'absolute', left: -9, top: 6, bottom: 6, width: 2, borderRadius: 1 },
 });

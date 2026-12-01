@@ -1,8 +1,7 @@
 import type { DnaArchetypeId } from '@kn/core/dna';
 import type { QualityTier } from '@kn/core/renderer';
-import type { ChapterDocument, ModuleBlock, NovelManifest, SeasonManifest } from '@kn/core/guard';
+import type { ChapterDocument, CueBlock, NovelManifest, SeasonManifest } from '@kn/core/guard';
 import { h } from '../dom.ts';
-import { showCurtain } from '../curtain.ts';
 import { loadChapter, loadNovel, loadSeason, novelUrl } from '../data.ts';
 import { getPrefs, soundAllowed, type TierPreference } from '../prefs.ts';
 import { inPreviewMode, reportEndpoint } from '../report-endpoint.ts';
@@ -62,19 +61,43 @@ export async function readingView(v: ViewContext, route: ReadRoute): Promise<Cle
   );
 }
 
+function blueprintEngine(
+  block: CueBlock,
+  blueprints?: Record<string, unknown>,
+): string | null {
+  const bp = blueprints?.[block.blueprintId];
+  if (bp && typeof bp === 'object' && 'engine' in bp && typeof bp.engine === 'string')
+    return bp.engine;
+  return null;
+}
+
+/** True if the chapter uses any audio-bed, audio-stinger, or scene audioPreset. */
+export function chapterHasAudio(chapter: ChapterDocument): boolean {
+  if (chapter.atmosphere?.audioPreset) return true;
+  for (const b of chapter.blocks) {
+    if (b.kind === 'scene-break' && b.atmosphere?.audioPreset) return true;
+    if (b.kind !== 'cue') continue;
+    const engine = blueprintEngine(b, chapter.blueprints);
+    if (engine === 'audio-bed' || engine === 'audio-stinger') return true;
+    if (engine === null && (typeof b.props.scene === 'string' || typeof b.props.foley === 'string'))
+      return true;
+  }
+  return false;
+}
+
+/** True for tap-to-reveal / tap-triggered cues that should not block passive cues below. */
+export function isInteractiveCue(block: CueBlock, blueprints?: Record<string, unknown>): boolean {
+  const engine = blueprintEngine(block, blueprints);
+  if (engine === 'tactile-reveal') return true;
+  return block.props.trigger === 'tap';
+}
+
 /** Renders and paces one chapter from in-memory data (shared by reading and writer preview). */
 export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptions): Cleanup {
   const { novel, season, chapter } = data;
   const preview = opts.preview;
   applyTheme(v.main, novel.theme, season.accentColor);
-  const enabled = new Set(novel.enabledModules);
-  const blocks = chapter.blocks.filter((b) => {
-    // v2 cues (props.blueprintId) are data, always allowed; v1 cues still need enabledModules.
-    if (b.kind !== 'module' || typeof b.props.blueprintId === 'string' || enabled.has(b.moduleId))
-      return true;
-    console.warn(`[reader] ${b.moduleId} is not enabled for ${novel.id}; skipping block ${b.id}`);
-    return false;
-  });
+  const blocks = chapter.blocks;
   const elements = blocks.map(renderBlock);
   const endpoint = reportEndpoint();
   let closeReport: (() => void) | null = null;
@@ -140,7 +163,8 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
     elements,
     tier,
     restoreIndex: restoreAt > 0 ? restoreAt : null,
-    createHost: (block: ModuleBlock, el, t) =>
+    isInteractive: (block) => isInteractiveCue(block, chapter.blueprints),
+    createHost: (block: CueBlock, el, t) =>
       createBlockHost(block, el, t, {
         audio: v.audio,
         resolveAsset: (path) => novelUrl(novel.id, path),
@@ -159,13 +183,18 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
   });
 
   let disposed = false;
-  const curtain =
-    preview && !preview.curtain
-      ? Promise.resolve()
-      : showCurtain(document.body, chapter.title, `${novel.title} · ${season.title}`, (sound) => {
-          v.audio.unlock(sound && soundAllowed(getPrefs()));
-          preview?.onAudioUnlocked();
-        });
+  const needsCurtain =
+    chapterHasAudio(chapter) && !v.audio.unlocked && !(preview && !preview.curtain);
+  const curtain = needsCurtain
+    ? import('../curtain.ts').then((m) =>
+        disposed
+          ? undefined
+          : m.showCurtain(document.body, chapter.title, `${novel.title} · ${season.title}`, (sound) => {
+              v.audio.unlock(sound && soundAllowed(getPrefs()));
+              preview?.onAudioUnlocked();
+            }),
+      )
+    : Promise.resolve();
   void curtain.then(() => {
     if (!disposed) void pacer.start();
   });

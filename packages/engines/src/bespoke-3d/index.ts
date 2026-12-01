@@ -102,7 +102,13 @@ export const bespoke3dEngine: GimmickEngine = {
     const result = el('p', { class: cls(ID, 'result'), 'aria-live': 'polite' });
     const head = el('p', { class: cls(ID, 'cap') }, caption);
     if (spectacle === 'zippo-lighter') head.prepend(flameSvg());
-    body.append(head, go, tray, result);
+    // Frame 0 resting inline plaque: never render an empty box before or during a roll.
+    const restingFaces = Array.from({ length: count }, (_, i) => fixed?.[i] ?? ((i % 6) + 1));
+    if (dice) faces.replaceChildren(...restingFaces.map((v) => dieSvg(v, material, 28)));
+    else if (spectacle === 'zippo-lighter') faces.replaceChildren(flameSvg());
+    else if (beat) drawStill(ctx, tray, beat);
+    root.dataset.state = 'resting';
+    body.append(head, go, tray, faces, result);
 
     let running: Running | null = null;
     let landed = false;
@@ -113,13 +119,13 @@ export const bespoke3dEngine: GimmickEngine = {
       if (landed || destroyed) return;
       landed = true;
       go.hidden = true;
-      // Settled vector faces sit on the plaque whenever no tumble is left in the tray.
-      if (dice && tray.childElementCount === 0) {
-        faces.replaceChildren(...vals.map((v) => dieSvg(v, material, 28)));
-        result.before(faces);
+      if (dice) {
+        if (tray.childElementCount === 0) faces.replaceChildren(...vals.map((v) => dieSvg(v, material, 28)));
+        else faces.replaceChildren();
       }
       result.replaceChildren(...settle(vals));
       root.dataset.state = 'done';
+      root.dataset.settled = 'true';
     };
     /** Calm path: everything in flight stops now; the static plaque is the whole beat. */
     const calm = (): void => {

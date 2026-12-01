@@ -54,6 +54,16 @@ describe('matchNotes', () => {
     expect(matchNotes(notes, '', 2)).toHaveLength(2);
     expect(matchNotes(notes, 'zzz')).toEqual([]);
   });
+  it('scopes to active book first, then General notes, never cross-contaminating other books', () => {
+    const multi = [
+      { id: 'g1', title: 'Alpha General' },
+      { id: 'b1', title: 'Zed Book One', bookId: 'book-1' },
+      { id: 'b2', title: 'Alpha Book Two', bookId: 'book-2' },
+      { id: 'b1b', title: 'Amber Book One', bookId: 'book-1' },
+    ];
+    expect(matchNotes(multi, '', 8, 'book-1').map((n) => n.id)).toEqual(['b1b', 'b1', 'g1']);
+    expect(matchNotes(multi, 'a', 8, 'book-1').map((n) => n.id)).toEqual(['b1b', 'g1']);
+  });
 });
 
 describe('extractMentions', () => {

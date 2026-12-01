@@ -8,7 +8,6 @@ import { PublishSheet } from '../../../publish/PublishSheet.tsx';
 import { PopoverMenu } from '../../../ui/PopoverMenu.tsx';
 import { View } from 'react-native';
 import { shareJson } from '../../../export/share-json';
-import { GimmickLine } from '../../../library/GimmickLine.tsx';
 import { isFlatOutline } from '../../../library/outline-model.ts';
 import { SeasonSection } from '../../../library/SeasonSection.tsx';
 import { routes } from '../../../routes.ts';
@@ -30,7 +29,6 @@ import { IconBtn } from '../../../ui/IconBtn.tsx';
 import { EmptyState, Page } from '../../../ui/Page.tsx';
 import { Txt } from '../../../ui/Txt.tsx';
 import { space } from '../../../ui/tokens.ts';
-import { workspaceCapabilities } from '../../../workspace/mode-policy.ts';
 
 export default function OutlineScreen(): ReactNode {
   const { novelId } = useLocalSearchParams<{ novelId: string }>();
@@ -74,7 +72,6 @@ export default function OutlineScreen(): ReactNode {
     });
 
   const novel = data?.novel;
-  const caps = workspaceCapabilities(data?.workspaceMode ?? 'prose');
   return (
     <Page>
       <Stack.Screen
@@ -82,14 +79,12 @@ export default function OutlineScreen(): ReactNode {
           title: '',
           headerRight: () => (
             <View style={{ flexDirection: 'row' }}>
-              {caps.webPublish ? (
-                <IconBtn
-                  icon="upload-cloud"
-                  accessibilityLabel="Publish to web"
-                  onPress={() => setPublishOpen(true)}
-                  testID="outline-publish"
-                />
-              ) : null}
+              <IconBtn
+                icon="upload-cloud"
+                accessibilityLabel="Publish to web"
+                onPress={() => setPublishOpen(true)}
+                testID="outline-publish"
+              />
               <IconBtn
                 icon="settings"
                 accessibilityLabel="Novel settings"
@@ -100,16 +95,12 @@ export default function OutlineScreen(): ReactNode {
                 accessibilityLabel="Book options"
                 testID="outline-menu"
                 items={[
-                  ...(caps.webPublish
-                    ? [
-                        {
-                          label: 'Publish to web…',
-                          icon: 'upload-cloud' as const,
-                          onPress: () => setPublishOpen(true),
-                          testID: 'outline-menu-publish',
-                        },
-                      ]
-                    : []),
+                  {
+                    label: 'Publish to web…',
+                    icon: 'upload-cloud',
+                    onPress: () => setPublishOpen(true),
+                    testID: 'outline-menu-publish',
+                  },
                   {
                     label: 'Compile & Export Book',
                     icon: 'printer',
@@ -156,12 +147,6 @@ export default function OutlineScreen(): ReactNode {
             <Txt variant="body" color="inkSecondary" style={{ fontStyle: 'italic' }}>
               {novel.subtitle}
             </Txt>
-          ) : null}
-          {caps.modulesSettings ? (
-            <GimmickLine
-              enabled={novel.enabledModules}
-              onPress={() => router.push(routes.novelSettings(novelId))}
-            />
           ) : null}
         </View>
       ) : null}
@@ -236,11 +221,11 @@ export default function OutlineScreen(): ReactNode {
       <TeaserSheet
         visible={teaserOpen}
         novelId={novelId}
-        recordMode={caps.recordMode}
+        recordMode
         onClose={() => setTeaserOpen(false)}
       />
       <PublishSheet
-        visible={publishOpen && caps.webPublish}
+        visible={publishOpen}
         novelId={novelId}
         onClose={() => setPublishOpen(false)}
       />

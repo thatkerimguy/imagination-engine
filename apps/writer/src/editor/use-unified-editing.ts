@@ -1,10 +1,13 @@
-// Mode-aware wiring shared by ChapterEditor and NoteEditor: capability flags, toolbar tools the
-// mode hides, prose-run edits (coalesced in undo history like typing) and native-surface routing.
-import { useCallback, useMemo } from 'react';
-import type { Block } from '@kn/core';
+// Unified editing wiring shared by ChapterEditor and NoteEditor: prose-run edits (coalesced in
+// undo history like typing), `---` auto scene-break splits, native-surface routing, and note-only
+// cue suppression.
+import { useCallback, useMemo, useRef } from 'react';
+import type { Block, SceneBreakBlock } from '@kn/core';
+import { createBlock } from '../store/chapter-ops.ts';
 import type { ChapterDraft } from '../store/use-chapter-draft.ts';
 import type { ToolId } from '../store/writer-prefs.ts';
-import { workspaceCapabilities, type EditorMode } from '../workspace/mode-policy.ts';
+import { detectAutoSceneBreak, normalizeFlow, splitRunAtRule } from './flow.ts';
+import type { Selection } from './inline-edit.ts';
 import type { RunSegment } from './ProseRun.tsx';
 import { applyRunEdit } from './prose-runs.ts';
 import { useEditorActions } from './use-editor-actions.ts';
@@ -12,55 +15,76 @@ import { useFormatActions } from './use-format-actions.ts';
 import { useSurfaceTools } from './use-surface-tools.ts';
 
 export function useUnifiedEditing(input: {
-  mode: EditorMode;
+  isNote?: boolean;
   update: ChapterDraft['update'];
   hiddenTools: readonly ToolId[];
   selectedId: string | null;
   onTool(id: ToolId): void;
   active: Partial<Record<ToolId, boolean>>;
+  onFocusProse(blockId: string, sel?: Selection): void;
 }) {
-  const { mode, update } = input;
-  const caps = workspaceCapabilities(mode);
-  const hiddenTools = useMemo<ToolId[]>(() => {
-    const extra: ToolId[] = [];
-    if (!caps.cues) extra.push('addGimmick');
-    if (!caps.dialogue) extra.push('addDialogue');
-    return [...input.hiddenTools, ...extra];
-  }, [input.hiddenTools, caps.cues, caps.dialogue]);
+  const { isNote = false, update, onFocusProse } = input;
+  const hiddenTools = useMemo<ToolId[]>(
+    () => (isNote ? [...input.hiddenTools, 'addGimmick'] : [...input.hiddenTools]),
+    [input.hiddenTools, isNote],
+  );
   const onRunChange = useCallback(
-    (run: RunSegment, markdown: string) =>
+    (run: RunSegment, markdown: string) => {
+      const rule = detectAutoSceneBreak(run.markdown, markdown);
+      if (rule) {
+        const sceneBreak = createBlock('scene-break') as SceneBreakBlock;
+        let nextProseId = '';
+        update(
+          (c) => {
+            const res = splitRunAtRule(c.blocks, run, rule.before, rule.after, sceneBreak);
+            nextProseId = res.afterProseId;
+            return { ...c, blocks: res.blocks };
+          },
+          { kind: 'boundary' },
+        );
+        if (nextProseId) onFocusProse(nextProseId, { start: 0, end: 0 });
+        return;
+      }
       update(
         (c) => ({
           ...c,
-          blocks: c.blocks.some((b) => run.blockIds.includes(b.id))
-            ? applyRunEdit(c.blocks, run, markdown)
-            : // The empty canvas' first keystroke: the stand-in run becomes a real prose block.
-              markdown === ''
-              ? c.blocks
-              : [...c.blocks, { id: run.id, kind: 'prose' as const, text: markdown }],
+          blocks: normalizeFlow(
+            c.blocks.some((b) => run.blockIds.includes(b.id))
+              ? applyRunEdit(c.blocks, run, markdown)
+              : markdown === ''
+                ? c.blocks
+                : [...c.blocks, { id: run.id, kind: 'prose' as const, text: markdown }],
+          ),
         }),
         { kind: 'typing', blockId: run.id },
-      ),
-    [update],
+      );
+    },
+    [update, onFocusProse],
   );
   const surface = useSurfaceTools({
     selectedId: input.selectedId,
     onTool: input.onTool,
     active: input.active,
   });
-  return { caps, hiddenTools, onRunChange, ...surface };
+  return { includeCues: !isNote, hiddenTools, onRunChange, ...surface };
 }
 
 /** Block actions + format actions + unified-editing wiring, as both editors need them. */
 export function useEditorCore(i: {
   blocks: readonly Block[];
   draft: ChapterDraft;
-  mode: EditorMode;
+  isNote?: boolean;
   hiddenTools: readonly ToolId[];
   defaultAlign: 'left' | 'center' | 'right';
 }) {
   const { draft } = i;
-  const a = useEditorActions(draft.update);
+  const caretRef = useRef<{ blockId: string; sel: Selection } | null>(null);
+  const focusSurfaceRef = useRef<(blockId: string, sel?: Selection) => void>(() => undefined);
+  const a = useEditorActions(draft.update, {
+    blocks: i.blocks,
+    getCaret: () => caretRef.current,
+    focusProse: (blockId, sel) => focusSurfaceRef.current(blockId, sel),
+  });
   const f = useFormatActions({
     blocks: i.blocks,
     styles: draft.styles,
@@ -70,13 +94,19 @@ export function useEditorCore(i: {
     updateStyles: draft.updateStyles,
     pick: a.pick,
   });
+  caretRef.current = f.selection;
   const u = useUnifiedEditing({
-    mode: i.mode,
+    isNote: i.isNote,
     update: draft.update,
     hiddenTools: i.hiddenTools,
     selectedId: a.selectedId,
     onTool: f.onTool,
     active: f.active,
+    onFocusProse: a.focusAfter,
   });
+  focusSurfaceRef.current = (blockId, sel) => {
+    if (sel) f.forceSelection(blockId, sel);
+    u.focusBlock(blockId);
+  };
   return { a, f, u };
 }

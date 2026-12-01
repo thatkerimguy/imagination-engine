@@ -1,8 +1,8 @@
 // 9:16 teaser card model (pure): pull-quote extraction, presets and the shared font-size layout
 // that the native view and the web canvas both use so they render identically.
 import type { Block } from '@kn/core';
+import { starterBlueprint } from '@kn/engines/blueprints';
 import { stripInlineMarkup } from '../editor/inline-markup.ts';
-import { getWriterModule } from '../modules/registry.ts';
 
 export const TEASER_SIZE = { width: 1080, height: 1920 } as const;
 export const MAX_QUOTE_CHARS = 280;
@@ -119,11 +119,11 @@ export function extractQuoteCandidates(blocks: readonly Block[], max = MAX_CANDI
     .map((c) => c.text);
 }
 
-/** Name of the first gimmick module used in the chapter, for the optional badge. */
+/** Name of the first cue used in the chapter, for the optional badge. */
 export function gimmickBadge(blocks: readonly Block[]): string | undefined {
   for (const b of blocks) {
-    if (b.kind !== 'module') continue;
-    const name = getWriterModule(b.moduleId)?.meta.name;
+    if (b.kind !== 'cue') continue;
+    const name = starterBlueprint(b.blueprintId)?.name;
     if (name) return name;
   }
   return undefined;

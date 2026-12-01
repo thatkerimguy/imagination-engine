@@ -108,9 +108,9 @@ export async function dir06aPass(page, { WRITER, packAt, tid, ok, fail }) {
     .catch(() => undefined);
   await touchDrag(page, cdp, [300, y], [120, y]);
   await page.waitForTimeout(600);
-  if ((await selected(tid, 'search')) && (await pageX(tid, 2)) === 0)
-    ok('Notes → Search swipe settles on Search');
-  else fail('swipe did not settle on Search');
+  if ((await selected(tid, 'settings')) && (await pageX(tid, 2)) === 0)
+    ok('Notes → Settings swipe settles on Settings');
+  else fail('swipe did not settle on Settings');
   await tid('tab-library').click();
   await page.waitForTimeout(600);
   if ((await pageX(tid, 0)) === 0 && (await selected(tid, 'library')))
@@ -121,12 +121,12 @@ export async function dir06aPass(page, { WRITER, packAt, tid, ok, fail }) {
   else fail(`tab switching changed the route to ${path()}`);
 
   // Deep links focus their tab inside the pager.
-  await page.goto(`${WRITER}search`);
-  await tid('search-field').waitFor({ timeout: 15000 });
+  await page.goto(`${WRITER}settings`);
+  await tid('settings-root').waitFor({ timeout: 15000 });
   await page.waitForTimeout(500);
-  if (path() === '/' && (await selected(tid, 'search')) && (await pageX(tid, 2)) === 0)
-    ok('/search deep link settles on `/` with Search focused');
-  else fail(`/search deep link: path ${path()}`);
+  if (path() === '/' && (await selected(tid, 'settings')) && (await pageX(tid, 2)) === 0)
+    ok('/settings deep link settles on `/` with Settings focused and tab bar visible');
+  else fail(`/settings deep link: path ${path()}`);
   await page.goto(`${WRITER}folders`);
   await tid('notes-sort').waitFor({ timeout: 15000 });
   await page.waitForTimeout(500);

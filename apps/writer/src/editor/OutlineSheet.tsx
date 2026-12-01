@@ -1,17 +1,15 @@
 // Chapter outline: headings, scene breaks and gimmick blocks; one tap jumps and closes.
 import type { Block } from '@kn/core';
+import { starterBlueprint } from '@kn/engines/blueprints';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { engineGlyph } from '../gimmicks/engine-look.ts';
-import { isV2Cue } from '../gimmicks/cue.ts';
-import { moduleOutlineLabel } from '../modules/registry.ts';
 import type { ChapterStyles } from '../store/chapter-styles.ts';
 import { Glyph, type GlyphName } from '../ui/Glyph.tsx';
 import { Press } from '../ui/Press.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space, TOUCH } from '../ui/tokens.ts';
-import { gimmickGlyph } from './gimmick-look.ts';
 import { stripInlineMarkup } from './inline-markup.ts';
 
 export interface OutlineSheetProps {
@@ -39,12 +37,12 @@ export function outlineEntries(blocks: readonly Block[], styles: ChapterStyles):
     } else if (b.kind === 'scene-break') {
       const label = [b.label, b.timestamp].filter(Boolean).join(' · ') || 'Scene break';
       out.push({ id: b.id, label, icon: 'minus', level: 1 });
-    } else if (b.kind === 'module') {
-      const label = moduleOutlineLabel(b.moduleId, b.props);
+    } else if (b.kind === 'cue') {
+      const bp = starterBlueprint(b.blueprintId);
       out.push({
         id: b.id,
-        label,
-        icon: isV2Cue(b.props) ? engineGlyph(b.moduleId) : gimmickGlyph(b.moduleId),
+        label: bp?.name ?? b.blueprintId,
+        icon: engineGlyph(bp?.engine ?? b.blueprintId),
         level: 1,
       });
     }

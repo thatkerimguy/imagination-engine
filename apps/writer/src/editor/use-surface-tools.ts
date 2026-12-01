@@ -28,13 +28,44 @@ export function useSurfaceTools(input: {
 }) {
   const handles = useRef(new Map<string, RichSurfaceHandle>());
   const runs = useRef<readonly RunSegment[]>([]);
+  const pendingFocus = useRef<string | null>(null);
   const [focusedRun, setFocusedRun] = useState<string | null>(null);
   const [formats, setFormats] = useState<ActiveFormats>(NO_FORMATS);
 
+  const tryFocusBlock = useCallback((blockId: string): boolean => {
+    const target = runs.current.find((r) => r.blockIds.includes(blockId));
+    const h = target ? handles.current.get(target.id) : handles.current.get(blockId);
+    if (!h) return false;
+    h.focus();
+    return true;
+  }, []);
+
+  const focusBlock = useCallback(
+    (blockId: string) => {
+      if (tryFocusBlock(blockId)) {
+        pendingFocus.current = null;
+      } else {
+        pendingFocus.current = blockId;
+      }
+    },
+    [tryFocusBlock],
+  );
+
   const tools: SurfaceTools = {
     onHandle: useCallback((runId: string, h: RichSurfaceHandle | null) => {
-      if (h) handles.current.set(runId, h);
-      else handles.current.delete(runId);
+      if (h) {
+        handles.current.set(runId, h);
+        const want = pendingFocus.current;
+        if (want) {
+          const target = runs.current.find((r) => r.id === runId);
+          if (runId === want || target?.blockIds.includes(want)) {
+            pendingFocus.current = null;
+            h.focus();
+          }
+        }
+      } else {
+        handles.current.delete(runId);
+      }
     }, []),
     onFocusRun: useCallback((runId: string) => setFocusedRun(runId), []),
     onActiveFormats: useCallback((f: ActiveFormats) => setFormats(f), []),
@@ -52,5 +83,5 @@ export function useSurfaceTools(input: {
     input.onTool(id);
   };
   const active = native ? { ...input.active, ...formats, strike: formats.strike } : input.active;
-  return { tools, onTool, active };
+  return { tools, onTool, active, focusBlock };
 }

@@ -2,7 +2,7 @@
 // Turkish nouns do not pluralize after numerals, so `.one` and `.other` are identical.
 import type { enCore } from './en-core.ts';
 
-export const trCore: Record<keyof typeof enCore, string> = {
+export const trCore: Partial<Record<keyof typeof enCore, string>> = {
   // Navigation
   'tab.library': 'Kitaplık',
   'tab.notes': 'Notlar',

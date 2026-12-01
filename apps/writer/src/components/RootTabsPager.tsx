@@ -23,7 +23,7 @@ import { usesRail } from '../ui/layout-class.ts';
 import { useLayoutClass } from '../ui/use-layout-class.ts';
 import { useReduceMotion } from '../ui/use-reduce-motion.ts';
 import { useTheme } from '../ui/theme.tsx';
-import { PagerPages, SEARCH_TAB, usePagerShell } from './pager-shell.tsx';
+import { PagerPages, usePagerShell } from './pager-shell.tsx';
 import {
   innerHorizontalTouched,
   resetInnerHorizontal,
@@ -77,7 +77,7 @@ export function RootTabsPager(): ReactNode {
     else if (x.value !== target) x.value = withSpring(target, SPRING);
     if (left === index) return;
     resetHeaderScrolled();
-    if (left === SEARCH_TAB) Keyboard.dismiss();
+    Keyboard.dismiss();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- shared values + stable setters
   }, [index, width]);
 

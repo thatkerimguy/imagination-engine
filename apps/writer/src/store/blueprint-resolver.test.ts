@@ -1,6 +1,6 @@
 // Custom pack blueprints: prepareChapter inlines the full blueprint JSON from the SQLite catalog,
 // and every exporter renders the cue through that inlined copy.
-import type { ChapterDocument, ModuleBlock } from '@kn/core';
+import type { ChapterDocument, CueBlock } from '@kn/core';
 import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import { starterBlueprint } from '@kn/engines/blueprints';
 import { describe, expect, it } from 'vitest';
@@ -27,12 +27,12 @@ const custom: GimmickBlueprint = {
     epubXhtml: '<p>EPUB-PACK {{title}}</p>',
   },
 };
-const cue: ModuleBlock = {
+const cue: CueBlock = {
   id: ID,
-  kind: 'module',
-  moduleId: custom.engine,
-  moduleVersion: 1,
-  props: { blueprintId: custom.id, ...custom.defaultProps, title: 'Hello' },
+  kind: 'cue',
+  blueprintId: custom.id,
+  version: 1,
+  props: { ...custom.defaultProps, title: 'Hello' },
 };
 const draft: ChapterDocument = {
   id: 'c1',
@@ -61,7 +61,7 @@ describe('prepareChapter blueprint inlining', () => {
   it('inlines starters by default and the full catalog blueprint when resolved', async () => {
     const starter = prepareChapter({
       ...draft,
-      blocks: [{ ...cue, props: { blueprintId: seed.id, ...seed.defaultProps } }],
+      blocks: [{ ...cue, blueprintId: seed.id, props: { ...seed.defaultProps } }],
     });
     expect(starter.ok && Object.keys(starter.chapter.blueprints ?? {})).toEqual([seed.id]);
     const chapter = await prepared();

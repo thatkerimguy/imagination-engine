@@ -49,10 +49,12 @@ export function flattenBlocks(
   for (const b of blocks) {
     const style = styles[b.id];
     if (b.kind === 'prose') {
+      const text = style?.raw ?? b.text;
+      if (text.trim() === '') continue;
       const italic = b.style === 'whisper' || b.style === 'emphasis';
       out.push({
         type: 'p',
-        text: style?.raw ?? b.text,
+        text,
         ...layout(style),
         ...(italic ? { italic } : {}),
       });

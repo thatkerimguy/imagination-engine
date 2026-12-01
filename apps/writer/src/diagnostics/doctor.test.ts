@@ -13,7 +13,7 @@ const prose = (text = 'Hello lighthouse') => ({ id: ulid(), kind: 'prose' as con
 async function workspace(root = '') {
   const db = createMemoryDatabase();
   const repo = new NovelRepository(db, () => NOW, root);
-  const novel = await repo.createNovel({ title: 'Tide', author: 'Me', sectionLabel: 'Season' });
+  const novel = await repo.createNovel({ title: 'Tide', author: 'Me', sectionLabel: 'Part' });
   const season = (await repo.listSeasons(novel.id))[0]!;
   const chapter = (await repo.listChapters(novel.id, season.id))[0]!;
   await repo.saveChapter(novel.id, { ...chapter, blocks: [prose()] });
@@ -98,15 +98,15 @@ describe('scanWorkspace', () => {
     expect(await db.getSetting(`meta/item/${chapter.id}`)).not.toBeNull();
   });
 
-  it('detects invalid bodies, unknown modules and bad module props', async () => {
+  it('detects invalid bodies, unknown cues and bad cue props', async () => {
     const { db, repo, chapter } = await workspace();
     const body = (await db.getBody(chapter.id))!;
     const node = (await db.getNode(chapter.id))!;
-    const mod = (moduleId: string, props: unknown) => ({
+    const cue = (blueprintId: string, props: unknown) => ({
       id: ulid(),
-      kind: 'module',
-      moduleId,
-      moduleVersion: 1,
+      kind: 'cue',
+      blueprintId,
+      version: 1,
       props,
     });
     const put = (blocks: string) => db.putNodes([{ node, body: { ...body, blocksJson: blocks } }]);
@@ -116,11 +116,10 @@ describe('scanWorkspace', () => {
     );
     await put(JSON.stringify([{ id: 'nope', kind: 'prose', text: 'x' }]));
     expect(find(await scanWorkspace(repo), 'invalid-body')).toBeDefined();
-    await put(JSON.stringify([mod('no-such-module', {})]));
+    await put(JSON.stringify([cue('no-such-cue', {})]));
     expect(find(await scanWorkspace(repo), 'unknown-module')?.ref).toBeDefined();
-    const getModule = () => ({ validate: () => ({ ok: false, errors: ['bad'] }) });
-    await put(JSON.stringify([mod('x-y', {})]));
-    expect(find(await scanWorkspace(repo, { getModule }), 'bad-props')?.detail).toContain('bad');
+    await put(JSON.stringify([cue('dice-throw-3d', { count: 99 })]));
+    expect(find(await scanWorkspace(repo), 'bad-props')?.detail).toContain('3D Dice');
   });
 
   it('detects a misplaced chapter', async () => {

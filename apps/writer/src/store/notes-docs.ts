@@ -38,6 +38,7 @@ async function writeDoc(repo: NovelRepository, d: DocRecord, position: number, c
   const node: NodeRecord = {
     ...folderNode(d.id, d.parentFolderId, d.title, position, createdAt),
     kind: d.kind,
+    bookId: d.bookId ?? null,
     coverAssetId: prev?.coverAssetId ?? null,
     locked: prev?.locked ?? false,
     deletedAt: prev?.deletedAt ?? null,
@@ -60,7 +61,7 @@ async function writeDoc(repo: NovelRepository, d: DocRecord, position: number, c
 export async function createDoc(
   repo: NovelRepository,
   parentFolderId: string | null,
-  init: { title?: string; blocks?: NoteBlock[]; kind?: StoryKind } = {},
+  init: { title?: string; blocks?: NoteBlock[]; kind?: StoryKind; bookId?: string } = {},
   now = Date.now(),
 ): Promise<DocRecord> {
   const blocks = init.blocks ?? [];
@@ -68,6 +69,7 @@ export async function createDoc(
   const doc: DocRecord = {
     id: newSlugId(),
     kind: init.kind ?? 'note',
+    ...(init.bookId ? { bookId: init.bookId } : {}),
     parentFolderId,
     title: named || fallbackTitle(blocks),
     ...(named ? {} : { autoTitle: true }),
@@ -88,7 +90,7 @@ export async function createDoc(
 export async function saveDoc(
   repo: NovelRepository,
   id: string,
-  patch: Partial<Pick<DocRecord, 'title' | 'blocks' | 'parentFolderId'>>,
+  patch: Partial<Pick<DocRecord, 'title' | 'blocks' | 'parentFolderId' | 'bookId'>>,
 ): Promise<DocRecord> {
   const n = await nodeOf(repo, id, 'note');
   if (!n) throw new NotFoundError(`Document ${id}`);
@@ -97,9 +99,11 @@ export async function saveDoc(
   const named = patch.title !== undefined ? patch.title.trim() : d.autoTitle ? '' : d.title;
   const parentFolderId =
     patch.parentFolderId !== undefined ? patch.parentFolderId : d.parentFolderId;
+  const bookId = patch.bookId !== undefined ? patch.bookId : d.bookId;
   const next: DocRecord = {
     id: d.id,
     kind: d.kind,
+    ...(bookId ? { bookId } : {}),
     parentFolderId,
     createdAt: d.createdAt,
     blocks,

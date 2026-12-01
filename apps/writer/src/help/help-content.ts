@@ -18,25 +18,6 @@ export const MARKUP_ROWS: readonly { syntax: string; resultKey: StringKey }[] = 
 
 export const MARKUP_NOTE_KEY: StringKey = 'help.body.markupNote';
 
-export const BACKUP_CARDS: readonly HelpCard[] = [
-  {
-    icon: 'hard-drive',
-    titleKey: 'help.body.backup.folder.title',
-    bodyKey: 'help.body.backup.folder.body',
-  },
-  {
-    icon: 'trash-2',
-    titleKey: 'help.body.backup.trash.title',
-    bodyKey: 'help.body.backup.trash.body',
-  },
-  {
-    icon: 'book-open',
-    titleKey: 'help.body.backup.epub.title',
-    bodyKey: 'help.body.backup.epub.body',
-  },
-  { icon: 'globe', titleKey: 'help.body.backup.web.title', bodyKey: 'help.body.backup.web.body' },
-];
-
 export const WHATS_NEW_KEYS: readonly StringKey[] = [
   'help.body.new.1',
   'help.body.new.2',

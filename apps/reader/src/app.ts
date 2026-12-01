@@ -1,11 +1,8 @@
 import { h } from './dom.ts';
 import { parseRoute, routeHref, type Route } from './router.ts';
 import { createAudioBus } from './runtime/audio-bus.ts';
-import { readingView } from './views/reading.ts';
-import { openSettings } from './views/settings.ts';
 import { errorView, type Cleanup, type ViewContext } from './views/shared.ts';
 import { shelfView } from './views/shelf.ts';
-import { chaptersView, seasonsView } from './views/toc.ts';
 
 export function startApp(): void {
   const back = h('span', { class: 'kn-back-slot' });
@@ -22,7 +19,7 @@ export function startApp(): void {
         type: 'button',
         class: 'kn-settings-btn',
         'aria-label': 'Reading settings',
-        onClick: () => openSettings(audio),
+        onClick: () => void import('./views/settings.ts').then((m) => m.openSettings(audio)),
       },
       'Aa',
     ),
@@ -75,9 +72,11 @@ export function startApp(): void {
     try {
       let result: Cleanup | null = null;
       if (route.view === 'shelf') await shelfView(ctx);
-      else if (route.view === 'seasons') await seasonsView(ctx, route.novel);
-      else if (route.view === 'chapters') await chaptersView(ctx, route.novel, route.season);
-      else result = await readingView(ctx, route);
+      else if (route.view === 'seasons')
+        await (await import('./views/toc.ts')).seasonsView(ctx, route.novel);
+      else if (route.view === 'chapters')
+        await (await import('./views/toc.ts')).chaptersView(ctx, route.novel, route.season);
+      else result = await (await import('./views/reading.ts')).readingView(ctx, route);
       if (mine !== generation) result?.();
       else cleanup = result;
     } catch (err) {

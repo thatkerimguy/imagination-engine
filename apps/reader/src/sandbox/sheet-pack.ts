@@ -74,7 +74,7 @@ window.__knLoadPackSheet = async (pack, dnaId, theme) => {
     );
     hosts.push(
       new BlueprintHost(
-        { moduleId: 'kn-blueprint', moduleVersion: bp.version, props: { blueprintId: bp.id } },
+        { blueprintId: bp.id, version: bp.version, props: {} },
         slot,
         tier,
         { audio, resolveAsset: (p) => p, dnaRoot: cell, visualDna: dna, blueprints: inline },

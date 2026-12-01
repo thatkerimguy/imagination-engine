@@ -49,8 +49,7 @@ export const artifactDocEngine: GimmickEngine = {
     const pages =
       layout === 'manifest-ledger' || layout === 'program-folio' ? [] : readPages(props);
     const pager = pages.length ? buildPager(pages, ctx, root, paras) : null;
-    const sections: Array<Node | null> = [
-      layout === 'dossier' ? folderTab(refNo) : null,
+    const content: Array<Node | null> = [
       layout === 'diary' ? deckle(true) : null,
       // In-flow grid header: the stamp reserves its own column, so it can never sit on the title.
       el(
@@ -73,10 +72,16 @@ export const artifactDocEngine: GimmickEngine = {
       el('div', { class: c('meta') }, ...propList(props, 'meta').map((m) => el('span', {}, m))),
       paras,
     ];
-    if (pager) sections.push(pager);
-    if (signature) sections.push(el('p', { class: c('sig') }, signature));
-    if (layout === 'diary') sections.push(deckle(false));
-    body.append(...sections.filter((n): n is Node => n !== null));
+    if (pager) content.push(pager);
+    if (signature) content.push(el('p', { class: c('sig') }, signature));
+    if (layout === 'diary') content.push(deckle(false));
+    const nodes = content.filter((n): n is Node => n !== null);
+    if (layout === 'dossier') {
+      // In-flow folder tab directly above the bordered paper sheet so their borders fuse cleanly.
+      body.append(folderTab(refNo), el('div', { class: c('sheet') }, ...nodes));
+    } else {
+      body.append(...nodes);
+    }
     return createBeat(
       ctx,
       root,

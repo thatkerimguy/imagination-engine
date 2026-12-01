@@ -47,7 +47,7 @@ interface Saved {
 
 const BOUNDARY: EditKind = { kind: 'boundary' };
 const EMPTY_STYLES: ChapterDraft['styles'] = {};
-const isNoteBlock = (b: ChapterDocument['blocks'][number]): b is NoteBlock => b.kind !== 'module';
+const isNoteBlock = (b: ChapterDocument['blocks'][number]): b is NoteBlock => b.kind !== 'cue';
 
 export function useNoteDraft(docId: string): NoteDraft {
   const repo = useRepository();

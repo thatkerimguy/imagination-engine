@@ -11,7 +11,7 @@ import { Glyph } from '../ui/Glyph.tsx';
 import { MIN_TOUCH } from '../ui/a11y.ts';
 import { Press } from '../ui/Press.tsx';
 import { Txt } from '../ui/Txt.tsx';
-import { radius, space } from '../ui/tokens.ts';
+import { space } from '../ui/tokens.ts';
 import { useTheme } from '../ui/theme.tsx';
 import { BlueprintSilhouette } from './BlueprintSilhouette.tsx';
 import type { BookVisualDna } from '@kn/core/dna';
@@ -59,16 +59,6 @@ function BlueprintCardImpl(p: BlueprintCardProps): ReactNode {
             <Txt variant="caption" color="inkMuted" numberOfLines={1} style={styles.engine}>
               {t(`engine.${bp.engine}` as StringKey)}
             </Txt>
-            {bp.tier === 'pro' ? (
-              <View
-                style={[styles.pro, { backgroundColor: colors.accentSoft }]}
-                testID={`blueprint-pro-${bp.id}`}
-              >
-                <Txt variant="caption" color="accent" numberOfLines={1}>
-                  {t('catalog.pro').toUpperCase()}
-                </Txt>
-              </View>
-            ) : null}
           </View>
         </View>
       </Press>
@@ -112,6 +102,5 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0, gap: 2 },
   badges: { flexDirection: 'row', gap: space.xs, alignItems: 'center' },
   engine: { flexShrink: 1 },
-  pro: { paddingHorizontal: space.xs, borderRadius: radius.pill },
   star: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
 });

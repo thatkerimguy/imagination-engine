@@ -47,7 +47,7 @@ const cell = (id: string, dna: DnaArchetypeId): HTMLElement => {
   const root = h('div', { class: 'sb-cell kn-main' }, h('p', {}, id), slot);
   hosts.push(
     new BlueprintHost(
-      { moduleId: 'kn-blueprint', moduleVersion: 1, props: { blueprintId: id } },
+      { blueprintId: id, version: 1, props: {} },
       slot,
       tier,
       { audio, resolveAsset: (p) => p, dnaRoot: root, visualDna: dna, blueprints: inline },

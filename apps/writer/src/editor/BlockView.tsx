@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { BlockStyle } from '../store/chapter-styles.ts';
 import { isBlockComplete } from '../store/sanitize.ts';
 import { Glyph } from '../ui/Glyph.tsx';
+import { IconBtn } from '../ui/IconBtn.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { useTheme } from '../ui/theme.tsx';
 import { BlockStrip, type BlockActionHandlers } from './BlockStrip.tsx';
@@ -24,6 +25,7 @@ export interface BlockViewProps extends BlockActionHandlers {
   onSelect(id: string): void;
   onChange(block: Block): void;
   onOpenGimmick(id: string): void;
+  onExitDialogue?(id: string, cleanedText: string): void;
   blockStyle?: BlockStyle;
   samsungSafeIme?: boolean;
   selection?: Selection;
@@ -61,6 +63,7 @@ function Body(p: BlockViewProps): ReactNode {
           {...rich}
           onChange={p.onChange}
           onSelect={select}
+          onExitDialogue={p.onExitDialogue}
         />
       );
     case 'scene-break':
@@ -73,10 +76,8 @@ function Body(p: BlockViewProps): ReactNode {
           onSelect={select}
         />
       );
-    case 'module':
-      return (
-        <GimmickPill block={block} onOpen={() => p.onOpenGimmick(block.id)} onDelete={p.onDelete} />
-      );
+    case 'cue':
+      return <GimmickPill block={block} onOpen={() => p.onOpenGimmick(block.id)} />;
   }
 }
 
@@ -90,11 +91,23 @@ function BlockViewImpl(p: BlockViewProps): ReactNode {
       testID={`block-${block.id}`}
       style={styles.block}
     >
-      {p.selected && block.kind !== 'module' ? (
+      {p.selected && block.kind !== 'cue' ? (
         <View style={[styles.rail, { backgroundColor: rail }]} pointerEvents="none" />
       ) : null}
+      {p.selected && block.kind !== 'prose' ? (
+        <View style={styles.inlineClose}>
+          <IconBtn
+            icon="x"
+            box={28}
+            size={14}
+            accessibilityLabel="Remove attachment"
+            testID={`block-delete-inline-${block.id}`}
+            onPress={() => p.onDelete(block.id)}
+          />
+        </View>
+      ) : null}
       <Body {...p} />
-      {block.beatStop && !p.selected && block.kind !== 'module' ? (
+      {block.beatStop && !p.selected && block.kind !== 'cue' ? (
         <View style={styles.hint}>
           <Glyph name="pause" size={11} color="inkMuted" />
           <Txt variant="caption" color="inkMuted">
@@ -102,14 +115,14 @@ function BlockViewImpl(p: BlockViewProps): ReactNode {
           </Txt>
         </View>
       ) : null}
-      {isBlockComplete(block) ? null : (
+      {block.kind !== 'prose' && !isBlockComplete(block) ? (
         <View style={styles.hint}>
           <Glyph name="edit-3" size={12} color="warm" />
           <Txt variant="caption" color="warm">
             Not saved until filled in
           </Txt>
         </View>
-      )}
+      ) : null}
       {p.selected ? (
         <BlockStrip
           block={block}
@@ -130,5 +143,6 @@ const styles = StyleSheet.create({
   block: { paddingVertical: 6, gap: 4 },
   /** Sits in the page gutter (margins are >= 12dp), so prose never shifts when focus moves. */
   rail: { position: 'absolute', left: -9, top: 6, bottom: 6, width: 2, borderRadius: 1 },
+  inlineClose: { position: 'absolute', top: 4, right: 0, zIndex: 2 },
   hint: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

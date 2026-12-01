@@ -20,10 +20,13 @@ opacity:.85;pointer-events:none;transform-origin:center;transform:rotate(-6deg) 
 font-family:var(--dna-font-diegetic,monospace);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.68rem}
 .kn-e-artifact-doc[data-state=idle]:not([data-tier=reduced]) .kn-e-artifact-doc__stamp{opacity:0;transform:rotate(-6deg) scale(1.4)}
 .kn-e-artifact-doc[data-tier=lite] .kn-e-artifact-doc__stamp{transition:opacity .25s linear;transform:rotate(-6deg)}
-.kn-e-artifact-doc--dossier{padding-top:22px;margin-top:calc(1.4em + 24px);border-top-left-radius:0}
-.kn-e-artifact-doc__tab{position:absolute;top:-47px;left:-19px;height:24px;display:flex;align-items:center;gap:6px;padding:0 12px;
+.kn-e-artifact-doc--dossier{padding:0;border:none;background:transparent;background-image:none;box-shadow:none}
+.kn-e-artifact-doc__tab{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;margin-bottom:-1px;position:relative;z-index:2;
 border:1px solid var(--dna-border-strong);border-bottom:none;border-radius:4px 10px 0 0;background:var(--dna-paper-bg,var(--dna-surface-alt));
 font-family:var(--dna-font-diegetic,monospace);font-size:.7em;letter-spacing:.12em;color:var(--dna-ink);max-width:70%;overflow:hidden;white-space:nowrap}
+.kn-e-artifact-doc__sheet{position:relative;z-index:1;padding:18px;border:1px solid var(--dna-border-strong);
+border-radius:0 var(--dna-radius,6px) var(--dna-radius,6px) var(--dna-radius,6px);
+background-color:var(--dna-paper-bg,var(--dna-surface));background-image:var(--kn-e-tile,none);background-size:128px 128px}
 .kn-e-artifact-doc--dossier .kn-e-artifact-doc__ref{display:none}
 .kn-e-artifact-doc--dossier .kn-e-artifact-doc__meta{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--dna-ink);
 border-bottom:1px solid var(--dna-border);padding:6px 0}

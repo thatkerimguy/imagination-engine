@@ -70,7 +70,7 @@ export const xmlVoid = (html: string): string =>
   );
 
 function blockXhtml(b: Block, s: BookSection, opts: ExportOptions, showTitle: boolean): string {
-  if (b.kind === 'module' && opts.gimmickMode === 'transcript') {
+  if (b.kind === 'cue' && opts.gimmickMode === 'transcript') {
     const r = renderCue(b, 'epubXhtml', s.blueprints);
     if (r?.text) return xmlVoid(r.text);
   }

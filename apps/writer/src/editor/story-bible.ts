@@ -8,6 +8,8 @@ export interface MentionNote {
   title: string;
   folderPath?: string;
   kind?: StoryKind;
+  /** Book owning this note (`undefined` = General note visible in every book). */
+  bookId?: string;
 }
 
 export interface ActiveMention {
@@ -39,23 +41,50 @@ export function activeMention(text: string, cursor: number): ActiveMention | nul
   return { trigger: useWiki ? '[[' : '@', query, start, end: cursor };
 }
 
-/** Case-insensitive title match; prefix matches first, then substring, each A-Z. */
+/** Keeps notes belonging to `activeBookId` plus General notes (`bookId === undefined`). */
+export function scopeNotesForBook<T extends MentionNote>(
+  notes: readonly T[],
+  activeBookId?: string,
+): T[] {
+  if (!activeBookId) return [...notes];
+  return notes.filter((n) => !n.bookId || n.bookId === activeBookId);
+}
+
+/**
+ * Case-insensitive title match; active-book notes rank before General notes,
+ * prefix matches before substring, each A-Z. Never returns another book's notes.
+ */
 export function matchNotes<T extends MentionNote>(
   notes: readonly T[],
   query: string,
   limit = 8,
+  activeBookId?: string,
 ): T[] {
+  const scoped = scopeNotesForBook(notes, activeBookId);
   const q = query.trim().toLowerCase();
-  const byTitle = (a: T, b: T): number => a.title.localeCompare(b.title);
-  if (!q) return [...notes].sort(byTitle).slice(0, limit);
-  const prefix: T[] = [];
-  const inner: T[] = [];
-  for (const n of notes) {
-    const t = n.title.toLowerCase();
-    if (t.startsWith(q)) prefix.push(n);
-    else if (t.includes(q)) inner.push(n);
-  }
-  return [...prefix.sort(byTitle), ...inner.sort(byTitle)].slice(0, limit);
+  const byScopeAndTitle = (a: T, b: T): number => {
+    if (activeBookId) {
+      const aOwn = a.bookId === activeBookId ? 0 : 1;
+      const bOwn = b.bookId === activeBookId ? 0 : 1;
+      if (aOwn !== bOwn) return aOwn - bOwn;
+    }
+    return a.title.localeCompare(b.title);
+  };
+  if (!q) return scoped.sort(byScopeAndTitle).slice(0, limit);
+  const rank = (list: T[]): T[] => {
+    const prefix: T[] = [];
+    const inner: T[] = [];
+    for (const n of list) {
+      const t = n.title.toLowerCase();
+      if (t.startsWith(q)) prefix.push(n);
+      else if (t.includes(q)) inner.push(n);
+    }
+    return [...prefix.sort((a, b) => a.title.localeCompare(b.title)), ...inner.sort((a, b) => a.title.localeCompare(b.title))];
+  };
+  if (!activeBookId) return rank(scoped).slice(0, limit);
+  const own = scoped.filter((n) => n.bookId === activeBookId);
+  const general = scoped.filter((n) => !n.bookId);
+  return [...rank(own), ...rank(general)].slice(0, limit);
 }
 
 const blockTexts = (blocks: readonly Block[]): string[] =>

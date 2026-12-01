@@ -2,15 +2,15 @@
 // for folders and notes, and the sheets behind the per-item ⋯ menu.
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
-import { RecentStrip } from '../components/RecentStrip.tsx';
 import { ItemMetaSheet } from '../components/ItemMetaSheet.tsx';
 import { folderHref, routes } from '../routes.ts';
 import { useRepoQuery, useRepository } from '../store/context.tsx';
 import { createDoc, createFolder, listAllFolders } from '../store/folders.ts';
 import { SORT_LABELS, type SortMode } from '../store/item-meta.ts';
 import { IconBtn } from '../ui/IconBtn.tsx';
+import { Press } from '../ui/Press.tsx';
 import { ScreenOptions } from '../ui/ScreenOptions.tsx';
 import { pickAndImport } from '../import/pick-import.ts';
 import { Grid } from '../ui/Grid.tsx';
@@ -18,10 +18,11 @@ import { gridColumns } from '../ui/layout-class.ts';
 import { useLayoutClass } from '../ui/use-layout-class.ts';
 import { EmptyState, Page } from '../ui/Page.tsx';
 import { PopoverMenu } from '../ui/PopoverMenu.tsx';
+import { useTheme } from '../ui/theme.tsx';
 import { Txt } from '../ui/Txt.tsx';
-import { space } from '../ui/tokens.ts';
+import { radius, space } from '../ui/tokens.ts';
 import { KindFilter, type KindFilterValue } from './KindFilter.tsx';
-import { filterNotes } from './note-filter.ts';
+import { filterNotes, type BookFilterValue } from './note-filter.ts';
 import { Fab } from '../components/Fab.tsx';
 import { Breadcrumbs } from './Breadcrumbs.tsx';
 import { MoveSheet } from './MoveSheet.tsx';
@@ -36,15 +37,18 @@ const SORTS = Object.keys(SORT_LABELS) as SortMode[];
 
 export function NotesWorkspace({ folderId }: { folderId: string | null }): ReactNode {
   const repo = useRepository();
+  const { colors } = useTheme();
   const { t } = useI18n();
   const data = useNotesData(folderId);
   const allFolders = useRepoQuery('notes-all-folders', listAllFolders);
+  const novels = useRepoQuery('notes-books', (r) => r.listNovels());
   const menu = useItemMenu();
   const promote = usePromote();
   const [newFolder, setNewFolder] = useState(false);
   const [filter, setFilter] = useState<KindFilterValue>('all');
+  const [bookFilter, setBookFilter] = useState<BookFilterValue>('all');
   const { items: all = [], meta, crumbs = [], folder, sort = 'date-edited' } = data.data ?? {};
-  const items = filterNotes(all, filter);
+  const items = filterNotes(all, filter, bookFilter);
   const title = folderId ? (folder?.title ?? '') : t('tab.notes');
 
   const open = (item: NoteItem): void =>
@@ -52,7 +56,12 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
       item.kind === 'folder' ? folderHref(item.id, folderId) : routes.note(item.id, folderId),
     );
   const addDoc = async (): Promise<void> => {
-    const doc = await createDoc(repo, folderId, { kind: 'note' });
+    const scopedBook =
+      bookFilter !== 'all' && bookFilter !== 'general' ? bookFilter : undefined;
+    const doc = await createDoc(repo, folderId, {
+      kind: 'note',
+      ...(scopedBook ? { bookId: scopedBook } : {}),
+    });
     router.push(routes.note(doc.id, folderId));
   };
   const importDoc = async (): Promise<void> => {
@@ -76,7 +85,13 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
           options={{
             title: '',
             headerRight: () => (
-              <View style={{ flexDirection: 'row' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <IconBtn
+                  icon="search"
+                  accessibilityLabel={t('tab.search')}
+                  onPress={() => router.push(routes.search)}
+                  testID="notes-search"
+                />
                 <IconBtn
                   icon="folder-plus"
                   accessibilityLabel={t('notes.newFolder')}
@@ -88,6 +103,17 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
                   accessibilityLabel={t('notes.import')}
                   onPress={() => void importDoc()}
                   testID="notes-import"
+                />
+                <PopoverMenu
+                  icon="sliders"
+                  accessibilityLabel={t('notes.sort', { order: t(`notes.sort.${sort}`) })}
+                  testID="notes-sort"
+                  items={SORTS.map((m) => ({
+                    label: t(`notes.sort.${m}`),
+                    icon: m === sort ? 'check' : undefined,
+                    onPress: () => void data.setSort(m),
+                    testID: `sort-${m}`,
+                  }))}
                 />
               </View>
             ),
@@ -101,23 +127,44 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
         >
           {title}
         </Txt>
-        {folderId ? null : <RecentStrip />}
-        <View
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-        >
-          <View style={{ flex: 1 }}>{folderId ? <Breadcrumbs crumbs={crumbs} /> : null}</View>
-          <PopoverMenu
-            icon="sliders"
-            accessibilityLabel={t('notes.sort', { order: t(`notes.sort.${sort}`) })}
-            testID="notes-sort"
-            items={SORTS.map((m) => ({
-              label: t(`notes.sort.${m}`),
-              icon: m === sort ? 'check' : undefined,
-              onPress: () => void data.setSort(m),
-              testID: `sort-${m}`,
-            }))}
-          />
-        </View>
+        {folderId ? <Breadcrumbs crumbs={crumbs} /> : null}
+        {(novels.data?.length ?? 0) > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={bookStyles.strip}
+            style={bookStyles.scroll}
+            testID="notes-book-filter"
+          >
+            {[
+              { value: 'all' as BookFilterValue, label: t('notes.filter.allBooks') },
+              { value: 'general' as BookFilterValue, label: t('notes.filter.general') },
+              ...(novels.data ?? []).map((n) => ({ value: n.id as BookFilterValue, label: n.title })),
+            ].map((o) => {
+              const on = bookFilter === o.value;
+              return (
+                <Press
+                  key={o.value}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => setBookFilter(o.value)}
+                  style={[
+                    bookStyles.pill,
+                    {
+                      backgroundColor: on ? colors.surfaceTint : 'transparent',
+                      borderColor: colors.hairline,
+                    },
+                  ]}
+                  testID={`notes-book-filter-${o.value}`}
+                >
+                  <Txt variant="meta" color={on ? 'ink' : 'inkSecondary'} numberOfLines={1}>
+                    {o.label}
+                  </Txt>
+                </Press>
+              );
+            })}
+          </ScrollView>
+        ) : null}
         <KindFilter value={filter} onChange={setFilter} />
         {data.data && items.length === 0 ? (
           <EmptyState
@@ -193,3 +240,16 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
     </View>
   );
 }
+
+const bookStyles = StyleSheet.create({
+  scroll: { flexGrow: 0 },
+  strip: { gap: space.xs, paddingTop: space.xxs },
+  pill: {
+    minHeight: 32,
+    maxWidth: 180,
+    justifyContent: 'center',
+    paddingHorizontal: space.sm,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+});

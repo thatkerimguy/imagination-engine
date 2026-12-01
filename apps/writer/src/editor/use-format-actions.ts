@@ -2,7 +2,7 @@
 // text (via inline-edit), block layout in the chapter-styles sidecar, and block inserts.
 import type { Block } from '@kn/core';
 import { useCallback, useState } from 'react';
-import { createBlock, insertBlock, replaceBlock } from '../store/chapter-ops.ts';
+import { replaceBlock } from '../store/chapter-ops.ts';
 import { setBlockStyle, type BlockStyle, type ChapterStyles } from '../store/chapter-styles.ts';
 import type { ChapterDraft } from '../store/use-chapter-draft.ts';
 import type { ToolId } from '../store/writer-prefs.ts';
@@ -114,10 +114,8 @@ export function useFormatActions(p: FormatActionsInput) {
         return setColorFor((c) => (c === id.slice(0, 2) ? null : (id.slice(0, 2) as ColorChannel)));
       case 'comment':
         return setCommentOpen(true);
-      case 'separator': {
-        const sep = createBlock('scene-break');
-        return p.update((c) => insertBlock(c, sep, p.selectedId));
-      }
+      case 'separator':
+        return p.pick('scene-break', p.selectedId);
       default:
         return undefined;
     }

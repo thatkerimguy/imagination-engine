@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, type ComponentRef, type RefObject } fro
 import type { Block } from '@kn/core';
 import type { ScrollView } from 'react-native';
 import { space } from '../ui/tokens.ts';
+import type { RunSegment } from './ProseRun.tsx';
 import type { useEditorActions } from './use-editor-actions.ts';
 
 type Actions = ReturnType<typeof useEditorActions>;
@@ -21,6 +22,14 @@ export function useBlockHandlers(
   const onMove = useCallback((id: string, d: -1 | 1) => actions.current.move(id, d), []);
   const onDelete = useCallback((id: string) => void actions.current.remove(id), []);
   const onOpenGimmick = useCallback((id: string) => actions.current.openSheet(id), []);
+  const onExitDialogue = useCallback(
+    (id: string, cleanedText: string) => actions.current.exitDialogue(id, cleanedText),
+    [],
+  );
+  const onBackspaceAtStart = useCallback(
+    (run: RunSegment) => actions.current.backspaceAtStart(run),
+    [],
+  );
   const onSelect = useCallback((id: string) => actions.current.select(id), []);
   const onLayout = useCallback((id: string, y: number) => void offsets.current.set(id, y), []);
   const jump = useCallback(
@@ -40,5 +49,16 @@ export function useBlockHandlers(
     // Only on open: a deep link jumps once.
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { onChange, onToggleBeat, onMove, onDelete, onOpenGimmick, onSelect, onLayout, jump };
+  return {
+    onChange,
+    onToggleBeat,
+    onMove,
+    onDelete,
+    onOpenGimmick,
+    onExitDialogue,
+    onBackspaceAtStart,
+    onSelect,
+    onLayout,
+    jump,
+  };
 }

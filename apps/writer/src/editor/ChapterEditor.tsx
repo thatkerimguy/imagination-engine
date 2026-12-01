@@ -1,5 +1,5 @@
 // Chapter editing screen (bar, metrics, blocks, toolbar, sheets); Focus Mode leaves page + Exit.
-import type { ChapterDocument, WorkspaceMode } from '@kn/core';
+import type { ChapterDocument } from '@kn/core';
 import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { TeaserSheet } from '../teaser/TeaserSheet.tsx';
@@ -33,10 +33,9 @@ import { useEditorCore } from './use-unified-editing.ts';
 import { UnifiedBlocks } from './UnifiedBlocks.tsx';
 
 export interface ChapterEditorProps {
+  novelId?: string;
   chapter: ChapterDocument;
   draft: ChapterDraft;
-  /** Classic Novel (`prose`) hides every cue and Live Preview; Interactive Studio shows them. */
-  mode: WorkspaceMode;
   onBack(): void;
   /** Starts Preview, at the selected block when there is one. */
   onPreview(blockId: string | null): void;
@@ -55,11 +54,10 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
   const { a, f, u } = useEditorCore({
     blocks: chapter.blocks,
     draft,
-    mode: p.mode,
     hiddenTools: prefs.hiddenTools,
     defaultAlign: typo.defaultAlign,
   });
-  const preview = u.caps.livePreview ? () => p.onPreview(a.selectedId) : undefined;
+  const preview = () => p.onPreview(a.selectedId);
   const [sheet, setSheet] = useState<EditorSheet>(null);
   const [findOpen, setFindOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
@@ -69,7 +67,7 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
   const [refOpen, setRefOpen] = useState(false);
   const [reading, setReading] = useState(false);
   const [teaserOpen, setTeaserOpen] = useState(false);
-  const bible = useStoryBible(f, chapter.blocks, a.selectedId, draft.update);
+  const bible = useStoryBible(f, chapter.blocks, a.selectedId, draft.update, p.novelId);
   const pane = refOpen && cls === 'expanded';
   const metrics = useLiveMetrics(chapter.blocks);
   const dock = useKeyboardDock();
@@ -181,7 +179,7 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
               selectedId={a.selectedId}
               focusId={a.focusId}
               styles={draft.styles}
-              includeCues={u.caps.cues}
+              includeCues={u.includeCues}
               samsungSafeIme={prefs.samsungSafeIme}
               forcedSelection={f.forcedSelection}
               onSelectionChange={f.onSelectionChange}
@@ -220,7 +218,7 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
       <TeaserSheet
         visible={teaserOpen}
         chapter={chapter}
-        recordMode={u.caps.recordMode}
+        recordMode
         onClose={() => setTeaserOpen(false)}
       />
       <EditorSheets

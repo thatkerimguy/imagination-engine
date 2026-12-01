@@ -427,54 +427,6 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  packages/modules/bl-dice-3d:
-    dependencies:
-      '@kn/core':
-        specifier: workspace:*
-        version: link:../../core
-      cannon-es:
-        specifier: ^0.20.0
-        version: 0.20.0
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  packages/modules/bl-lighter-flick:
-    dependencies:
-      '@kn/core':
-        specifier: workspace:*
-        version: link:../../core
-
-  packages/modules/core-ambient-bed:
-    dependencies:
-      '@kn/core':
-        specifier: workspace:*
-        version: link:../../core
-
-  packages/modules/gits-cyberbrain-chat:
-    dependencies:
-      '@kn/core':
-        specifier: workspace:*
-        version: link:../../core
-
-  packages/modules/gits-ghost-whisper:
-    dependencies:
-      '@kn/core':
-        specifier: workspace:*
-        version: link:../../core
-
-  packages/modules/litrpg-system-box:
-    dependencies:
-      '@kn/core':
-        specifier: workspace:*
-        version: link:../../core
-
-  packages/modules/pt-gaslight-edit:
-    dependencies:
-      '@kn/core':
-        specifier: workspace:*
-        version: link:../../core
-
 packages:
 
   2g@1.0.1:

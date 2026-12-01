@@ -21,7 +21,7 @@ export function speakableSegments(blocks: readonly Block[]): ReadSegment[] {
     else if (b.kind === 'dialogue') {
       const line = clean(b.text);
       text = line ? `${clean(b.speaker)}: ${line}` : '';
-    } else if (b.kind === 'module') {
+    } else if (b.kind === 'cue') {
       text = gimmickLines(b, 'transcript')
         .map((l) => clean(l.speaker ? `${l.speaker}: ${l.text}` : l.text))
         .filter(Boolean)

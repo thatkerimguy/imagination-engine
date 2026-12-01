@@ -34,7 +34,12 @@ export function renderBlock(block: Block): HTMLElement {
         block.label ? h('span', { class: 'kn-break-label' }, block.label) : null,
         block.timestamp ? h('span', { class: 'kn-break-time' }, block.timestamp) : null,
       );
-    case 'module':
-      return h('div', { ...base, class: 'kn-block kn-module', 'data-module': block.moduleId });
+    case 'cue':
+      return h('div', {
+        ...base,
+        class: 'kn-block kn-module',
+        'data-module': block.blueprintId,
+        'data-cue': block.blueprintId,
+      });
   }
 }

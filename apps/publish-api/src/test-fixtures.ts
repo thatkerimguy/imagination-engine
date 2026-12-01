@@ -3,9 +3,8 @@ export const novel = (seasons: string[] = ['s1']) => ({
   id: 'my-novel',
   title: 'My Novel',
   author: 'A',
-  sectionLabel: 'Season',
+  sectionLabel: 'Part',
   theme: {},
-  enabledModules: [],
   seasons,
 });
 export const season = (id: string) => ({ id, title: `Season ${id}`, chapters: [] });

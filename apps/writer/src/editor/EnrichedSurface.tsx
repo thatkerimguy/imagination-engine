@@ -84,6 +84,11 @@ export function EnrichedSurface(p: RichSurfaceProps): ReactNode {
       testID={p.testID}
       onFocus={p.onFocus}
       onBlur={p.onBlur}
+      onKeyPress={(e) => {
+        if (e.nativeEvent.key === 'Backspace' && emitted.current === '') {
+          latest.current.onBackspaceAtStart?.();
+        }
+      }}
       onChangeMarkdown={(md) => {
         const src = fromEnriched(md);
         if (src === emitted.current) return;

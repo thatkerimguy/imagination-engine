@@ -1,6 +1,6 @@
-// Resolves a chapter `module` cue to a v2 blueprint + validated props. Every cue carries
-// `props.blueprintId`; the blueprint comes from the chapter's inline `blueprints` map (re-guarded,
-// the published path) and only falls back to the lazily loaded starter set (sandbox, dev books).
+// Resolves a chapter `cue` block to a blueprint + validated props. The blueprint comes from the
+// chapter's inline `blueprints` map (re-guarded, the published path) and falls back to the lazily
+// loaded starter set (sandbox, dev books).
 import {
   guardBlueprint,
   resolveBlueprintProps,
@@ -16,26 +16,25 @@ export async function resolveCue(
   req: HostRequest,
   inline: Record<string, unknown> | undefined,
 ): Promise<ResolvedCue> {
-  const { blueprintId, ...rest } = req.props;
-  if (typeof blueprintId !== 'string')
-    return { ok: false, error: `Unknown spectacle “${req.moduleId}”.` };
+  const { blueprintId } = req;
   let blueprint: GimmickBlueprint | null;
   const own = inline?.[blueprintId];
   if (own !== undefined) {
     const g = guardBlueprint(own);
-    if (!g.ok) return { ok: false, error: `Blueprint “${blueprintId}” was rejected: ${g.errors[0]}` };
+    if (!g.ok)
+      return { ok: false, error: `Blueprint “${blueprintId}” was rejected: ${g.errors[0]}` };
     blueprint = g.blueprint;
   } else {
     blueprint = (await import('@kn/engines/blueprints')).starterBlueprint(blueprintId);
   }
-  if (!blueprint) return { ok: false, error: `Unknown gimmick “${blueprintId}”.` };
-  if (req.moduleVersion > blueprint.version) {
+  if (!blueprint) return { ok: false, error: `Unknown cue “${blueprintId}”.` };
+  if (req.version > blueprint.version) {
     return {
       ok: false,
-      error: `${blueprint.name} v${req.moduleVersion} needs a newer reader (has v${blueprint.version}).`,
+      error: `${blueprint.name} v${req.version} needs a newer reader (has v${blueprint.version}).`,
     };
   }
-  const props = resolveBlueprintProps(blueprint, rest);
+  const props = resolveBlueprintProps(blueprint, req.props);
   if (!props.ok)
     return { ok: false, error: `${blueprint.name}: ${props.errors.slice(0, 3).join('; ')}` };
   return { ok: true, blueprint, props: props.props };

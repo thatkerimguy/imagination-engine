@@ -1,19 +1,21 @@
 // The hybrid pacing engine: a freely scrollable stream, gated at beat-stop blocks by a quiet
 // tap-to-continue cue so dramatic beats (a throw, a breach) land before the prose moves on.
-import type { Block, ModuleBlock } from '@kn/core/guard';
+import type { Block, CueBlock } from '@kn/core/guard';
 import type { QualityTier } from '@kn/core/renderer';
 import { h } from '../dom.ts';
 import type { BlockHost } from '../runtime/block-host.ts';
 import { segmentEnds, segmentOf } from './segments.ts';
 
-/** Longest one module beat may hold the trigger queue (and its gate cue) before moving on. */
+/** Longest one gated cue beat may hold the trigger queue (and its gate cue) before moving on. */
 const BEAT_CAP_MS = 12000;
 
 export interface PacerOptions {
   blocks: readonly Block[];
   elements: readonly HTMLElement[];
   tier: QualityTier;
-  createHost(block: ModuleBlock, el: HTMLElement, tier: QualityTier): BlockHost;
+  createHost(block: CueBlock, el: HTMLElement, tier: QualityTier): BlockHost;
+  /** True for tap-to-reveal / interactive cues that must never stall passive scroll cues below. */
+  isInteractive?(block: CueBlock): boolean;
   /** Resume here: earlier segments are revealed and earlier spectacles shown in calm form. */
   restoreIndex: number | null;
   onPosition(blockId: string): void;
@@ -68,7 +70,7 @@ export class Pacer {
       // Calm replays of what the reader already saw, so ambience and context are restored.
       const seen = blocks
         .slice(0, restoreIndex)
-        .flatMap((b, i) => (b.kind === 'module' ? [i] : []));
+        .flatMap((b, i) => (b.kind === 'cue' ? [i] : []));
       seen.forEach((i) => this.triggered.add(i));
       for (let i = 0; i < restoreIndex; i++) this.o.elements[i]!.classList.add('is-in');
       // Create the replay hosts now, before the near-observer can mount them at full tier, and
@@ -106,7 +108,7 @@ export class Pacer {
       el.hidden = false;
       if (this.o.tier === 'reduced') el.classList.add('is-in');
       else this.reveal.observe(el);
-      if (this.o.blocks[i]!.kind === 'module') {
+      if (this.o.blocks[i]!.kind === 'cue') {
         this.near.observe(el);
         this.visible.observe(el);
       }
@@ -120,24 +122,30 @@ export class Pacer {
     }
     const gate = this.ends[s]!;
     if (s === this.ends.length - 1) return this.o.onLastSegment();
-    if (this.o.blocks[gate]!.kind !== 'module') this.showCue(gate);
+    if (this.o.blocks[gate]!.kind !== 'cue') this.showCue(gate);
   }
 
   /**
-   * Module beats play one at a time in document order, so two spectacles that scroll into view
-   * together (a thought-link thread above a dice throw) never talk over each other. Revealed
-   * modules above `j` that were scrolled past untriggered are queued first.
+   * Passive scroll cues (HUDs, audio, particles, lighting) fire immediately without stalling
+   * behind untapped interactive tap-to-reveal cards above. Beat-stop gates still wait on their
+   * own cue (capped at BEAT_CAP_MS) before showing the continue button.
    */
   private fire(j: number): void {
     for (let i = 0; i <= j; i++) {
-      if (
-        this.o.blocks[i]?.kind !== 'module' ||
-        this.o.elements[i]!.hidden ||
-        this.triggered.has(i)
-      )
-        continue;
+      const block = this.o.blocks[i];
+      if (block?.kind !== 'cue' || this.o.elements[i]!.hidden || this.triggered.has(i)) continue;
       this.triggered.add(i);
-      this.enqueue(i);
+      const isGate = this.ends[this.revealed] === i && this.revealed < this.ends.length - 1;
+      const interactive = this.o.isInteractive?.(block) ?? false;
+      if (isGate) {
+        this.enqueue(i);
+      } else if (interactive) {
+        // Arm tap-to-reveal independently so leaving it untapped never stalls passive cues below.
+        void this.hostFor(i, this.o.tier)?.trigger();
+      } else {
+        // Passive scroll cue: trigger immediately on intersection without waiting on interactive gates.
+        void this.hostFor(i, this.o.tier)?.trigger();
+      }
     }
   }
 
@@ -146,8 +154,6 @@ export class Pacer {
     this.queue = this.queue.then(async () => {
       if (this.abort.signal.aborted) return;
       const done = this.hostFor(i, this.o.tier)?.trigger() ?? Promise.resolve();
-      // A stalled or waiting module (e.g. tap-to-throw nobody taps) can delay the queue by at
-      // most this long, and can never keep the gate's continue cue from appearing.
       let timer = 0;
       const cap = new Promise<void>((r) => (timer = window.setTimeout(r, BEAT_CAP_MS)));
       await Promise.race([done, cap]);
@@ -158,7 +164,7 @@ export class Pacer {
 
   private hostFor(i: number, tier: QualityTier): BlockHost | null {
     const block = this.o.blocks[i];
-    if (block?.kind !== 'module') return null;
+    if (block?.kind !== 'cue') return null;
     let host = this.hosts.get(i);
     if (!host) {
       host = this.o.createHost(block, this.o.elements[i]!, tier);

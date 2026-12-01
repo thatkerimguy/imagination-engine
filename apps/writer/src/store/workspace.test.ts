@@ -78,7 +78,7 @@ describe('folders & notes', () => {
 
   it('promotes a note into a @kn/core-valid chapter', async () => {
     const r = repo();
-    const novel = await r.createNovel({ title: 'N', author: 'A', sectionLabel: 'Season' });
+    const novel = await r.createNovel({ title: 'N', author: 'A', sectionLabel: 'Part' });
     const seasonId = novel.seasons[0]!;
     const doc = await createDoc(r, null, {
       title: 'Harbour scene',

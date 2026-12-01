@@ -7,7 +7,6 @@ import type { DocumentMetrics } from '../analysis/metrics.ts';
 import { PublishSheet } from '../publish/PublishSheet.tsx';
 import { CatalogSheet } from '../gimmicks/CatalogSheet.tsx';
 import { CueSheet } from '../gimmicks/CueSheet.tsx';
-import { isV2Cue } from '../gimmicks/cue.ts';
 import type { ChapterDraft } from '../store/use-chapter-draft.ts';
 import { TextAnalysisSheet } from '../views/TextAnalysisSheet.tsx';
 import { VersionHistorySheet } from '../views/VersionHistorySheet.tsx';
@@ -41,13 +40,13 @@ export function EditorSheets(p: EditorSheetsProps): ReactNode {
   const close = (): void => p.setSheet(null);
   const { novelId } = useLocalSearchParams<{ novelId: string }>();
   const sheetBlock = chapter.blocks.find((b) => b.id === a.sheetId);
-  const v2Cue = sheetBlock?.kind === 'module' && isV2Cue(sheetBlock.props) ? sheetBlock : null;
+  const cueBlock = sheetBlock?.kind === 'cue' ? sheetBlock : null;
   const open = new Set(
     sheetsToMount({
       sheet: p.sheet,
       commentOpen: f.commentOpen,
       pickerOpen: a.pickerOpen,
-      gimmickSheetOpen: !!v2Cue,
+      gimmickSheetOpen: !!cueBlock,
     }),
   );
   return (
@@ -104,8 +103,8 @@ export function EditorSheets(p: EditorSheetsProps): ReactNode {
       {open.has('picker') && novelId ? (
         <CatalogSheet visible novelId={novelId} onPick={a.pickBlueprint} onClose={a.closePicker} />
       ) : null}
-      {v2Cue ? (
-        <CueSheet block={v2Cue} update={draft.update} onDone={() => a.openSheet(null)} />
+      {cueBlock ? (
+        <CueSheet block={cueBlock} update={draft.update} onDone={() => a.openSheet(null)} />
       ) : null}
     </>
   );

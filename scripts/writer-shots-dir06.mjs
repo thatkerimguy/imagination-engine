@@ -1,10 +1,9 @@
 // Directive 06 writer shots (phone, run last by writer-shots.mjs; pack root):
-//   01 skippable 3-step Welcome micro-tour (fresh workspace),
-//   02 offline Help & Legal center (7-module Gimmick Guide · shortcuts/backup · legal/licenses),
+//   02 offline Help & Legal center (Gimmick Guide · shortcuts · legal/licenses; no WelcomeTour),
 //   03 Chapter Editor with the Read-Aloud bar + @mention Story Bible popover | peek card,
-//   04 Trash with danger-red Delete forever / Empty trash | Settings › Privacy & integrity
+//   04 Trash with danger-red Delete forever / Empty trash | Settings › Diagnostics
 //      (Anonymous crash reports off by default + Help & Legal row).
-import { readSetting, seedKv } from './lib/writer-v2.mjs';
+import { seedKv } from './lib/writer-v2.mjs';
 
 const NOTE_ID = 'qa-bible-harbour';
 
@@ -30,49 +29,6 @@ const fg = (loc) =>
 export async function dir06Pass(page, { WRITER, packAt, tid, ok, fail, editor }) {
   const path = (name) => `${packAt}/${name}.png`;
 
-  // 01 — A genuinely fresh workspace (own context: only the seeded demo novel) opens the tour.
-  const fresh = await page
-    .context()
-    .browser()
-    .newContext({
-      viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 2,
-      hasTouch: true,
-      colorScheme: 'dark',
-    });
-  const first = await fresh.newPage();
-  const errs = [];
-  first.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-  first.on('pageerror', (e) => errs.push(String(e)));
-  const ftid = (id) => first.getByTestId(id);
-  await first.goto(WRITER);
-  await ftid('welcome-tour').waitFor({ timeout: 20000 });
-  if (await ftid('welcome-skip').isVisible())
-    ok('Welcome tour opens on a fresh workspace (Skip visible)');
-  else fail('Welcome tour Skip is not visible');
-  if (await ftid('welcome-open-preview').isVisible()) ok('step 1 offers "Open Live Preview"');
-  else fail('step 1 has no Open Live Preview CTA');
-  await first.waitForTimeout(400);
-  if (packAt) await first.screenshot({ path: path('01-onboarding-micro-tour') });
-  await ftid('welcome-next').click();
-  await ftid('welcome-next').click();
-  const quick = ['welcome-new-novel', 'welcome-import', 'welcome-restore'];
-  if ((await Promise.all(quick.map((q) => ftid(q).isVisible()))).every(Boolean))
-    ok('step 3 offers New novel · Import · Restore backup');
-  else fail('step 3 quick actions missing');
-  await ftid('welcome-skip').click();
-  await first.waitForTimeout(300);
-  const stored = await readSetting(first, 'setting/onboarding');
-  if (stored?.includes('dismissedAt')) ok('Skip persists setting/onboarding.dismissedAt');
-  else fail(`onboarding not persisted: ${stored}`);
-  await first.reload();
-  await ftid('novel-card-vertical-slice').waitFor({ timeout: 20000 });
-  await first.waitForTimeout(600);
-  if ((await ftid('welcome-tour').count()) === 0) ok('dismissed tour never reopens');
-  else fail('tour reopened after Skip');
-  if (errs.length) fail(`fresh-workspace console errors: ${errs.join(' | ')}`);
-  await fresh.close();
-
   // 02 — Settings › Help & Legal, the offline Help center.
   await page.goto(`${WRITER}settings`);
   await tid('card-privacy').waitFor({ timeout: 15000 });
@@ -92,7 +48,7 @@ export async function dir06Pass(page, { WRITER, packAt, tid, ok, fail, editor })
   await tid('sheet-close').last().click();
   if (modules === 28) ok('Gimmick Guide lists all 28 starter blueprints');
   else fail(`Gimmick Guide lists ${modules} modules`);
-  for (const id of ['help-open-shortcuts', 'help-replay-tour', 'help-licenses', 'help-open-doctor'])
+  for (const id of ['help-open-shortcuts', 'help-licenses', 'help-open-doctor'])
     if ((await tid(id).count()) !== 1) fail(`Help is missing ${id}`);
   await page.waitForTimeout(300);
   const helpTop = await page.screenshot();

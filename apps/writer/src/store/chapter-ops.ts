@@ -1,6 +1,6 @@
 // Pure, immutable block operations used by the chapter editor. Every function returns a new
 // chapter (or the same object when nothing changed) so React state stays predictable.
-import type { Block, ChapterDocument, ModuleBlock } from '@kn/core';
+import type { Block, ChapterDocument, CueBlock } from '@kn/core';
 import { newBlockId } from './ids.ts';
 
 export type InsertableKind = 'prose' | 'dialogue' | 'scene-break';
@@ -17,12 +17,12 @@ export function createBlock(kind: InsertableKind): Block {
   }
 }
 
-export function createModuleBlock(
-  moduleId: string,
-  moduleVersion: number,
+export function createCueBlock(
+  blueprintId: string,
+  version: number,
   props: Record<string, unknown>,
-): ModuleBlock {
-  return { id: newBlockId(), kind: 'module', moduleId, moduleVersion, props: { ...props } };
+): CueBlock {
+  return { id: newBlockId(), kind: 'cue', blueprintId, version, props: { ...props } };
 }
 
 /** Inserts after `afterId`; `null` (or an unknown id) appends at the end. */

@@ -50,7 +50,7 @@ const cell = (bp: GimmickBlueprint, dna: DnaArchetypeId, hosts: BlueprintHost[])
   const root = h('div', { class: 'sb-cell kn-main' }, h('p', {}, `${bp.engine} · ${bp.id}`), slot);
   hosts.push(
     new BlueprintHost(
-      { moduleId: 'kn-blueprint', moduleVersion: bp.version, props: { blueprintId: bp.id } },
+      { blueprintId: bp.id, version: bp.version, props: {} },
       slot,
       tier,
       { audio, resolveAsset: (p) => p, dnaRoot: root, visualDna: dna },

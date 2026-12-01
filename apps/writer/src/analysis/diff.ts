@@ -106,9 +106,9 @@ export function blocksToLines(blocks: readonly unknown[]): string[] {
   const out: string[] = [];
   for (const raw of blocks) {
     if (!raw || typeof raw !== 'object') continue;
-    const b = raw as { kind?: unknown; text?: unknown; speaker?: unknown; moduleId?: unknown };
+    const b = raw as { kind?: unknown; text?: unknown; speaker?: unknown; blueprintId?: unknown };
     if (b.kind === 'scene-break') out.push('* * *');
-    else if (b.kind === 'module') out.push(`[Module: ${String(b.moduleId ?? '?')}]`);
+    else if (b.kind === 'cue') out.push(`[Cue: ${String(b.blueprintId ?? '?')}]`);
     else if (typeof b.text === 'string') {
       const text = stripInlineMarkup(b.text);
       const speaker = b.kind === 'dialogue' && typeof b.speaker === 'string' ? b.speaker : '';

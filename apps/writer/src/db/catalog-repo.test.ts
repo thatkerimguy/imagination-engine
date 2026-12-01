@@ -8,7 +8,7 @@ import { blueprintRow, CatalogRepository, RECENT_MAX } from './catalog-repo.ts';
 import { searchCatalogSql } from './catalog-sql.ts';
 import { createMemoryDatabase } from './memory-driver.ts';
 import type { CatalogQuery, GimmickBlueprintRow } from './port.ts';
-import { REBUILD_CATALOG_FTS, SCHEMA_V2, SCHEMA_V3_CATALOG } from './schema.ts';
+import { REBUILD_CATALOG_FTS, SCHEMA_V1 } from './schema.ts';
 import { BLUEPRINTS, PACKS, upsertSql } from './sql-rows.ts';
 
 const T0 = '2026-11-27T10:00:00.000Z';
@@ -53,8 +53,7 @@ function packsFor(list: readonly GimmickBlueprint[]) {
 function sqliteCatalog(list: readonly GimmickBlueprint[]) {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON;');
-  db.exec(SCHEMA_V2);
-  db.exec(SCHEMA_V3_CATALOG);
+  db.exec(SCHEMA_V1);
   const packSql = db.prepare(upsertSql(PACKS));
   const bpSql = db.prepare(upsertSql(BLUEPRINTS));
   for (const p of packsFor(list)) {

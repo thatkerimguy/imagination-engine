@@ -55,8 +55,10 @@ export const serializeDna = (dna: BookVisualDna): DnaValue =>
 export const resolveNovelDna = (novel: NovelDna, theme: DnaTheme): ResolvedVisualDna =>
   resolveVisualDna(dnaFromNovel(novel), theme);
 
+type DnaAxisKey = 'palette' | 'typography' | 'surface' | 'ornament' | 'motion' | 'atmosphere' | 'sonic';
+
 /** Immutable one-axis patch: `patchDna(d, 'palette', { hue: 10 })`. */
-export function patchDna<K extends keyof BookVisualDna>(
+export function patchDna<K extends DnaAxisKey>(
   dna: BookVisualDna,
   axis: K,
   patch: Partial<BookVisualDna[K]>,

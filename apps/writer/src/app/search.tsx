@@ -1,7 +1,7 @@
-// `/search` — the Search tab lives in the root pager (page 2); this route just focuses it.
+// `/search` — pushed full-text search screen (reachable from Library and Notes headers).
 import type { ReactNode } from 'react';
-import { RootTabRoute } from '../components/RootTabRoute.tsx';
+import { SearchView } from '../search/SearchView.tsx';
 
 export default function SearchRoute(): ReactNode {
-  return <RootTabRoute tab="search" />;
+  return <SearchView />;
 }

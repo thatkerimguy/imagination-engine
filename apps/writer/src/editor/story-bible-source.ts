@@ -35,6 +35,7 @@ export async function loadStoryBibleNotes(repo: NovelRepository): Promise<StoryB
         id: d.id,
         title: d.title,
         kind: d.kind,
+        ...(d.bookId ? { bookId: d.bookId } : {}),
         ...(folderPath ? { folderPath } : {}),
         parentFolderId: d.parentFolderId,
         blocks: d.blocks,

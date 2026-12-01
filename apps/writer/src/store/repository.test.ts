@@ -11,7 +11,7 @@ function setup(start = 1000) {
   return { adapter, repo, tick: (to: number) => void (t = to) };
 }
 
-const input = { title: ' Tide ', author: ' Me ', sectionLabel: 'Season' as const };
+const input = { title: ' Tide ', author: ' Me ', sectionLabel: 'Part' as const };
 
 describe('NovelRepository.createNovel', () => {
   it('creates a valid manifest with one season and one draft chapter', async () => {
@@ -60,9 +60,8 @@ describe('NovelRepository.saveNovel', () => {
       id: 'abc',
       title: 'T',
       author: 'A',
-      sectionLabel: 'Season',
+      sectionLabel: 'Part',
       theme: {},
-      enabledModules: [],
       seasons: [],
     };
     await expect(repo.saveNovel({ ...base, title: '' })).rejects.toBeInstanceOf(ValidationError);
@@ -140,15 +139,6 @@ describe('NovelRepository subscribe / delete', () => {
     expect(left.filter((n) => n.id === keep.id || n.bookId === keep.id)).toHaveLength(3);
     expect((await adapter.listGrowthLogs({})).every((g) => g.bookId === keep.id)).toBe(true);
     expect(await adapter.integrity()).toMatchObject({ orphanBodies: 0, orphanGrowth: 0 });
-  });
-
-  it('keeps workspace mode per book: prose by default, toggleable', async () => {
-    const { repo } = setup();
-    const n = await repo.createNovel(input);
-    expect(await repo.getWorkspaceMode(n.id)).toBe('prose');
-    await repo.setWorkspaceMode(n.id, 'interactive');
-    expect(await repo.getWorkspaceMode(n.id)).toBe('interactive');
-    expect((await repo.exportNovel(n.id)).workspaceMode).toBe('interactive');
   });
 });
 

@@ -12,11 +12,10 @@ const SYS_ID = '01M7WD7TG7SYSTEMBXQ0000000';
 const EMOJI = /\p{Extended_Pictographic}/u;
 const SYS_BLOCK = {
   id: SYS_ID,
-  kind: 'module',
-  moduleId: 'frame-hud',
-  moduleVersion: 1,
+  kind: 'cue',
+  blueprintId: 'system-notification',
+  version: 1,
   props: {
-    blueprintId: 'system-notification',
     header: '[SYSTEM NOTIFICATION]',
     title: 'Class Evolution Unlocked',
     badge: 'NEW',
@@ -131,8 +130,8 @@ export async function dir07Pass(page, { WRITER, packAt, shotsAt, tid, ok, fail, 
   await tid('preview-record-stage').waitFor({ timeout: 15000 });
   await tid('preview-record-hide').click();
   await page.waitForTimeout(300);
-  if ((await tid('preview-tier').count()) === 0) ok('Record Mode hides the tier bar on tap');
-  else fail('Record Mode tier bar still visible');
+  if ((await tid('preview-settings').count()) === 0) ok('Record Mode hides preview chrome on tap');
+  else fail('Record Mode preview chrome still visible');
   const recFrame = page.frames().find((f) => f.url() === 'about:srcdoc');
   const recorded = await recFrame
     ?.evaluate(() => document.documentElement.dataset.record)

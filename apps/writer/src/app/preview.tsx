@@ -1,10 +1,11 @@
 // Live Preview: the real apps/reader in a WebView (iframe on web), fed the unsaved draft.
+// Chrome stays calm and minimal: ← Back · Chapter Title · Restart · Aa (tier/theme/font live in Aa).
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PreviewStatusNote } from '../preview/PreviewStatusNote.tsx';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { PreviewBanner } from '../preview/PreviewBanner.tsx';
 import { PreviewFrame } from '../preview/PreviewFrame';
 import type { PreviewFrameHandle } from '../preview/frame-types.ts';
@@ -12,21 +13,22 @@ import {
   a11yMessage,
   lifecycleMessage,
   recordMessage,
-  tierMessage,
+  settingsMessage,
   type PreviewTier,
   type ReaderMessage,
 } from '../preview/protocol.ts';
 import { RecordWrap } from '../preview/RecordStage.tsx';
-import { TIER_SEGMENTS } from '../preview/tier-segments.ts';
 import { useForeground, useReduceMotion } from '../preview/use-host-signals.ts';
 import { useNativeShake } from '../preview/use-native-shake.ts';
 import { usePreviewPayload } from '../preview/use-preview-payload.ts';
 import { useRepository } from '../store/context.tsx';
 import { saveSettings } from '../settings/app-settings.ts';
 import { routes } from '../routes.ts';
+import { MIN_TOUCH } from '../ui/a11y.ts';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { EmptyState } from '../ui/Page.tsx';
-import { SegmentControl } from '../ui/SegmentControl.tsx';
+import { Press } from '../ui/Press.tsx';
+import { Txt } from '../ui/Txt.tsx';
 import { THEATER_BG, THEATER_THEME } from '../ui/theater.ts';
 import { useNavigationBarStyle } from '../ui/system-bars.ts';
 import { space } from '../ui/tokens.ts';
@@ -38,13 +40,15 @@ const READY_TIMEOUT_MS = 8000;
 // Rendered under THEATER_THEME, so `t` is the fixed dark surround on Day themes too.
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.canvas },
-  toolbar: {
-    paddingHorizontal: space.gutter,
-    paddingBottom: space.sm,
-    gap: space.xs,
-    borderBottomWidth: 1,
-    borderColor: t.colors.hairline,
+  headerActions: { flexDirection: 'row', alignItems: 'center' },
+  aaBtn: {
+    minWidth: MIN_TOUCH,
+    height: MIN_TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.xs,
   },
+  aaText: { fontSize: 16, fontWeight: '600', letterSpacing: 0.2 },
 }));
 
 /** The dark theater surround applies to the header, tier bar and status line alike. */
@@ -68,11 +72,12 @@ function PreviewBody(): ReactNode {
     record?: string;
   }>();
   const repo = useRepository();
+  const { t } = useI18n();
   const { data, loading, reload } = usePreviewPayload(p.novel, p.season, p.chapter, p.block);
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const frame = useRef<PreviewFrameHandle>(null);
-  const [tier, setTier] = useState<PreviewTier>('auto');
+  const [tier] = useState<PreviewTier>('auto');
   const [session, setSession] = useState(0);
   const [status, setStatus] = useState<Status>('connecting');
   const [detail, setDetail] = useState('');
@@ -126,24 +131,36 @@ function PreviewBody(): ReactNode {
     reload();
   };
 
-  const pickTier = (t: PreviewTier): void => {
-    setTier(t);
-    // Live: engines switch in place over postMessage; no WebView reload, no chapter remount.
-    if (status === 'live') frame.current?.send(tierMessage(t));
+  const openAa = (): void => {
+    frame.current?.send(settingsMessage());
   };
 
   const header = (
     <Stack.Screen
       options={{
+        title: payload?.chapterTitle || t('nav.preview'),
         headerShown: showChrome,
         headerStyle: { backgroundColor: THEATER_BG },
         headerRight: () => (
-          <IconBtn
-            icon="refresh-cw"
-            accessibilityLabel="Restart preview"
-            testID="preview-restart"
-            onPress={restart}
-          />
+          <View style={styles.headerActions}>
+            <IconBtn
+              icon="refresh-cw"
+              accessibilityLabel="Restart preview"
+              testID="preview-restart"
+              onPress={restart}
+            />
+            <Press
+              onPress={openAa}
+              accessibilityRole="button"
+              accessibilityLabel={t('preview.settings')}
+              testID="preview-settings"
+              style={styles.aaBtn}
+            >
+              <Txt variant="bodyStrong" style={styles.aaText}>
+                Aa
+              </Txt>
+            </Press>
+          </View>
         ),
       }}
     />
@@ -157,7 +174,7 @@ function PreviewBody(): ReactNode {
       </View>
     );
   }
-  const { url, html, htmlError, readerUrl, fromLiveDraft } = data.payload;
+  const { url, html, htmlError, readerUrl } = data.payload;
   const offline = data.payload.mode === 'offline';
   const switchOffline = async (): Promise<void> => {
     await saveSettings(repo, { previewMode: 'offline' });
@@ -188,23 +205,6 @@ function PreviewBody(): ReactNode {
     <View style={[styles.screen, { paddingBottom: insets.bottom }]} testID="preview-screen">
       {header}
       <StatusBar style="light" hidden={!showChrome} />
-      {showChrome ? (
-        <View style={styles.toolbar}>
-          <SegmentControl<PreviewTier>
-            options={TIER_SEGMENTS}
-            value={tier}
-            onChange={pickTier}
-            accessibilityLabel="Quality tier"
-            testID="preview-tier"
-          />
-          <PreviewStatusNote
-            status={status}
-            offline={offline}
-            fromLiveDraft={fromLiveDraft}
-            reducedMotion={reducedMotion}
-          />
-        </View>
-      ) : null}
       {banner ? (
         <PreviewBanner
           title={banner.title}

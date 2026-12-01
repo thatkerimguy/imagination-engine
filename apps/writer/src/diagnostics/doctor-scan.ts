@@ -1,6 +1,5 @@
 // Document Doctor: scans the relational workspace (`DatabasePort` tables + integrity counts) for
 // damage and orphans. Repairs live in doctor-repair.ts. Pure TS (no React Native).
-import { getWriterModule } from '../modules/registry.ts';
 import type { NovelRepository } from '../store/repository.ts';
 import { checkMedia } from './doctor-media.ts';
 import { checkBodies, checkStructure } from './doctor-nodes.ts';
@@ -46,10 +45,9 @@ export async function scanWorkspaceFull(
   opts: ScanOptions = {},
 ): Promise<ScanReport> {
   const t = await repo.db.exportTables();
-  const getModule = opts.getModule ?? ((id: string) => getWriterModule(id)?.schema);
   const issues: Issue[] = [
     ...checkStructure(t),
-    ...checkBodies(t, getModule),
+    ...checkBodies(t),
     ...(await checkMedia(repo, t, opts)),
     ...(await checkSettings(t, opts)),
     ...(await checkIntegrity(repo)),

@@ -2,7 +2,7 @@
 // screens, workspace modes, Trash rows, Document Doctor, Teaser picker and Help headings.
 import type { enContent } from './en-content.ts';
 
-export const trContent: Record<keyof typeof enContent, string> = {
+export const trContent: Partial<Record<keyof typeof enContent, string>> = {
   // Node kinds
   'kind.book': 'Kitap',
   'kind.season': 'Sezon',
@@ -25,12 +25,9 @@ export const trContent: Record<keyof typeof enContent, string> = {
   'recent.expand': 'Son açılanları genişlet',
   'recent.resume': '{{title}} devam et',
 
-  // Library cards
-  'section.Season': 'Kısım',
+  // Library cards (new section.Part / count.Part.* fall back to en until 08B)
   'section.Volume': 'Cilt',
   'section.Arc': 'Yay',
-  'count.Season.one': '{{n}} kısım',
-  'count.Season.other': '{{n}} kısım',
   'count.Volume.one': '{{n}} cilt',
   'count.Volume.other': '{{n}} cilt',
   'count.Arc.one': '{{n}} yay',

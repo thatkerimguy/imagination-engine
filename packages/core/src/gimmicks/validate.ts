@@ -6,6 +6,7 @@ import { checkProps } from './props.ts';
 import { securityIssues } from './security.ts';
 import {
   ACCENT_ROLES,
+  BLUEPRINT_LAYERS,
   BORDER_STYLES,
   ENGINE_IDS,
   HAPTIC_PATTERNS,
@@ -43,6 +44,7 @@ const fieldSchema = z.discriminatedUnion('type', [
           type: z.enum(['text', 'number', 'select']),
           options: z.optional(z.array(option)),
           optional: z.optional(z.boolean()),
+          multiline: z.optional(z.boolean()),
         }),
       )
       .check(z.minLength(1), z.maxLength(8)),
@@ -81,6 +83,7 @@ export const gimmickBlueprintSchema = z.object({
   name: label,
   tagline: shortText,
   tier: z.enum(['free', 'pro']),
+  layer: z.optional(z.enum(BLUEPRINT_LAYERS)),
   fields: z.array(fieldSchema).check(z.maxLength(16)),
   defaultProps: propsRecord,
   sampleProps: propsRecord,

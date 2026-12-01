@@ -22,6 +22,8 @@ export interface FolderRecord {
 export interface DocRecord extends FolderRecord {
   /** Story Bible kind: a plain note, character, location or lore entry. */
   kind: StoryKind;
+  /** Optional owning book id (`undefined` = General note). */
+  bookId?: string;
   blocks: NoteBlock[];
   /** True while the title is generated from the first words (the Author never named it). */
   autoTitle?: boolean;
@@ -56,6 +58,7 @@ export async function toDoc(repo: NovelRepository, n: NodeRecord): Promise<DocRe
   return {
     ...toFolder(n),
     kind: isStoryKind(n.kind) ? n.kind : 'note',
+    ...(n.bookId ? { bookId: n.bookId } : {}),
     blocks: parseBlocks<NoteBlock>(await repo.db.getBody(n.id)),
     ...(auto ? { autoTitle: true } : {}),
   };
@@ -83,7 +86,6 @@ export function folderNode(
     title,
     subtitle: null,
     position,
-    workspaceMode: null,
     coverAssetId: null,
     locked: false,
     deletedAt: null,

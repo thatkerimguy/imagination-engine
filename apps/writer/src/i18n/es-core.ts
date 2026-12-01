@@ -1,7 +1,7 @@
 // Spanish core dictionary (navigation, library, time, settings, help, trash, teaser).
 import type { enCore } from './en-core.ts';
 
-export const esCore: Record<keyof typeof enCore, string> = {
+export const esCore: Partial<Record<keyof typeof enCore, string>> = {
   'tab.library': 'Biblioteca',
   'tab.notes': 'Notas',
   'tab.search': 'Buscar',

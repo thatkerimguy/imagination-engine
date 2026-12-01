@@ -68,8 +68,8 @@ describe('static a11y regressions', () => {
     expect(s).toContain('accessibilityLabel={LABELS[id]}');
     expect(s).toContain('selected: on, disabled');
   });
-  it('LegacyPill (GimmickPill) and ChapterRow: >=48dp, reorder reachable by menu items', () => {
-    expect(src('editor/GimmickPill.tsx')).toContain('minHeight: MIN_TOUCH');
+  it('CuePill and ChapterRow: >=48dp, reorder reachable by menu items', () => {
+    expect(src('gimmicks/CuePill.tsx')).toContain('minHeight: MIN_TOUCH');
     const c = src('library/ChapterRow.tsx');
     expect(c).toContain("label: 'Move up'");
     expect(c).toContain("label: 'Move down'");

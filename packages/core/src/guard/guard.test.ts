@@ -45,9 +45,12 @@ const chapterCases: unknown[] = [
   withBlock(0, { kind: 'poem' }),
   withBlock(firstOf('prose'), { style: 'shout' }),
   withBlock(firstOf('prose'), { text: '' }),
-  withBlock(firstOf('module'), { moduleVersion: 0 }),
-  withBlock(firstOf('module'), { props: [] }),
-  withBlock(firstOf('module'), { beatStop: 'yes' }),
+  withBlock(firstOf('scene-break'), { atmosphere: { audioPreset: 'rain-tin' } }),
+  withBlock(firstOf('scene-break'), { atmosphere: { audioPreset: '' } }),
+  withBlock(firstOf('cue'), { version: 0 }),
+  withBlock(firstOf('cue'), { props: [] }),
+  withBlock(firstOf('cue'), { beatStop: 'yes' }),
+  { ...chapter, atmosphere: { lightingPreset: 'amber' } },
   { ...chapter, blocks: [...blocks, blocks[0]] },
 ];
 

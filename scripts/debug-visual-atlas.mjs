@@ -223,6 +223,12 @@ async function measureCards(page) {
       const h = Math.round(card.getBoundingClientRect().height);
       const minH = card.dataset?.engine === 'margin-note' ? 20 : 36;
       if (h < minH) issues.push(`collapsed height ${h}px`);
+      if (card.dataset?.engine === 'bespoke-3d') {
+        if (card.dataset.settled !== 'true') issues.push('bespoke-3d not settled');
+        const visual = card.querySelector('svg, canvas');
+        const vr = visual?.getBoundingClientRect();
+        if (!vr || vr.width < 12 || vr.height < 12) issues.push('bespoke-3d empty plaque');
+      }
 
       const cellCs = getComputedStyle(cell);
       return {
@@ -276,154 +282,194 @@ async function composeCanvasAtlas(browser, { title, subtitle, sections, outBase,
     return { heading: sec.heading, cols, tileW, rows };
   });
 
-  // Compute total height and clamp if > 14000px (Chromium canvas safety limit)
-  let totalH = HEADER_H + PAD;
+  const maxPageH = Math.round(targetW * 1.5);
+  const pages = [];
+  let curSections = [];
+  let curH = HEADER_H + PAD * 2;
+  const flushPage = () => {
+    if (curSections.length) pages.push(curSections);
+    curSections = [];
+    curH = HEADER_H + PAD * 2;
+  };
   for (const s of layoutSections) {
-    totalH += SEC_H + s.rows.reduce((sum, r) => sum + r.rowH + GAP, 0) + 12;
+    let secChunk = { heading: s.heading, cols: s.cols, tileW: s.tileW, rows: [] };
+    let addedHead = false;
+    for (const r of s.rows) {
+      const need = (addedHead ? 0 : SEC_H + 12) + r.rowH + GAP;
+      if (curSections.length > 0 && curH + need > maxPageH) {
+        if (secChunk.rows.length) curSections.push(secChunk);
+        flushPage();
+        secChunk = { heading: `${s.heading} (cont.)`, cols: s.cols, tileW: s.tileW, rows: [] };
+        addedHead = false;
+      } else if (secChunk.rows.length > 0 && curH + need > maxPageH) {
+        curSections.push(secChunk);
+        flushPage();
+        secChunk = { heading: `${s.heading} (cont.)`, cols: s.cols, tileW: s.tileW, rows: [] };
+        addedHead = false;
+      }
+      if (!addedHead) {
+        curH += SEC_H + 12;
+        addedHead = true;
+      }
+      secChunk.rows.push(r);
+      curH += r.rowH + GAP;
+    }
+    if (secChunk.rows.length) curSections.push(secChunk);
   }
-  totalH += PAD;
+  flushPage();
 
-  let scale = 1;
-  if (totalH > 13500) {
-    scale = 13500 / totalH;
-    targetW = Math.round(targetW * scale);
-    totalH = 13500;
-  }
+  const renderPage = async (pageSections, pageIdx) => {
+    let pageW = targetW;
+    let totalH = HEADER_H + PAD;
+    for (const s of pageSections) {
+      totalH += SEC_H + s.rows.reduce((sum, r) => sum + r.rowH + GAP, 0) + 12;
+    }
+    totalH += PAD;
 
-  // Serialize minimal payload into Playwright page and render on real <canvas>
-  const tab = await browser.newPage({ viewport: { width: 1200, height: 800 } });
-  try {
-    await tab.setContent('<!doctype html><html><body style="margin:0;background:#0b0d12"><canvas id="c"></canvas></body></html>');
-    const serialized = layoutSections.map((s) => ({
-      heading: s.heading,
-      tileW: Math.round(s.tileW * scale),
-      rows: s.rows.map((r) => ({
-        rowH: Math.round(r.rowH * scale),
-        tiles: r.tiles.map((t) => ({
-          label: t.label,
-          sub: t.sub ?? '',
-          status: t.status ?? 'ok',
-          drawW: Math.round(t.drawW * scale),
-          drawH: Math.round(t.drawH * scale),
-          b64: t.buf.toString('base64'),
+    let scale = 1;
+    if (totalH > 13500) {
+      scale = 13500 / totalH;
+      pageW = Math.round(pageW * scale);
+      totalH = 13500;
+    }
+
+    const pageLabel = pages.length > 1 ? ` · Page ${pageIdx + 1}/${pages.length}` : '';
+    const pageTitle = `${title}${pageLabel}`;
+    const tab = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+    try {
+      await tab.setContent('<!doctype html><html><body style="margin:0;background:#0b0d12"><canvas id="c"></canvas></body></html>');
+      const serialized = pageSections.map((s) => ({
+        heading: s.heading,
+        tileW: Math.round(s.tileW * scale),
+        rows: s.rows.map((r) => ({
+          rowH: Math.round(r.rowH * scale),
+          tiles: r.tiles.map((t) => ({
+            label: t.label,
+            sub: t.sub ?? '',
+            status: t.status ?? 'ok',
+            drawW: Math.round(t.drawW * scale),
+            drawH: Math.round(t.drawH * scale),
+            b64: t.buf.toString('base64'),
+          })),
         })),
-      })),
-    }));
+      }));
 
-    const { pngB64, jpgB64, width, height } = await tab.evaluate(
-      async ({ title, subtitle, sections, W, H, PAD, GAP, HEADER_H, SEC_H, TILE_BAR_H, scale }) => {
-        const canvas = document.getElementById('c');
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext('2d');
+      const { pngB64, jpgB64, width, height } = await tab.evaluate(
+        async ({ title, subtitle, sections, W, H, PAD, GAP, HEADER_H, SEC_H, TILE_BAR_H, scale }) => {
+          const canvas = document.getElementById('c');
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
 
-        const s = (n) => Math.round(n * scale);
-        ctx.fillStyle = '#0b0d12';
-        ctx.fillRect(0, 0, W, H);
+          const s = (n) => Math.round(n * scale);
+          ctx.fillStyle = '#0b0d12';
+          ctx.fillRect(0, 0, W, H);
 
-        // Top Atlas Banner
-        ctx.fillStyle = '#12161f';
-        ctx.fillRect(0, 0, W, s(HEADER_H));
-        ctx.fillStyle = 'rgba(255,255,255,0.10)';
-        ctx.fillRect(0, s(HEADER_H) - 1, W, 1);
+          ctx.fillStyle = '#12161f';
+          ctx.fillRect(0, 0, W, s(HEADER_H));
+          ctx.fillStyle = 'rgba(255,255,255,0.10)';
+          ctx.fillRect(0, s(HEADER_H) - 1, W, 1);
 
-        ctx.fillStyle = '#eef1f6';
-        ctx.font = `700 ${s(26)}px system-ui, -apple-system, Segoe UI, sans-serif`;
-        ctx.fillText(title, s(PAD), s(40));
-        ctx.fillStyle = '#93a0b2';
-        ctx.font = `500 ${s(14)}px ui-monospace, SFMono-Regular, Consolas, monospace`;
-        ctx.fillText(subtitle, s(PAD), s(66));
+          ctx.fillStyle = '#eef1f6';
+          ctx.font = `700 ${s(26)}px system-ui, -apple-system, Segoe UI, sans-serif`;
+          ctx.fillText(title, s(PAD), s(40));
+          ctx.fillStyle = '#93a0b2';
+          ctx.font = `500 ${s(14)}px ui-monospace, SFMono-Regular, Consolas, monospace`;
+          ctx.fillText(subtitle, s(PAD), s(66));
 
-        const loadImg = (b64) =>
-          new Promise((res, rej) => {
-            const img = new Image();
-            img.onload = () => res(img);
-            img.onerror = rej;
-            img.src = `data:image/png;base64,${b64}`;
-          });
+          const loadImg = (b64) =>
+            new Promise((res, rej) => {
+              const img = new Image();
+              img.onload = () => res(img);
+              img.onerror = rej;
+              img.src = `data:image/png;base64,${b64}`;
+            });
 
-        let y = s(HEADER_H) + s(PAD);
-        for (const sec of sections) {
-          // Section bar
-          ctx.fillStyle = '#52d1b8';
-          ctx.fillRect(s(PAD), y + s(6), s(4), s(22));
-          ctx.fillStyle = '#e4e9f2';
-          ctx.font = `700 ${s(18)}px system-ui, -apple-system, Segoe UI, sans-serif`;
-          ctx.fillText(sec.heading, s(PAD) + s(14), y + s(24));
-          y += s(SEC_H);
+          let y = s(HEADER_H) + s(PAD);
+          for (const sec of sections) {
+            ctx.fillStyle = '#52d1b8';
+            ctx.fillRect(s(PAD), y + s(6), s(4), s(22));
+            ctx.fillStyle = '#e4e9f2';
+            ctx.font = `700 ${s(18)}px system-ui, -apple-system, Segoe UI, sans-serif`;
+            ctx.fillText(sec.heading, s(PAD) + s(14), y + s(24));
+            y += s(SEC_H);
 
-          for (const row of sec.rows) {
-            let x = s(PAD);
-            for (const tile of row.tiles) {
-              const cardH = tile.drawH + s(TILE_BAR_H);
-              // Tile frame
-              ctx.fillStyle = '#141821';
-              ctx.fillRect(x, y, tile.drawW, cardH);
-              ctx.strokeStyle = tile.status === 'warn' ? '#e8a855' : 'rgba(255,255,255,0.14)';
-              ctx.lineWidth = Math.max(1, s(1.5));
-              ctx.strokeRect(x + 0.5, y + 0.5, tile.drawW - 1, cardH - 1);
+            for (const row of sec.rows) {
+              let x = s(PAD);
+              for (const tile of row.tiles) {
+                const cardH = tile.drawH + s(TILE_BAR_H);
+                ctx.fillStyle = '#141821';
+                ctx.fillRect(x, y, tile.drawW, cardH);
+                ctx.strokeStyle = tile.status === 'warn' ? '#e8a855' : 'rgba(255,255,255,0.14)';
+                ctx.lineWidth = Math.max(1, s(1.5));
+                ctx.strokeRect(x + 0.5, y + 0.5, tile.drawW - 1, cardH - 1);
 
-              // Caption bar
-              ctx.fillStyle = '#181d28';
-              ctx.fillRect(x + 1, y + 1, tile.drawW - 2, s(TILE_BAR_H) - 1);
-              ctx.fillStyle = '#edf1f7';
-              ctx.font = `600 ${s(13)}px system-ui, -apple-system, Segoe UI, sans-serif`;
-              ctx.fillText(tile.label, x + s(10), y + s(21), tile.drawW - s(110));
+                ctx.fillStyle = '#181d28';
+                ctx.fillRect(x + 1, y + 1, tile.drawW - 2, s(TILE_BAR_H) - 1);
+                ctx.fillStyle = '#edf1f7';
+                ctx.font = `600 ${s(13)}px system-ui, -apple-system, Segoe UI, sans-serif`;
+                ctx.fillText(tile.label, x + s(10), y + s(21), tile.drawW - s(110));
 
-              if (tile.sub) {
-                ctx.fillStyle = tile.status === 'warn' ? '#f5b864' : '#65d6bd';
-                ctx.font = `600 ${s(11)}px ui-monospace, Consolas, monospace`;
-                ctx.textAlign = 'right';
-                ctx.fillText(tile.sub, x + tile.drawW - s(10), y + s(21));
-                ctx.textAlign = 'left';
+                if (tile.sub) {
+                  ctx.fillStyle = tile.status === 'warn' ? '#f5b864' : '#65d6bd';
+                  ctx.font = `600 ${s(11)}px ui-monospace, Consolas, monospace`;
+                  ctx.textAlign = 'right';
+                  ctx.fillText(tile.sub, x + tile.drawW - s(10), y + s(21));
+                  ctx.textAlign = 'left';
+                }
+
+                const img = await loadImg(tile.b64);
+                ctx.drawImage(img, x + 1, y + s(TILE_BAR_H), tile.drawW - 2, tile.drawH - 1);
+                x += tile.drawW + s(GAP);
               }
-
-              // Draw live screenshot
-              const img = await loadImg(tile.b64);
-              ctx.drawImage(img, x + 1, y + s(TILE_BAR_H), tile.drawW - 2, tile.drawH - 1);
-              x += tile.drawW + s(GAP);
+              y += row.rowH + s(GAP);
             }
-            y += row.rowH + s(GAP);
+            y += s(12);
           }
-          y += s(12);
-        }
 
-        const pngB64 = canvas.toDataURL('image/png').split(',')[1];
-        const jpgB64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
-        return { pngB64, jpgB64, width: W, height: H };
-      },
-      {
-        title,
-        subtitle,
-        sections: serialized,
-        W: targetW,
-        H: totalH,
-        PAD,
-        GAP,
-        HEADER_H,
-        SEC_H,
-        TILE_BAR_H,
-        scale,
-      },
-    );
+          const pngB64 = canvas.toDataURL('image/png').split(',')[1];
+          const jpgB64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+          return { pngB64, jpgB64, width: W, height: H };
+        },
+        {
+          title: pageTitle,
+          subtitle,
+          sections: serialized,
+          W: pageW,
+          H: totalH,
+          PAD,
+          GAP,
+          HEADER_H,
+          SEC_H,
+          TILE_BAR_H,
+          scale,
+        },
+      );
 
-    const pngPath = `${outBase}.png`;
-    const jpgPath = `${outBase}.jpg`;
-    const pngBuf = Buffer.from(pngB64, 'base64');
-    const jpgBuf = Buffer.from(jpgB64, 'base64');
-    writeFileSync(pngPath, pngBuf);
-    writeFileSync(jpgPath, jpgBuf);
-    return {
-      pngPath,
-      jpgPath,
-      width,
-      height,
-      pngKB: Math.round(pngBuf.length / 1024),
-      jpgKB: Math.round(jpgBuf.length / 1024),
-    };
-  } finally {
-    await tab.close();
-  }
+      const suffix = pages.length > 1 ? `-p${pageIdx + 1}` : '';
+      const pngPath = `${outBase}${suffix}.png`;
+      const jpgPath = `${outBase}${suffix}.jpg`;
+      const pngBuf = Buffer.from(pngB64, 'base64');
+      const jpgBuf = Buffer.from(jpgB64, 'base64');
+      writeFileSync(pngPath, pngBuf);
+      writeFileSync(jpgPath, jpgBuf);
+      return {
+        suffix,
+        pngPath,
+        jpgPath,
+        width,
+        height,
+        pngKB: Math.round(pngBuf.length / 1024),
+        jpgKB: Math.round(jpgBuf.length / 1024),
+      };
+    } finally {
+      await tab.close();
+    }
+  };
+
+  const results = [];
+  for (let i = 0; i < pages.length; i++) results.push(await renderPage(pages[i], i));
+  return results;
 }
 
 /* ==================== PASS 1: ALL 22 VISUAL DNAs ==================== */
@@ -846,6 +892,19 @@ async function main() {
     }
 
     console.log('\n🎨 Composing master <canvas> atlases...');
+    const recordCanvases = (baseName, list) => {
+      for (const c of list) {
+        report.canvases.push({
+          name: `${baseName}${c.suffix}`,
+          png: relative(OUT_DIR, c.pngPath),
+          jpg: relative(OUT_DIR, c.jpgPath),
+          ...c,
+        });
+        console.log(
+          `   ✅ ${relative(ROOT, c.jpgPath)} (${c.width}×${c.height}, ${c.jpgKB} KB jpg / ${c.pngKB} KB png)`,
+        );
+      }
+    };
     const dnaIssues = report.dnas.reduce((n, d) => n + d.issues.length, 0);
     if (dnaTilesByCat) {
       const dnaCols = THEMES.length === 2 ? 6 : 4; // 6 cols = 3 Dark+Light DNA pairs per row
@@ -859,13 +918,7 @@ async function main() {
         ],
         outBase: join(CANVAS_DIR, '01-master-all-22-dnas'),
       });
-      report.canvases.push({
-        name: '01-master-all-22-dnas',
-        png: relative(OUT_DIR, c1.pngPath),
-        jpg: relative(OUT_DIR, c1.jpgPath),
-        ...c1,
-      });
-      console.log(`   ✅ ${relative(ROOT, c1.jpgPath)} (${c1.width}×${c1.height}, ${c1.jpgKB} KB jpg / ${c1.pngKB} KB png)`);
+      recordCanvases('01-master-all-22-dnas', c1);
     }
 
     const packIssues = report.packs.reduce((n, p) => n + p.issues.length, 0);
@@ -882,13 +935,7 @@ async function main() {
           })),
           outBase: join(CANVAS_DIR, `02-master-blueprints-${theme}`),
         });
-        report.canvases.push({
-          name: `02-master-blueprints-${theme}`,
-          png: relative(OUT_DIR, cx.pngPath),
-          jpg: relative(OUT_DIR, cx.jpgPath),
-          ...cx,
-        });
-        console.log(`   ✅ ${relative(ROOT, cx.jpgPath)} (${cx.width}×${cx.height}, ${cx.jpgKB} KB jpg)`);
+        recordCanvases(`02-master-blueprints-${theme}`, cx);
       }
     } else {
       const sections = [];
@@ -910,13 +957,7 @@ async function main() {
         sections,
         outBase: join(CANVAS_DIR, '02-master-all-100-blueprints'),
       });
-      report.canvases.push({
-        name: '02-master-all-100-blueprints',
-        png: relative(OUT_DIR, c2.pngPath),
-        jpg: relative(OUT_DIR, c2.jpgPath),
-        ...c2,
-      });
-      console.log(`   ✅ ${relative(ROOT, c2.jpgPath)} (${c2.width}×${c2.height}, ${c2.jpgKB} KB jpg / ${c2.pngKB} KB png)`);
+      recordCanvases('02-master-all-100-blueprints', c2);
     }
 
     if (writerTiles.length) {
@@ -930,13 +971,7 @@ async function main() {
         })),
         outBase: join(CANVAS_DIR, '03-master-writer-ui'),
       });
-      report.canvases.push({
-        name: '03-master-writer-ui',
-        png: relative(OUT_DIR, c3.pngPath),
-        jpg: relative(OUT_DIR, c3.jpgPath),
-        ...c3,
-      });
-      console.log(`   ✅ ${relative(ROOT, c3.jpgPath)} (${c3.width}×${c3.height}, ${c3.jpgKB} KB jpg)`);
+      recordCanvases('03-master-writer-ui', c3);
     }
 
     writeFileSync(join(OUT_DIR, 'report.json'), JSON.stringify(report, null, 2), 'utf8');

@@ -1,20 +1,20 @@
 // Cue text for every exporter comes from the blueprint's own export templates (no per-gimmick
 // code): all 28 starters, inline-blueprint precedence, summary / omit, and the pre-v2 fallback.
-import type { ModuleBlock } from '@kn/core';
+import type { CueBlock } from '@kn/core';
 import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import { STARTER_BLUEPRINT_LIST, starterBlueprint } from '@kn/engines/blueprints';
 import { describe, expect, it } from 'vitest';
 import { cueBlueprint, gimmickLines, renderCue } from './gimmick-text.ts';
 
 const ID = '01HZZZZZZZZZZZZZZZZZZZZZZZ';
-const cue = (blueprintId: string, props: Record<string, unknown> = {}): ModuleBlock => {
+const cue = (blueprintId: string, props: Record<string, unknown> = {}): CueBlock => {
   const bp = starterBlueprint(blueprintId);
   return {
     id: ID,
-    kind: 'module',
-    moduleId: bp?.engine ?? 'frame-hud',
-    moduleVersion: 1,
-    props: { blueprintId, ...(bp?.defaultProps ?? {}), ...props },
+    kind: 'cue',
+    blueprintId,
+    version: 1,
+    props: { ...(bp?.defaultProps ?? {}), ...props },
   };
 };
 
@@ -70,17 +70,9 @@ describe('gimmickLines (template-driven)', () => {
     expect(r?.text).not.toContain('<script');
   });
 
-  it('pre-v2 module blocks and unknown blueprints degrade to a readable line', () => {
-    const v1: ModuleBlock = {
-      id: ID,
-      kind: 'module',
-      moduleId: 'litrpg-system-box',
-      moduleVersion: 1,
-      props: {},
-    };
-    const name = 'litrpg-system-box';
-    expect(gimmickLines(v1, 'transcript')[0]?.text).toMatch(new RegExp(`^${name}: `));
-    expect(gimmickLines(v1, 'summary')[0]?.text).toMatch(new RegExp(`^\\[${name}: .+\\]$`));
+  it('returns empty for unknown blueprints', () => {
     expect(renderCue(cue('nope-404'), 'transcript')).toBeNull();
+    expect(gimmickLines(cue('nope-404'), 'transcript')).toEqual([]);
+    expect(gimmickLines(cue('nope-404'), 'summary')).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "subagentPromptCacheTtl": "1h",
+  "subagentPromptCacheTtl": "5m",
   "permissions": {
     "deny": [
       "Read(**/.env*)",
@@ -18,7 +18,15 @@
       "Read(**/*.pem)",
       "Edit(**/*.pem)",
       "Read(**/*prod-2026*)",
-      "Edit(**/*prod-2026*)"
+      "Edit(**/*prod-2026*)",
+      "Read(**/pnpm-lock.yaml)",
+      "Read(**/dist/**)",
+      "Read(**/android/build/**)",
+      "Read(**/android/.gradle/**)",
+      "Read(**/debug-audit/**)",
+      "Read(**/handoff-out/**)",
+      "Read(**/qa-shots*/**)",
+      "Read(**/reader-preview.html)"
     ]
   },
   "hooks": {

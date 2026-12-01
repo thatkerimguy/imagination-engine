@@ -14,15 +14,10 @@ import { phase2ePass } from './writer-shots-2e.mjs';
 import { flowPass } from './writer-shots-flow.mjs';
 import { phase2fPass } from './writer-shots-2f.mjs';
 import { settingsAndCompilerShots, toolbarPass } from './writer-shots-2d.mjs';
-import { workspacePass } from './writer-shots-workspace.mjs';
 import { phase4aPass } from './writer-shots-4a.mjs';
 import { dir05Pass } from './writer-shots-dir05.mjs';
 import { dir06aPass } from './writer-shots-dir06a.mjs';
 import { dir07Pass } from './writer-shots-dir07.mjs';
-import { ov01Pass } from './writer-shots-ov01.mjs';
-import { ov02aPass } from './writer-shots-overhaul02a.mjs';
-import { ov03Pass } from './writer-shots-ov03.mjs';
-import { ov04Pass } from './writer-shots-ov04.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const packAt = process.argv.includes('--shots')
@@ -73,7 +68,6 @@ try {
   const closeSheet = () => page.getByRole('button', { name: 'Close sheet' }).last().click();
 
   await corePass(page, { WRITER, tid, shot, ok, fail, editor, closeSheet, blocked });
-  await workspacePass(page, { WRITER, shotsAt, tid, ok, fail, editor });
   await toolbarPass(page, { tid, editor, shotsAt, ok, fail });
   await settingsAndCompilerShots(page, { WRITER, tid, shotsAt, ok, fail });
   await flowPass(page, { WRITER, tid, ok, fail });
@@ -82,12 +76,7 @@ try {
   await phase4aPass(page, { WRITER, packAt: shotsAt, tid, ok, fail, editor });
   await dir05Pass(page, { WRITER, packAt: shotsAt, tid, ok, fail, editor });
   await dir06aPass(page, { WRITER, packAt: shotsAt, tid, ok, fail });
-  // Every earlier pack is regression now; the pack root holds the OVERHAUL-04 shots.
   await dir07Pass(page, { WRITER, packAt: shotsAt, shotsAt, tid, ok, fail, editor });
-  await ov01Pass(browser, { WRITER, packAt: shotsAt, ok, fail });
-  await ov02aPass(browser, { WRITER, packAt: shotsAt, ok, fail });
-  await ov03Pass(browser, { WRITER, packAt: shotsAt, ok, fail });
-  await ov04Pass(browser, { WRITER, packAt, ok, fail });
   if (errors.length) fail(`console errors:\n  ${errors.join('\n  ')}`);
   else ok('zero console errors');
   await browser.close();

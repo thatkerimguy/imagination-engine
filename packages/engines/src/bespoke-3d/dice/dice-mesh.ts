@@ -3,10 +3,9 @@
 import {
   BoxGeometry,
   CanvasTexture,
-  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   SRGBColorSpace,
   Vector3,
-  type Texture,
 } from 'three';
 import { FACE_VALUES, PIPS } from './faces.ts';
 import { FINISHES, type Finish } from './palette.ts';
@@ -96,31 +95,38 @@ function shade(hex: string, amount: number): string {
   return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
 
-export function createDieMaterial(
-  kind: DiceMaterial,
-  envMap: Texture | null,
-): MeshPhysicalMaterial {
+interface AtlasTextures {
+  map: CanvasTexture;
+  bumpMap: CanvasTexture;
+}
+const textureCache = new Map<DiceMaterial, AtlasTextures>();
+
+function atlasFor(kind: DiceMaterial): AtlasTextures {
+  const hit = textureCache.get(kind);
+  if (hit) return hit;
   const finish = FINISHES[kind];
   const map = new CanvasTexture(drawAtlas(finish, false));
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 4;
   const bumpMap = new CanvasTexture(drawAtlas(finish, true));
-  return new MeshPhysicalMaterial({
+  const entry = { map, bumpMap };
+  textureCache.set(kind, entry);
+  return entry;
+}
+
+export function createDieMaterial(kind: DiceMaterial): MeshStandardMaterial {
+  const finish = FINISHES[kind];
+  const { map, bumpMap } = atlasFor(kind);
+  return new MeshStandardMaterial({
     map,
     bumpMap,
-    bumpScale: 2.2,
-    roughness: finish.roughness,
-    metalness: finish.metalness,
-    clearcoat: finish.clearcoat,
-    clearcoatRoughness: finish.clearcoatRoughness,
-    envMap,
-    envMapIntensity: finish.envMapIntensity,
+    bumpScale: 1.8,
+    roughness: Math.min(0.65, finish.roughness + 0.08),
+    metalness: Math.min(0.45, finish.metalness),
     transparent: true,
   });
 }
 
-export function disposeDieMaterial(m: MeshPhysicalMaterial): void {
-  m.map?.dispose();
-  m.bumpMap?.dispose();
+export function disposeDieMaterial(m: MeshStandardMaterial): void {
   m.dispose();
 }

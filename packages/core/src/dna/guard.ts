@@ -2,6 +2,7 @@
 // payloads and must never pull in Zod). Strict: every axis and enum value is checked.
 import {
   ATMOSPHERES,
+  FELT_SURFACES,
   FONT_VOICES,
   MOTION_PERSONALITIES,
   ORNAMENT_GRAMMARS,
@@ -10,6 +11,9 @@ import {
   SURFACE_MATERIALS,
   TRACKINGS,
   type BookVisualDna,
+  type DnaAccent,
+  type DnaGround,
+  type FeltSurface,
 } from './types.ts';
 
 export type DnaResult = { ok: true; dna: BookVisualDna } | { ok: false; errors: string[] };
@@ -62,6 +66,41 @@ export function parseVisualDna(raw: unknown): DnaResult {
   oneOf(so, 'sonic', 'timbre', SONIC_TIMBRES);
   num(so, 'sonic', 'gain', 0, 1);
 
+  let ground: DnaGround | undefined;
+  if (raw.ground !== undefined) {
+    if (!isObj(raw.ground)) errors.push('ground: expected an object');
+    else {
+      if (typeof raw.ground.paperStock !== 'string' || raw.ground.paperStock.length < 1 || raw.ground.paperStock.length > 48)
+        errors.push('ground.paperStock: expected non-empty string');
+      num(raw.ground, 'ground', 'darkLightnessFloor', 0.1, 0.3);
+      ground = {
+        paperStock: raw.ground.paperStock as string,
+        darkLightnessFloor: raw.ground.darkLightnessFloor as number,
+      };
+    }
+  }
+  let accent: DnaAccent | undefined;
+  if (raw.accent !== undefined) {
+    if (!isObj(raw.accent)) errors.push('accent: expected an object');
+    else {
+      num(raw.accent, 'accent', 'hue', 0, 360);
+      num(raw.accent, 'accent', 'chroma', 0, 0.37);
+      if (raw.accent.secondaryHue !== undefined) num(raw.accent, 'accent', 'secondaryHue', 0, 360);
+      accent = {
+        hue: raw.accent.hue as number,
+        chroma: raw.accent.chroma as number,
+        ...(raw.accent.secondaryHue === undefined
+          ? {}
+          : { secondaryHue: raw.accent.secondaryHue as number }),
+      };
+    }
+  }
+  let felt: FeltSurface | undefined;
+  if (raw.felt !== undefined) {
+    oneOf(raw, 'dna', 'felt', FELT_SURFACES);
+    felt = raw.felt as FeltSurface;
+  }
+
   if (errors.length) return { ok: false, errors };
   const pick = <T>(o: Obj, keys: string[]): T =>
     Object.fromEntries(keys.map((k) => [k, o[k]])) as T;
@@ -69,6 +108,9 @@ export function parseVisualDna(raw: unknown): DnaResult {
     ok: true,
     dna: {
       palette: pick(pal, ['hue', 'chroma', 'warmth', 'secondaryHue', 'contrastMode']),
+      ...(ground ? { ground } : {}),
+      ...(accent ? { accent } : {}),
+      ...(felt ? { felt } : {}),
       typography: pick(ty, ['display', 'prose', 'diegetic', 'tracking']),
       surface: pick(su, ['material', 'grainIntensity']),
       ornament: pick(or, [

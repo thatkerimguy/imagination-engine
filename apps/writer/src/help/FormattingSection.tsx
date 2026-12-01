@@ -1,4 +1,4 @@
-// Formatting & Shortcuts: markup reference, shortcuts sheet, replay welcome tour.
+// Formatting & Shortcuts: markup reference and shortcuts sheet.
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ActionButton } from '../ui/ActionButton.tsx';
@@ -9,7 +9,7 @@ import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import { MARKUP_NOTE_KEY, MARKUP_ROWS } from './help-content.ts';
 
-export function FormattingSection(p: { onOpenShortcuts(): void; onReplayTour(): void }): ReactNode {
+export function FormattingSection(p: { onOpenShortcuts(): void }): ReactNode {
   const { t } = useI18n();
   return (
     <View style={styles.section}>
@@ -36,13 +36,6 @@ export function FormattingSection(p: { onOpenShortcuts(): void; onReplayTour(): 
           label={t('help.body.shortcuts')}
           onPress={p.onOpenShortcuts}
           testID="help-open-shortcuts"
-        />
-        <ActionButton
-          variant="secondary"
-          icon="refresh-cw"
-          label={t('help.body.replayTour')}
-          onPress={p.onReplayTour}
-          testID="help-replay-tour"
         />
       </View>
     </View>

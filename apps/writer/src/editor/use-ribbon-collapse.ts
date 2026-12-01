@@ -7,7 +7,7 @@ import { useWebIme } from './use-web-ime';
 export function useRibbonCollapse(keyboardOpen: boolean) {
   const { width, height } = useWindowDimensions();
   const webIme = useWebIme();
-  const [userCollapsed, setUserCollapsed] = useState(false);
+  const [userCollapsed, setUserCollapsed] = useState(true);
   const toggle = useCallback(() => setUserCollapsed((c) => !c), []);
   const collapsed = shouldAutoCollapseMetrics({
     windowWidth: width,

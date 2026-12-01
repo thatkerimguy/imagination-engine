@@ -1,5 +1,4 @@
-// Defers the v2 BlueprintHost for a `module` block (every cue is a `blueprintId` cue) into its
-// lazy chunk, so the initial reader JS stays tiny.
+// Defers the v2 BlueprintHost for a `cue` block into its lazy chunk so initial reader JS stays tiny.
 import type { DnaArchetypeId } from '@kn/core/dna';
 import type { QualityTier } from '@kn/core/renderer';
 import type { AudioBus } from './audio-bus.ts';
@@ -17,8 +16,8 @@ export interface HostDeps {
 }
 
 export interface HostRequest {
-  moduleId: string;
-  moduleVersion: number;
+  blueprintId: string;
+  version: number;
   props: Record<string, unknown>;
 }
 

@@ -1,7 +1,7 @@
 // Directive 02D shot pack + gates: offline live preview (no server), collapsible toolbar halves,
 // App Settings (preview mode + haptics) and the Book Compiler .knbook tile. Called from
 // writer-shots.mjs.
-import { composite } from './writer-shots-workspace.mjs';
+import { composite } from './lib/composite.mjs';
 
 /** Runs right after the live preview has rendered the unsaved draft in the srcdoc iframe. */
 export async function offlinePreviewShot(page, ctx) {
@@ -16,9 +16,10 @@ export async function offlinePreviewShot(page, ctx) {
   if (edited && text.includes(plain.slice(0, 40)))
     ok('offline preview renders the edited, unsaved line inside the srcdoc reader');
   else fail('edited line missing from the offline srcdoc reader');
-  const note = (await tid('preview-mode-note').textContent()) ?? '';
-  if (/^(Draft preview|Saved chapter)$/.test(note.trim())) ok(`preview caption: ${note.trim()}`);
-  else fail(`preview caption is not a plain "Draft preview" / "Saved chapter": ${note}`);
+  const hasAa = (await tid('preview-settings').count()) === 1;
+  const noTierBar = (await tid('preview-tier').count()) === 0;
+  if (hasAa && noTierBar) ok('preview chrome shows Restart + Aa with no 4-tab developer tier bar');
+  else fail(`preview chrome mismatch (hasAa=${hasAa}, noTierBar=${noTierBar})`);
   if (blocked.length) fail(`offline preview tried the network: ${blocked.slice(0, 3).join(', ')}`);
   else ok('offline preview made zero external requests (reader server never started)');
   await page.waitForTimeout(300);
@@ -34,7 +35,7 @@ export async function toolbarPass(page, { tid, editor, shotsAt, ok, fail }) {
   await tid('insert-dialogue').waitFor({ timeout: 3000 });
   await tid('insert-scene-break').waitFor();
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${shotsAt}/02-docked-bar-insert-menu.png` });
+  if (shotsAt) await page.screenshot({ path: `${shotsAt}/02-docked-bar-insert-menu.png` });
   await page.getByTestId('insert-backdrop').click({ position: { x: 8, y: 8 } });
   ok('one docked bar: formatting strip + Insert popover (Speaker line, Scene break)');
 }
@@ -52,10 +53,8 @@ export async function settingsAndCompilerShots(page, { WRITER, tid, shotsAt, ok,
   await tid('settings-preview-mode').waitFor({ timeout: 15000 });
   await tid('settings-preview-mode').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
-  await composite(page, shotsAt, '04-settings-offline-and-haptics', [
-    root,
-    await page.screenshot(),
-  ]);
+  if (shotsAt)
+    await composite(page, [root, await page.screenshot()], `${shotsAt}/04-settings-offline-and-haptics.png`);
   ok(
     'Settings shows Haptics + Test vibration; Web Publishing & API hosts the Live preview selector',
   );

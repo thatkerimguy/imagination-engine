@@ -169,8 +169,8 @@ export interface DatabasePort {
   replaceAll(tables: DatabaseTables): Promise<void>;
 }
 
-export const SCHEMA_USER_VERSION = 3;
-export const DATABASE_NAME = 'kinetic-writer-v2.db';
+export const SCHEMA_USER_VERSION = 1;
+export const DATABASE_NAME = 'kinetic-writer-v1.db';
 
 export const emptyTables = (): DatabaseTables => ({
   nodes: [],

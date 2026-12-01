@@ -83,6 +83,7 @@ export const SONIC_TIMBRES = [
   'mechanical-click',
   'ethereal',
 ] as const;
+export const FELT_SURFACES = ['baize', 'slate', 'walnut'] as const;
 
 export type FontVoice = (typeof FONT_VOICES)[number];
 /** Alias used by the OVERHAUL-04B design-system brief. */
@@ -95,7 +96,21 @@ export type Radius = (typeof RADII)[number];
 export type MotionPersonality = (typeof MOTION_PERSONALITIES)[number];
 export type AtmosphereStyle = (typeof ATMOSPHERES)[number];
 export type SonicTimbre = (typeof SONIC_TIMBRES)[number];
+export type FeltSurface = (typeof FELT_SURFACES)[number];
 export type DnaTheme = 'dark' | 'light';
+
+/** Decoupled paper ground: paper stock identity + calibrated dark lightness floor. */
+export interface DnaGround {
+  paperStock: string;
+  darkLightnessFloor: number;
+}
+
+/** Decoupled ink/UI accent independent of the paper ground tint. */
+export interface DnaAccent {
+  hue: number;
+  chroma: number;
+  secondaryHue?: number;
+}
 
 export interface BookVisualDna {
   /** Hues in degrees (0-360), chroma in OKLCH units (0-0.37), warmth -1 (cool) .. 1 (warm). */
@@ -106,6 +121,10 @@ export interface BookVisualDna {
     secondaryHue: number;
     contrastMode: 'balanced' | 'high';
   };
+  /** Optional decoupled ground, accent and felt tokens (locked v1.0 DNA contract). */
+  ground?: DnaGround;
+  accent?: DnaAccent;
+  felt?: FeltSurface;
   typography: { display: FontVoice; prose: FontVoice; diegetic: FontVoice; tracking: Tracking };
   /** grainIntensity 0..1. */
   surface: { material: SurfaceMaterial; grainIntensity: number };

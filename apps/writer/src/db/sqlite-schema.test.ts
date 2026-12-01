@@ -5,7 +5,7 @@ import type { NodeKind, NodeRecord } from '@kn/core';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { parseQuery, toFtsMatch } from './fts-query.ts';
-import { REBUILD_FTS, SCHEMA_V2, SCHEMA_V3_CATALOG, SEARCH_SQL, WIPE_ALL } from './schema.ts';
+import { REBUILD_FTS, SCHEMA_V1, SEARCH_SQL, WIPE_ALL } from './schema.ts';
 import { BODIES, GROWTH, LINKS, NODES, upsertSql } from './sql-rows.ts';
 
 const T0 = '2026-11-26T10:00:00.000Z';
@@ -13,9 +13,8 @@ const T0 = '2026-11-26T10:00:00.000Z';
 function open(): DatabaseSync {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON;');
-  db.exec(SCHEMA_V2);
-  db.exec(SCHEMA_V3_CATALOG);
-  db.exec('PRAGMA user_version = 3');
+  db.exec(SCHEMA_V1);
+  db.exec('PRAGMA user_version = 1');
   return db;
 }
 
@@ -33,7 +32,6 @@ function node(
     title: id,
     subtitle: null,
     position: 0,
-    workspaceMode: null,
     coverAssetId: null,
     locked: false,
     deletedAt: null,

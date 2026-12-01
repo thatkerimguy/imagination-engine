@@ -6,8 +6,8 @@ describe('docked bar strip', () => {
     const order = ['bold', 'h1', 'h2', 'h3', 'quote', 'bullet', 'addScene'] as const;
     expect(stripTools(order, [], true)).toEqual(['bold', 'heading', 'quote', 'mention', 'bullet']);
   });
-  it('drops hidden tools and the add-block tools', () => {
-    expect(stripTools(['bold', 'italic', 'addProse'], ['italic'], false)).toEqual(['bold']);
+  it('drops hidden tools, redundant tab glyph, and the add-block tools', () => {
+    expect(stripTools(['tab', 'bold', 'italic', 'addProse'], ['italic'], false)).toEqual(['bold']);
   });
   it('cycles headings through the existing toggles', () => {
     expect(nextHeadingTool({})).toBe('h1');

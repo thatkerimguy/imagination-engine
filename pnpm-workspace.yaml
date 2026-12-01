@@ -1,7 +1,6 @@
 packages:
   - packages/core
   - packages/engines
-  - packages/modules/*
   - apps/*
 
 # Short node_modules/.pnpm folder names: Android native builds (CMake/ninja) on Windows fail on

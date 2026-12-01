@@ -9,7 +9,6 @@ import {
   type ChapterDocument,
   type NovelManifest,
   type SeasonManifest,
-  type WorkspaceMode,
 } from '@kn/core';
 import type { NodeWrite } from '../db/port.ts';
 import { ValidationError } from './errors.ts';
@@ -31,8 +30,6 @@ export interface SeasonBundle {
 export interface NovelBundle {
   novel: NovelManifest;
   seasons: SeasonBundle[];
-  /** Per-book workspace mode (default: kept, or `prose` for a new book). */
-  workspaceMode?: WorkspaceMode;
 }
 
 export interface NewNovelInput {
@@ -40,10 +37,9 @@ export interface NewNovelInput {
   subtitle?: string;
   author: string;
   sectionLabel: SectionLabel;
-  workspaceMode?: WorkspaceMode;
 }
 
-/** A new book: one season and an empty first chapter, ready to write in (`prose` by default). */
+/** A new book: one part and an empty first chapter, ready to write in. */
 export function newNovelBundle(input: NewNovelInput): NovelBundle {
   const [novelId, seasonId, chapterId] = [newSlugId(), newSlugId(), newSlugId()];
   const novel: NovelManifest = {
@@ -54,7 +50,6 @@ export function newNovelBundle(input: NewNovelInput): NovelBundle {
     author: input.author.trim(),
     sectionLabel: input.sectionLabel,
     theme: {},
-    enabledModules: [],
     seasons: [seasonId],
   };
   const season = { id: seasonId, title: `${input.sectionLabel} 1`, chapters: [chapterId] };
@@ -68,7 +63,6 @@ export function newNovelBundle(input: NewNovelInput): NovelBundle {
   return {
     novel,
     seasons: [{ season, chapters: [chapter] }],
-    workspaceMode: input.workspaceMode ?? 'prose',
   };
 }
 
@@ -95,7 +89,7 @@ export async function importBundleInto(
   const now = repo.nowIso();
   const existing = await db.getNode(novel.id);
   if (existing && existing.kind !== 'book') throw new ValidationError('Novel', ['Id in use']);
-  const writes: NodeWrite[] = [{ node: bookNode(novel, existing, now, bundle.workspaceMode) }];
+  const writes: NodeWrite[] = [{ node: bookNode(novel, existing, now) }];
   const order = new Map(novel.seasons.map((id, i) => [id, i]));
   const fresh: ChapterDocument[] = [];
   for (const [si, { season, chapters }] of seasons.entries()) {

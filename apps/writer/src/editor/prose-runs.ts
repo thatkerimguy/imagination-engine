@@ -33,7 +33,7 @@ const isPlainProse = (b: Block, o: SegmentOptions): b is ProseBlock =>
 function atomic(b: Block): EditorSegment {
   if (b.kind === 'prose')
     return { kind: 'prose-run', id: b.id, blockIds: [b.id], markdown: b.text, single: true };
-  return { kind: b.kind === 'module' ? 'cue' : b.kind, id: b.id, block: b };
+  return { kind: b.kind, id: b.id, block: b };
 }
 
 /** Groups blocks into segments. Hidden cues are skipped (runs flow over them) and restored later. */
@@ -58,7 +58,7 @@ export function blocksToSegments(blocks: readonly Block[], o: SegmentOptions): E
       continue;
     }
     // A hidden cue does not interrupt the prose around it: it is re-anchored on the way back.
-    if (b.kind === 'module' && !o.includeCues) continue;
+    if (b.kind === 'cue' && !o.includeCues) continue;
     flush();
     out.push(atomic(b));
   }
@@ -131,7 +131,7 @@ export function segmentsToBlocks(
 /** Puts back original blocks missing from `visible` (hidden cues) after their nearest anchor. */
 function restoreHidden(visible: Block[], original: readonly Block[]): Block[] {
   const shown = new Set(visible.map((b) => b.id));
-  const hidden = original.filter((b) => b.kind === 'module' && !shown.has(b.id));
+  const hidden = original.filter((b) => b.kind === 'cue' && !shown.has(b.id));
   if (!hidden.length) return visible;
   const out = [...visible];
   for (const cue of hidden) {

@@ -33,7 +33,6 @@ export default function ChapterEditorScreen(): ReactNode {
   const { colors } = useTheme();
   const draft = useChapterDraft(novelId, seasonId, chapterId);
   const novel = useRepoQuery(`novel:${novelId}`, (repo) => repo.getNovel(novelId));
-  const mode = useRepoQuery(`mode:${novelId}`, (repo) => repo.getWorkspaceMode(novelId));
   const { chapter, flush } = draft;
   const from = { novel: novelId, season: seasonId, chapter: chapterId };
 
@@ -81,9 +80,9 @@ export default function ChapterEditorScreen(): ReactNode {
       {header}
       <ItemLockGate itemId={chapterId} title={chapter.title}>
         <ChapterEditor
+          novelId={novelId}
           chapter={chapter}
           draft={draft}
-          mode={mode.data ?? 'prose'}
           onBack={back}
           onPreview={(id) => void preview(id)}
           onGrowth={() => router.push(routes.growth(`chapter:${chapterId}`, from))}

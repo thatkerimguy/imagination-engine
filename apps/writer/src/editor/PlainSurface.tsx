@@ -83,6 +83,11 @@ export function PlainSurface(p: RichSurfaceProps): ReactNode {
           setFocused(false);
           p.onBlur?.();
         }}
+        onKeyPress={(e) => {
+          if (e.nativeEvent.key === 'Backspace' && latest.current.value === '') {
+            latest.current.onBackspaceAtStart?.();
+          }
+        }}
         onChangeText={p.onChangeText}
         onSelectionChange={(e) => {
           const { start, end } = e.nativeEvent.selection;

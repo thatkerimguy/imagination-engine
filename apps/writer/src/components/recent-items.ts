@@ -88,3 +88,18 @@ export function latestChapter(chapters: RecentInput['chapters']): RecentItem | n
     seasonId: best.seasonId,
   };
 }
+
+/**
+ * Library's RECENT strip: drops the chapter already featured in `Continue writing`, and hides
+ * the strip completely when only 1 chapter exists across the library. Pure.
+ */
+export function filterLibraryRecent(
+  items: readonly RecentItem[],
+  excludeChapterId: string | null,
+  chapterCount: number,
+): RecentItem[] {
+  if (chapterCount <= 1) return [];
+  return excludeChapterId
+    ? items.filter((item) => !(item.kind === 'chapter' && item.id === excludeChapterId))
+    : [...items];
+}

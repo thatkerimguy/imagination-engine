@@ -6,6 +6,8 @@ import { applyTheme } from './shared.ts';
 
 export async function seasonsView(v: ViewContext, novelId: string): Promise<void> {
   const novel = await loadNovel(novelId);
+  // Single-part books skip the redundant 1-item Parts screen and jump straight to Chapters.
+  if (novel.seasons.length === 1) return chaptersView(v, novelId, novel.seasons[0]!);
   v.setBar(novel.title, { view: 'shelf' });
   const seasons = await Promise.all(novel.seasons.map((s) => loadSeason(novelId, s)));
   const list = h('ul', { class: 'kn-list' });
@@ -40,7 +42,8 @@ export async function chaptersView(
   seasonId: string,
 ): Promise<void> {
   const [novel, season] = await Promise.all([loadNovel(novelId), loadSeason(novelId, seasonId)]);
-  v.setBar(season.title, { view: 'seasons', novel: novelId });
+  const singlePart = novel.seasons.length === 1;
+  v.setBar(singlePart ? novel.title : season.title, singlePart ? { view: 'shelf' } : { view: 'seasons', novel: novelId });
   const chapters = await Promise.all(season.chapters.map((c) => loadChapter(novelId, seasonId, c)));
   const list = h('ol', { class: 'kn-list' });
   chapters

@@ -17,7 +17,7 @@ const B1 = '01M7WD7TG0SRH8FFJAF28FHTHC';
 
 async function setup() {
   const repo = new NovelRepository(createMemoryDatabase());
-  const novel = await repo.createNovel({ title: 'Tide', author: 'A', sectionLabel: 'Season' });
+  const novel = await repo.createNovel({ title: 'Tide', author: 'A', sectionLabel: 'Part' });
   const season = novel.seasons[0]!;
   const place = await createDoc(repo, null, { title: 'Harbour District', kind: 'location' });
   const ch = await addChapter(repo, novel.id, season, 'Snake Eyes');

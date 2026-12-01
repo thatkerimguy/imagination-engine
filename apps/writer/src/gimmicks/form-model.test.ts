@@ -24,9 +24,9 @@ describe('blueprint form round trip', () => {
         const values = initialValues(bp, source);
         expect(errorCount(fieldErrors(bp, values))).toBe(0);
         const props = toCueProps(bp, values);
-        expect(props).toEqual({ blueprintId: bp.id, ...initialValues(bp, source) });
+        expect(props).toEqual(initialValues(bp, source));
       }
-      expect(toCueProps(bp, initialValues(bp))).toEqual({ blueprintId: bp.id, ...bp.defaultProps });
+      expect(toCueProps(bp, initialValues(bp))).toEqual(bp.defaultProps);
     },
   );
 });

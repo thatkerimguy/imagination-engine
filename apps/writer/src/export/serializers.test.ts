@@ -13,11 +13,10 @@ const blocks: Block[] = [
   { id: '01HZZZZZZZZZZZZZZZZZZZZZ03', kind: 'scene-break' },
   {
     id: '01HZZZZZZZZZZZZZZZZZZZZZ04',
-    kind: 'module',
-    moduleId: 'chat-thread',
-    moduleVersion: 1,
+    kind: 'cue',
+    blueprintId: 'cyberbrain-link',
+    version: 1,
     props: {
-      blueprintId: 'cyberbrain-link',
       channel: 'KESTREL-9',
       encryption: 'aes-q',
       messages: [{ sender: 'KESTREL-9', text: 'Link established.' }],
@@ -25,10 +24,10 @@ const blocks: Block[] = [
   },
   {
     id: '01HZZZZZZZZZZZZZZZZZZZZZ05',
-    kind: 'module',
-    moduleId: 'bespoke-3d',
-    moduleVersion: 1,
-    props: { blueprintId: 'dice-throw-3d' },
+    kind: 'cue',
+    blueprintId: 'dice-throw-3d',
+    version: 1,
+    props: {},
   },
 ];
 const book: CompiledBook = {

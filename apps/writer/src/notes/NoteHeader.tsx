@@ -3,8 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
-import { getDoc } from '../store/folders.ts';
-import { useRepoQuery } from '../store/context.tsx';
+import { getDoc, saveDoc } from '../store/folders.ts';
+import { useRepoQuery, useRepository } from '../store/context.tsx';
 import type { Backlink } from '../store/backlinks.ts';
 import { Glyph } from '../ui/Glyph.tsx';
 import { Press } from '../ui/Press.tsx';
@@ -27,10 +27,21 @@ export interface NoteHeaderProps {
 export function NoteHeader(p: NoteHeaderProps): ReactNode {
   const { colors } = useTheme();
   const { t, tn } = useI18n();
+  const repo = useRepository();
   const typo = useEditorTypography();
   const [open, setOpen] = useState(false);
   const doc = useRepoQuery(`doc-kind:${p.docId}`, (r) => getDoc(r, p.docId));
+  const novels = useRepoQuery('note-header-books', (r) => r.listNovels());
   const kind = doc.data && isStoryKind(doc.data.kind) ? KIND_META[doc.data.kind] : null;
+  const bookList = novels.data ?? [];
+  const activeBook = doc.data?.bookId ? bookList.find((b) => b.id === doc.data?.bookId) : null;
+  const cycleBook = (): void => {
+    if (!doc.data || bookList.length === 0) return;
+    const ids: (string | undefined)[] = [undefined, ...bookList.map((b) => b.id)];
+    const i = ids.indexOf(doc.data.bookId);
+    const next = ids[(i + 1) % ids.length];
+    void saveDoc(repo, p.docId, { bookId: next });
+  };
   const links = useBacklinks(p.docId);
   const label = tn('editor.links', links.length);
   return (
@@ -58,6 +69,20 @@ export function NoteHeader(p: NoteHeaderProps): ReactNode {
               {t(kind.labelKey)}
             </Txt>
           </View>
+        ) : null}
+        {doc.data && bookList.length > 0 ? (
+          <Press
+            accessibilityRole="button"
+            accessibilityLabel={activeBook ? activeBook.title : t('notes.filter.general')}
+            onPress={cycleBook}
+            style={[styles.chip, { backgroundColor: colors.surfaceTint }]}
+            testID="note-book-chip"
+          >
+            <Glyph name="book" size={12} color="inkSecondary" />
+            <Txt variant="caption" color="inkSecondary" numberOfLines={1}>
+              {activeBook ? activeBook.title : t('notes.filter.general')}
+            </Txt>
+          </Press>
         ) : null}
         {p.showLinks && links.length > 0 ? (
           <Press

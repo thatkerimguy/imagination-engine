@@ -137,14 +137,14 @@ try {
   await tid('notes-sort').waitFor({ timeout: 10000 });
   await page.waitForTimeout(200);
   const notesOk = (await railOn('notes')) && new URL(page.url()).pathname === '/';
-  await tid('rail-search').click();
-  await tid('search-field').waitFor({ timeout: 10000 });
-  const searchOk = await railOn('search');
+  await tid('rail-settings').click();
+  await tid('settings-root').waitFor({ timeout: 10000 });
+  const settingsOk = await railOn('settings');
   await tid('rail-notes').click();
   await page.waitForTimeout(300);
-  if (notesOk && searchOk && (await railOn('notes')))
-    ok('FolioNavRail switches Library / Notes / Search inside the root pager');
-  else fail(`rail tab switching broken (notes ${notesOk}, search ${searchOk})`);
+  if (notesOk && settingsOk && (await railOn('notes')))
+    ok('FolioNavRail switches Library / Notes / Settings inside the root pager');
+  else fail(`rail tab switching broken (notes ${notesOk}, settings ${settingsOk})`);
   if (dir04At) await page.screenshot({ path: `${dir04At}/03-tablet-rail-tabs-intact.png` });
   await page.close();
 

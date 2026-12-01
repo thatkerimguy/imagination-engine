@@ -1,7 +1,7 @@
 // Spanish screen dictionary, part 1: Settings hubs, Live Preview, Backup, Publishing, Compiler.
 import type { enScreens } from './en-screens.ts';
 
-export const esScreens: Record<keyof typeof enScreens, string> = {
+export const esScreens: Partial<Record<keyof typeof enScreens, string>> = {
   // Settings hubs
   'settings.hub.writing': 'Escritura y pantalla',
   'settings.hub.data': 'Datos y copias',

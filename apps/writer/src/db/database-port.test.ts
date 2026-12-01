@@ -22,7 +22,6 @@ function node(
     title: id,
     subtitle: null,
     position: 0,
-    workspaceMode: null,
     coverAssetId: null,
     locked: false,
     deletedAt: null,

@@ -4,11 +4,10 @@
   "title": "Chrome Tide",
   "subtitle": "A vertical slice",
   "author": "The Author",
-  "sectionLabel": "Season",
+  "sectionLabel": "Part",
   "theme": {
     "--accent": "#4fd1c5"
   },
-  "enabledModules": [],
   "seasons": [
     "s01"
   ],

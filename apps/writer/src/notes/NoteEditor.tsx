@@ -50,7 +50,7 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
   const { a, f, u } = useEditorCore({
     blocks,
     draft,
-    mode: 'note',
+    isNote: true,
     hiddenTools: prefs.hiddenTools,
     defaultAlign: typo.defaultAlign,
   });
@@ -157,7 +157,7 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
             titleA11y={t('note.titleA11y', { title: shownTitle })}
             onTitle={draft.setTitle}
             onOpenBacklink={openBacklink}
-            showLinks={u.caps.backlinks}
+            showLinks
           />
           <UnifiedBlocks
             {...h}
@@ -165,7 +165,7 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
             selectedId={a.selectedId}
             focusId={a.focusId}
             styles={draft.styles}
-            includeCues={u.caps.cues}
+            includeCues={u.includeCues}
             samsungSafeIme={prefs.samsungSafeIme}
             forcedSelection={f.forcedSelection}
             onSelectionChange={f.onSelectionChange}

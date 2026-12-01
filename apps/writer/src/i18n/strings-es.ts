@@ -1,5 +1,4 @@
-// Spanish (neutral Latin-American / Castilian-safe), composed from per-domain parts. Typed as a
-// full Record so a missing key is a compile error; i18n.ts still falls back to English at runtime.
+// Spanish dictionary (frozen on English fallback for new 07C-1 keys until 08B localization pass).
 import { esContent } from './es-content.ts';
 import { esCore } from './es-core.ts';
 import { esDna } from './es-dna.ts';
@@ -14,7 +13,7 @@ import { esPicker } from './es-picker.ts';
 import { esScreens } from './es-screens.ts';
 import type { StringKey } from './strings-en.ts';
 
-export const es: Record<StringKey, string> = {
+export const es: Partial<Record<StringKey, string>> = {
   ...esCore,
   ...esScreens,
   ...esContent,

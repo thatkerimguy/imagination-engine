@@ -6,7 +6,7 @@ import type { NovelSummary } from '../store/repository.ts';
 import { Press } from '../ui/Press.tsx';
 import { PopoverMenu } from '../ui/PopoverMenu.tsx';
 import { Txt } from '../ui/Txt.tsx';
-import { space } from '../ui/tokens.ts';
+import { radius, space } from '../ui/tokens.ts';
 import { useTheme } from '../ui/theme.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { novelMenuItems } from './novel-menu.ts';
@@ -14,12 +14,14 @@ import { relativeTime } from './relative-time.ts';
 
 export function NovelCard({
   novel,
+  featured = false,
   onOpen,
   onExport,
   onSettings,
   onDelete,
 }: {
   novel: NovelSummary;
+  featured?: boolean;
   onOpen(): void;
   onExport(): void;
   onSettings(): void;
@@ -35,17 +37,29 @@ export function NovelCard({
   ].join(' · ');
   const edited = t('library.edited', { when: relativeTime(novel.updatedAt, Date.now(), locale) });
   return (
-    <View style={[styles.row, { borderColor: colors.hairline }]}>
+    <View
+      style={[
+        featured ? styles.featured : styles.row,
+        {
+          borderColor: colors.hairline,
+          ...(featured ? { backgroundColor: colors.surface } : null),
+        },
+      ]}
+    >
       <Press
         onPress={onOpen}
         accessibilityRole="button"
         accessibilityLabel={t('library.openNovel', { title: novel.title })}
         testID={`novel-card-${novel.id}`}
-        style={styles.body}
+        style={[styles.body, featured && styles.featuredBody]}
       >
         <BookCoverThumb
           title={novel.title}
+          author={novel.author}
+          width={featured ? 80 : 48}
           {...(novel.accent ? { accent: novel.accent } : {})}
+          {...(novel.coverBg ? { coverBg: novel.coverBg } : {})}
+          {...(novel.coverInk ? { coverInk: novel.coverInk } : {})}
           {...(novel.coverUri ? { coverUri: novel.coverUri } : {})}
         />
         <View style={styles.text}>
@@ -81,7 +95,15 @@ export function NovelCard({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
+  featured: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: space.md,
+  },
   body: { flex: 1, flexDirection: 'row', gap: space.md, paddingVertical: space.md },
+  featuredBody: { alignItems: 'center' },
   text: { flex: 1, gap: 3, justifyContent: 'center' },
   title: { fontSize: 19, lineHeight: 24 },
   italic: { fontStyle: 'italic' },

@@ -79,7 +79,6 @@ document.body.append(
     h('label', { class: 'sb-pick' }, h('span', {}, 'Book DNA'), dnaPick),
     tiers,
     calmBtn,
-    h('a', { class: 'sb-mode', href: '?module=bl-dice-3d' }, 'v1 arms →'),
   ),
   main,
   h('footer', { class: 'sb-dock' }, trigger, stress, stats),
@@ -115,9 +114,9 @@ function newHost(): BlueprintHost | null {
   seedTier(tier, calm);
   return new BlueprintHost(
     {
-      moduleId: 'kn-blueprint',
-      moduleVersion: bp.version,
-      props: { blueprintId: bp.id, ...r.props },
+      blueprintId: bp.id,
+      version: bp.version,
+      props: { ...r.props },
     },
     slot,
     tier,

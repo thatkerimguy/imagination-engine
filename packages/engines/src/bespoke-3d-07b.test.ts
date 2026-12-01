@@ -41,7 +41,7 @@ afterEach(() => {
   h.stops = 0;
 });
 
-function mountDice() {
+function mountDice(trigger: 'auto' | 'tap' = 'auto') {
   const t = createTestContext('high', 'heirloom-chronicle');
   live.push(t);
   const host = document.createElement('div');
@@ -50,7 +50,7 @@ function mountDice() {
   const inst = engine.mount(
     host,
     b,
-    { ...b.defaultProps, values: ['6', '6'], trigger: 'auto' },
+    { ...b.defaultProps, values: ['6', '6'], trigger },
     t.ctx,
   );
   return { t, inst, root: host.firstElementChild as HTMLElement };
@@ -62,21 +62,49 @@ const tick = async (t: TestContext, ms: number): Promise<void> => {
   }
 };
 
-describe('bespoke-3d first-frame watchdog', () => {
-  it('renders resting inline SVG faces from Frame 0 and marks data-settled=true on land', async () => {
+describe('bespoke-3d first-frame watchdog & hasRolled gate', () => {
+  it('renders neutral unrolled SVG dice from Frame 0 (zero spoiler) and reveals outcome only on land', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { t, inst, root } = mountDice();
-    // Frame 0: resting SVG plaque is populated before trigger/settle.
+    // Frame 0: neutral resting dice — no scripted pips, no result text, no premature data-settled.
     expect(root.dataset.state).toBe('resting');
-    expect(root.querySelectorAll('.kn-e-bespoke-3d__faces svg')).toHaveLength(2);
+    expect(root.dataset.settled).toBeUndefined();
+    expect(root.querySelector('.kn-e-bespoke-3d__result')?.textContent).toBe('');
+    const resting = [...root.querySelectorAll('.kn-e-bespoke-3d__faces svg')];
+    expect(resting).toHaveLength(2);
+    for (const svg of resting) {
+      expect(svg.getAttribute('data-unrolled')).toBe('true');
+      expect(svg.querySelectorAll('circle')).toHaveLength(0);
+    }
     void inst.trigger?.();
     await tick(t, WATCHDOG_MS + 50);
     expect(h.stops).toBe(1);
     expect(root.dataset.state).toBe('done');
     expect(root.dataset.settled).toBe('true');
-    expect(root.querySelectorAll('.kn-e-bespoke-3d__faces svg')).toHaveLength(2);
+    const landed = [...root.querySelectorAll('.kn-e-bespoke-3d__faces svg')];
+    expect(landed).toHaveLength(2);
+    expect(landed[0]!.querySelectorAll('circle')).toHaveLength(6);
     expect(root.querySelector('.kn-e-bespoke-3d__result')?.textContent).toContain('[6, 6]');
     expect(warn.mock.calls.some((c) => String(c[0]).includes('no WebGL frame'))).toBe(true);
+  });
+
+  it('shows Roll button and hides scripted outcome until tap roll lands', async () => {
+    h.framed = true;
+    const { t, root } = mountDice('tap');
+    const btn = root.querySelector<HTMLButtonElement>('.kn-e-bespoke-3d__go')!;
+    expect(btn.hidden).toBe(false);
+    expect(root.dataset.state).toBe('ready');
+    expect(root.dataset.settled).toBeUndefined();
+    expect(root.querySelector('.kn-e-bespoke-3d__result')?.textContent).toBe('');
+    btn.click();
+    await tick(t, 50);
+    expect(root.dataset.state).toBe('rolling');
+    expect(root.dataset.settled).toBeUndefined();
+    h.last?.resolve();
+    await tick(t, 10);
+    expect(root.dataset.state).toBe('done');
+    expect(root.dataset.settled).toBe('true');
+    expect(root.querySelector('.kn-e-bespoke-3d__result')?.textContent).toContain('[6, 6]');
   });
 
   it('never interrupts a stage that has drawn a frame', async () => {

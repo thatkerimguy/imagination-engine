@@ -4,7 +4,7 @@
 // dropping them (see prose-runs.ts). Rows are memoized with id-taking, ref-stable handlers.
 import type { Block } from '@kn/core';
 import { memo, useMemo, useRef, type ReactNode } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import type { ChapterStyles } from '../store/chapter-styles.ts';
 import { newBlockId } from '../store/ids.ts';
 import { BlockStrip } from './BlockStrip.tsx';
@@ -83,75 +83,94 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
   );
   tools.setRuns(runs);
 
-  return segments.map((seg, idx) => {
-    if (seg.kind === 'prose-run') {
-      const forcedBlockId = seg.blockIds.find((id) => p.forcedSelection(id));
-      const selected = p.selectedId && seg.blockIds.includes(p.selectedId) ? p.selectedId : null;
-      const block = selected ? blocks.find((b) => b.id === selected) : undefined;
-      const isTrailing = idx === segments.length - 1;
-      const isTrailingCanvas = isTrailing && (blank || (idx > 0 && seg.markdown === ''));
-      const fillHeight = blank
-        ? Math.round(height * 0.6)
-        : isTrailingCanvas
-          ? Math.round(height * 0.45)
-          : undefined;
-      const bridging = isBridgingEmptyRun(segments, idx);
-      return (
-        <View
-          key={seg.id}
-          onLayout={(e) => seg.blockIds.forEach((id) => p.onLayout(id, e.nativeEvent.layout.y))}
-        >
-          <ProseRun
-            run={seg}
-            selectedId={selected}
-            autoFocus={blank || seg.blockIds.some((id) => id === p.focusId)}
-            fillHeight={fillHeight}
-            bridging={bridging}
+  const trailingRun = runs[runs.length - 1];
+  const focusTrailing = (): void => {
+    if (!trailingRun) return;
+    const lastBlockId = trailingRun.blockIds[trailingRun.blockIds.length - 1] ?? trailingRun.id;
+    p.onSelect(lastBlockId);
+    tools.focusBlock(lastBlockId);
+  };
+
+  return (
+    <>
+      {segments.map((seg, idx) => {
+        if (seg.kind === 'prose-run') {
+          const forcedBlockId = seg.blockIds.find((id) => p.forcedSelection(id));
+          const selected =
+            p.selectedId && seg.blockIds.includes(p.selectedId) ? p.selectedId : null;
+          const block = selected ? blocks.find((b) => b.id === selected) : undefined;
+          const bridging = isBridgingEmptyRun(segments, idx);
+          return (
+            <View
+              key={seg.id}
+              onLayout={(e) =>
+                seg.blockIds.forEach((id) => p.onLayout(id, e.nativeEvent.layout.y))
+              }
+            >
+              <ProseRun
+                run={seg}
+                selectedId={selected}
+                autoFocus={blank || seg.blockIds.some((id) => id === p.focusId)}
+                bridging={bridging}
+                samsungSafeIme={p.samsungSafeIme}
+                forcedBlockId={forcedBlockId}
+                forcedSel={forcedBlockId ? p.forcedSelection(forcedBlockId) : undefined}
+                onRunChange={p.onRunChange}
+                onSelect={p.onSelect}
+                onSelectionChange={p.onSelectionChange}
+                onBackspaceAtStart={p.onBackspaceAtStart}
+                onHandle={tools.onHandle}
+                onFocusRun={tools.onFocusRun}
+                onActiveFormats={tools.onActiveFormats}
+              />
+              {block ? (
+                <BlockStrip
+                  block={block}
+                  onChange={p.onChange}
+                  onToggleBeat={p.onToggleBeat}
+                  onMove={p.onMove}
+                  onDelete={p.onDelete}
+                />
+              ) : null}
+            </View>
+          );
+        }
+        const b = seg.block;
+        return (
+          <AtomicRow
+            key={seg.id}
+            block={b}
+            selected={p.selectedId === b.id}
+            autoFocus={p.focusId === b.id}
+            blockStyle={styles[b.id]}
             samsungSafeIme={p.samsungSafeIme}
-            forcedBlockId={forcedBlockId}
-            forcedSel={forcedBlockId ? p.forcedSelection(forcedBlockId) : undefined}
-            onRunChange={p.onRunChange}
+            selection={p.forcedSelection(b.id)}
+            onLayout={p.onLayout}
             onSelect={p.onSelect}
+            onChange={p.onChange}
+            onOpenGimmick={p.onOpenGimmick}
+            onExitDialogue={p.onExitDialogue}
+            onToggleBeat={p.onToggleBeat}
+            onMove={p.onMove}
+            onDelete={p.onDelete}
             onSelectionChange={p.onSelectionChange}
-            onBackspaceAtStart={p.onBackspaceAtStart}
-            onHandle={tools.onHandle}
-            onFocusRun={tools.onFocusRun}
-            onActiveFormats={tools.onActiveFormats}
           />
-          {block ? (
-            <BlockStrip
-              block={block}
-              onChange={p.onChange}
-              onToggleBeat={p.onToggleBeat}
-              onMove={p.onMove}
-              onDelete={p.onDelete}
-            />
-          ) : null}
-        </View>
-      );
-    }
-    const b = seg.block;
-    return (
-      <AtomicRow
-        key={seg.id}
-        block={b}
-        selected={p.selectedId === b.id}
-        autoFocus={p.focusId === b.id}
-        blockStyle={styles[b.id]}
-        samsungSafeIme={p.samsungSafeIme}
-        selection={p.forcedSelection(b.id)}
-        onLayout={p.onLayout}
-        onSelect={p.onSelect}
-        onChange={p.onChange}
-        onOpenGimmick={p.onOpenGimmick}
-        onExitDialogue={p.onExitDialogue}
-        onToggleBeat={p.onToggleBeat}
-        onMove={p.onMove}
-        onDelete={p.onDelete}
-        onSelectionChange={p.onSelectionChange}
-      />
-    );
-  });
+        );
+      })}
+      {trailingRun ? (
+        <Pressable
+          onPress={focusTrailing}
+          accessible={false}
+          testID="trailing-canvas-spacer"
+          style={{
+            minHeight: Math.round(height * 0.35),
+            flexGrow: 1,
+            backgroundColor: 'transparent',
+          }}
+        />
+      ) : null}
+    </>
+  );
 }
 
 /** The empty canvas' stand-in run (see `useUnifiedEditing.onRunChange` for how it becomes real). */

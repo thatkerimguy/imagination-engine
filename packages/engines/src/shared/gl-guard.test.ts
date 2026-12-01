@@ -65,7 +65,34 @@ describe('gl-guard', () => {
     );
   });
 
-  it('throws when no WebGL2 context is available (caller lands the 2D plaque)', () => {
+  it('falls back from webgl2 to webgl when hardware WebGL1 is available', () => {
+    const lose = vi.fn();
+    const gl1 = {
+      RENDERER: 0x1f01,
+      getExtension: (n: string) =>
+        n === 'WEBGL_debug_renderer_info'
+          ? { UNMASKED_RENDERER_WEBGL: 0x9246 }
+          : n === 'WEBGL_lose_context'
+            ? { loseContext: lose }
+            : null,
+      getParameter: () => 'Adreno (TM) 610',
+    };
+    const getContext = vi.fn((kind: string) => (kind === 'webgl' ? gl1 : null));
+    const canvas = { getContext } as unknown as HTMLCanvasElement;
+    expect(createStageContext(canvas, WEBVIEW)).toBe(gl1);
+    expect(getContext).toHaveBeenNthCalledWith(
+      1,
+      'webgl2',
+      expect.objectContaining({ failIfMajorPerformanceCaveat: true }),
+    );
+    expect(getContext).toHaveBeenNthCalledWith(
+      2,
+      'webgl',
+      expect.objectContaining({ failIfMajorPerformanceCaveat: true }),
+    );
+  });
+
+  it('throws when no WebGL2 or WebGL context is available (caller lands the 2D plaque)', () => {
     expect(() => createStageContext(fakeCanvas(null).canvas, WEBVIEW)).toThrow(
       /no hardware WebGL2/,
     );

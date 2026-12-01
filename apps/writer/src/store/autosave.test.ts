@@ -91,4 +91,48 @@ describe('createAutosaver', () => {
     await vi.runAllTimersAsync();
     expect(save).not.toHaveBeenCalled();
   });
+
+  it('defaults to 1000 ms idle debounce across typing and boundary edits', async () => {
+    const save = vi.fn(async () => {});
+    const saver = createAutosaver(save, () => {});
+    saver.schedule('typing');
+    await vi.advanceTimersByTimeAsync(700);
+    // Boundary formatting tap resets the 1000 ms idle timer rather than writing immediately.
+    saver.schedule('formatted');
+    await vi.advanceTimersByTimeAsync(999);
+    expect(save).not.toHaveBeenCalled();
+    expect(saver.hasPending()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith('formatted');
+    expect(saver.hasPending()).toBe(false);
+  });
+
+  it('flushes silently at the 10,000 ms max-wait cap during nonstop typing', async () => {
+    const save = vi.fn(async () => {});
+    const saver = createAutosaver(save, () => {}, { delayMs: 1000, maxWaitMs: 10_000 });
+    for (let i = 1; i <= 20; i++) {
+      saver.schedule(`v${i}`);
+      await vi.advanceTimersByTimeAsync(500);
+    }
+    // 20 × 500 ms = 10,000 ms of continuous typing without a 1 s pause -> safety cap flushed.
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith('v20');
+  });
+
+  it('flushes immediately and clears pending state on exit or AppState background', async () => {
+    const save = vi.fn(async () => {});
+    const saver = createAutosaver(save, () => {}, { delayMs: 1000, maxWaitMs: 10_000 });
+    saver.schedule('unsaved');
+    await vi.advanceTimersByTimeAsync(200);
+    expect(save).not.toHaveBeenCalled();
+    expect(saver.hasPending()).toBe(true);
+    // Simulates beforeRemove / AppState background flush.
+    await saver.flush();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith('unsaved');
+    expect(saver.hasPending()).toBe(false);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
 });

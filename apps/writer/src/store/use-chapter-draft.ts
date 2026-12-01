@@ -49,6 +49,7 @@ export interface ChapterDraft {
   redo(): void;
   canUndo: boolean;
   canRedo: boolean;
+  hasPending(): boolean;
   flush(): Promise<void>;
 }
 
@@ -87,6 +88,7 @@ export function useChapterDraft(
         if (err) console.warn('[writer] auto-save failed', err);
         if (live) setStatus(next);
       },
+      { delayMs: 1000, maxWaitMs: 10_000 },
     );
     saver.current = s;
     Promise.all([
@@ -162,6 +164,7 @@ export function useChapterDraft(
 
   const undo = useCallback(() => latest.current && commit(undoHistory(latest.current)), [commit]);
   const redo = useCallback(() => latest.current && commit(redoHistory(latest.current)), [commit]);
+  const hasPending = useCallback(() => saver.current?.hasPending() ?? false, []);
   const flush = useCallback(() => saver.current?.flush() ?? Promise.resolve(), []);
 
   return {
@@ -176,6 +179,7 @@ export function useChapterDraft(
     redo,
     canUndo: history ? canUndo(history) : false,
     canRedo: history ? canRedo(history) : false,
+    hasPending,
     flush,
   };
 }

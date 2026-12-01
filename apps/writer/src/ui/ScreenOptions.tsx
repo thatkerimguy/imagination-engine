@@ -10,6 +10,16 @@ export const usePageActive = (): boolean => useContext(PageActiveContext);
 
 type Options = ComponentProps<typeof Stack.Screen>['options'];
 
+const NO_HEADER_RIGHT = (): ReactNode => null;
+
 export function ScreenOptions({ options }: { options: Options }): ReactNode {
-  return usePageActive() ? <Stack.Screen options={options} /> : null;
+  const active = usePageActive();
+  if (!active) return null;
+  // Deterministic header contract: always specify headerRight so React Navigation's option merge
+  // never leaks a previous root tab's action icons onto Settings or another tab.
+  const normalized: Options =
+    options && typeof options === 'object'
+      ? { title: '', headerRight: NO_HEADER_RIGHT, ...options }
+      : options;
+  return <Stack.Screen options={normalized} />;
 }

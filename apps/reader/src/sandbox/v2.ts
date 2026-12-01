@@ -20,6 +20,9 @@ import { runStress, statsLine } from './stress.ts';
 
 const audio = createAudioBus();
 const q = new URLSearchParams(location.search);
+const parsedRuns = Number(q.get('runs'));
+const stressRuns =
+  Number.isFinite(parsedRuns) && parsedRuns >= 1 ? Math.min(50, Math.round(parsedRuns)) : 20;
 const all = [...STARTER_BLUEPRINTS_V2.values()];
 let bp = STARTER_BLUEPRINTS_V2.get(q.get('blueprint') ?? '') ?? all[0]!;
 let tier: QualityTier = qualityTiers.find((t) => t === q.get('tier')) ?? 'high';
@@ -58,7 +61,7 @@ const calmBtn = h(
 const controls = h('div', { class: 'sb-controls' });
 const stats = h('p', { class: 'sb-stats', 'aria-live': 'polite' });
 const trigger = h('button', { type: 'button', class: 'sb-trigger' }, 'Trigger Beat');
-const stress = h('button', { type: 'button', class: 'sb-stress' }, '×20');
+const stress = h('button', { type: 'button', class: 'sb-stress' }, `×${stressRuns}`);
 
 main.append(
   h(
@@ -177,10 +180,12 @@ stress.addEventListener('click', () => {
   host = null;
   stress.disabled = trigger.disabled = true;
   verdict = '';
-  void runStress(20, newHost, (line) => (stats.textContent = verdict = line)).finally(() => {
-    stress.disabled = false;
-    trigger.disabled = false;
-  });
+  void runStress(stressRuns, newHost, (line) => (stats.textContent = verdict = line)).finally(
+    () => {
+      stress.disabled = false;
+      trigger.disabled = false;
+    },
+  );
 });
 setInterval(() => {
   if (stress.disabled) return;

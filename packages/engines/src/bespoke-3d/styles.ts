@@ -17,6 +17,7 @@ border:var(--dna-stroke,1px) solid var(--kn-e-accent);border-radius:999px;letter
 .kn-e-bespoke-3d__go[hidden]{display:none}
 .kn-e-bespoke-3d__faces{display:flex;gap:8px;margin-top:10px;transition:opacity var(--dna-dur,320ms) var(--dna-ease,ease)}
 .kn-e-bespoke-3d:not([data-state=done]) .kn-e-bespoke-3d__faces{opacity:.65}
+.kn-e-bespoke-3d[data-state=rolling] .kn-e-bespoke-3d__faces{opacity:0}
 .kn-e-bespoke-3d__faces:empty{display:none}
 .kn-e-bespoke-3d__result{margin:10px 0 0;font-family:var(--dna-font-diegetic,monospace);color:var(--dna-ink);
 letter-spacing:.04em;opacity:0;transition:opacity var(--dna-dur,320ms) var(--dna-ease,ease)}

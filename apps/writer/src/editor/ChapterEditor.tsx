@@ -61,7 +61,7 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
   const [sheet, setSheet] = useState<EditorSheet>(null);
   const [findOpen, setFindOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
-  const [scrolled, onScroll] = useScrolledFlag();
+  const [scrolled, onScroll, scrollY] = useScrolledFlag();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const cls = useLayoutClass();
   const [refOpen, setRefOpen] = useState(false);
@@ -81,7 +81,7 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
     { open: focusMode, close: () => setFocusMode(false) },
   ];
   useBackIntercept(layers);
-  const h = useBlockHandlers(a, scroller, p.initialBlockId);
+  const h = useBlockHandlers(a, scroller, p.initialBlockId, scrollY);
   useEditorShortcuts({
     ...formatShortcuts(u.onTool, draft),
     find: () => setFindOpen((o) => !o),

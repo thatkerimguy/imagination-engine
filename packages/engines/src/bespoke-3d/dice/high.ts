@@ -76,52 +76,21 @@ export function playDiceHigh(
   }
   lease.scene.add(group);
 
-  const rec = recordThrow({
-    count: o.count,
-    bounds: lease.bounds(),
-    throwFrom: o.throwFrom,
-    seed: Math.floor(Math.random() * 1e9),
-  });
-  const values = rec.landedFaces.map((f, i) => o.values?.[i] ?? FACE_VALUES[f]!);
-  const remaps = rec.landedFaces.map((face, i) => {
-    const [x, y, z, w] = remapRotation(values[i]!, face);
-    return new Quaternion(x, y, z, w);
-  });
-  const stopSound = o.sound ? scheduleClatter(ctx, rec.impacts, o.material) : () => undefined;
-  const settleAt = (rec.frameCount - 1) * STEP;
-  const q = new Quaternion();
-  const q2 = new Quaternion();
-
-  const pose = (t: number): void => {
-    const f = Math.min(rec.frameCount - 1, t / STEP);
-    const i0 = Math.floor(f);
-    const i1 = Math.min(rec.frameCount - 1, i0 + 1);
-    const a = f - i0;
-    const fr = rec.frames;
-    dice.forEach((mesh, d) => {
-      const o0 = (i0 * rec.count + d) * FLOATS_PER_DIE;
-      const o1 = (i1 * rec.count + d) * FLOATS_PER_DIE;
-      const lerp = (k: number): number => fr[o0 + k]! + (fr[o1 + k]! - fr[o0 + k]!) * a;
-      mesh.position.set(lerp(0), lerp(1), lerp(2));
-      q.set(fr[o0 + 3]!, fr[o0 + 4]!, fr[o0 + 5]!, fr[o0 + 6]!);
-      q2.set(fr[o1 + 3]!, fr[o1 + 4]!, fr[o1 + 5]!, fr[o1 + 6]!);
-      // Body orientation × cube-symmetry remap = the scripted face lands on top.
-      mesh.quaternion.slerpQuaternions(q, q2, a).multiply(remaps[d]!);
-      updateShadow(shadows[d]!, mesh.position, 1);
-    });
-  };
-
   let finish: () => void = () => undefined;
   const done = new Promise<void>((resolve) => (finish = resolve));
-  const run: Running = { done, stop: () => undefined, values };
+  const run: Running = { done, stop: () => undefined, values: o.values ?? undefined };
   let stopped = false;
   let cancelFrame: () => void = () => undefined;
   let cancelHold: () => void = () => undefined;
+  let stopSound: () => void = () => undefined;
+  let layoutObserver: ResizeObserver | null = null;
   const hold = new AbortController();
 
   const stop = (): void => {
     if (stopped) return;
     stopped = true;
+    layoutObserver?.disconnect();
+    layoutObserver = null;
     cancelFrame();
     cancelHold();
     hold.abort();
@@ -136,60 +105,118 @@ export function playDiceHigh(
     finish();
   };
 
-  let phase: 'roll' | 'hold' | 'fade' = 'roll';
-  let t = 0;
-  let fadeStart = 0;
-  let last = -1;
-  const settledZ: number[] = [];
-  const startFade = (): void => {
-    if (phase !== 'hold' || stopped) return;
-    phase = 'fade';
-    fadeStart = t;
-    hold.abort();
-    onHandoff(values);
-  };
-  const frame = (now: number): void => {
-    if (stopped) return;
-    // Lost before (or while) the dice are in flight: nothing will ever draw. Stop now and let
-    // the caller replay the same faces as the instant 2D lite tumble.
-    if (lease.lost && phase === 'roll') {
-      run.lost = true;
-      return stop();
-    }
-    const dt = last < 0 ? 1 / 60 : (now - last) / 1000;
-    last = now;
-    // Clamp the roll so a resumed tab never teleports; the fade runs on (capped) real time.
-    t += Math.min(dt, phase === 'fade' ? 0.25 : 1 / 20);
-    if (phase === 'roll') {
-      pose(Math.min(t, settleAt));
-      if (t >= settleAt) {
-        phase = 'hold';
-        dice.forEach((m, i) => (settledZ[i] = m.position.z));
-        ctx.haptics('tap');
-        cancelHold = ctx.timeout(startFade, o.holdSeconds * 1000);
-        // A tap anywhere skips the hold (registered after settling, so the throw tap can't).
-        addEventListener('pointerdown', startFade, { once: true, signal: hold.signal });
-        ctx.signal.addEventListener('abort', () => hold.abort(), { signal: hold.signal });
-      }
-    } else if (phase === 'fade') {
-      const k = Math.min(1, (t - fadeStart) / FADE_S);
-      const e = k * k * (3 - 2 * k);
-      material.opacity = 1 - e;
-      dice.forEach((m, i) => {
-        m.position.z = settledZ[i]! + e * LIFT;
-        updateShadow(shadows[i]!, m.position, 1 - e);
+  let started = false;
+  const begin = (): void => {
+    if (started || stopped) return;
+    started = true;
+    layoutObserver?.disconnect();
+    layoutObserver = null;
+    const rec = recordThrow({
+      count: o.count,
+      bounds: lease.bounds(),
+      throwFrom: o.throwFrom,
+      seed: Math.floor(Math.random() * 1e9),
+    });
+    const values = rec.landedFaces.map((f, i) => o.values?.[i] ?? FACE_VALUES[f]!);
+    run.values = values;
+    const remaps = rec.landedFaces.map((face, i) => {
+      const [x, y, z, w] = remapRotation(values[i]!, face);
+      return new Quaternion(x, y, z, w);
+    });
+    stopSound = o.sound ? scheduleClatter(ctx, rec.impacts, o.material) : () => undefined;
+    const settleAt = (rec.frameCount - 1) * STEP;
+    const q = new Quaternion();
+    const q2 = new Quaternion();
+
+    const pose = (t: number): void => {
+      const f = Math.min(rec.frameCount - 1, t / STEP);
+      const i0 = Math.floor(f);
+      const i1 = Math.min(rec.frameCount - 1, i0 + 1);
+      const a = f - i0;
+      const fr = rec.frames;
+      dice.forEach((mesh, d) => {
+        const o0 = (i0 * rec.count + d) * FLOATS_PER_DIE;
+        const o1 = (i1 * rec.count + d) * FLOATS_PER_DIE;
+        const lerp = (k: number): number => fr[o0 + k]! + (fr[o1 + k]! - fr[o0 + k]!) * a;
+        mesh.position.set(lerp(0), lerp(1), lerp(2));
+        q.set(fr[o0 + 3]!, fr[o0 + 4]!, fr[o0 + 5]!, fr[o0 + 6]!);
+        q2.set(fr[o1 + 3]!, fr[o1 + 4]!, fr[o1 + 5]!, fr[o1 + 6]!);
+        // Body orientation × cube-symmetry remap = the scripted face lands on top.
+        mesh.quaternion.slerpQuaternions(q, q2, a).multiply(remaps[d]!);
+        updateShadow(shadows[d]!, mesh.position, 1);
       });
-      if (k >= 1) {
-        lease.render();
+    };
+
+    let phase: 'roll' | 'hold' | 'fade' = 'roll';
+    let t = 0;
+    let fadeStart = 0;
+    let last = -1;
+    const settledZ: number[] = [];
+    const startFade = (): void => {
+      if (phase !== 'hold' || stopped) return;
+      phase = 'fade';
+      fadeStart = t;
+      hold.abort();
+      onHandoff(values);
+    };
+    const frame = (now: number): void => {
+      if (stopped) return;
+      // Lost before (or while) the dice are in flight: nothing will ever draw. Stop now and let
+      // the caller replay the same faces as the instant 2D lite tumble.
+      if (lease.lost && phase === 'roll') {
+        run.lost = true;
         return stop();
       }
-    }
-    lease.render();
-    if (!run.framed && !lease.lost && lease.renderer.info.render.calls > 0) run.framed = true;
+      const dt = last < 0 ? 1 / 60 : (now - last) / 1000;
+      last = now;
+      // Clamp the roll so a resumed tab never teleports; the fade runs on (capped) real time.
+      t += Math.min(dt, phase === 'fade' ? 0.25 : 1 / 20);
+      if (phase === 'roll') {
+        pose(Math.min(t, settleAt));
+        if (t >= settleAt) {
+          phase = 'hold';
+          dice.forEach((m, i) => (settledZ[i] = m.position.z));
+          ctx.haptics('tap');
+          cancelHold = ctx.timeout(startFade, o.holdSeconds * 1000);
+          // A tap anywhere skips the hold (registered after settling, so the throw tap can't).
+          addEventListener('pointerdown', startFade, { once: true, signal: hold.signal });
+          ctx.signal.addEventListener('abort', () => hold.abort(), { signal: hold.signal });
+        }
+      } else if (phase === 'fade') {
+        const k = Math.min(1, (t - fadeStart) / FADE_S);
+        const e = k * k * (3 - 2 * k);
+        material.opacity = 1 - e;
+        dice.forEach((m, i) => {
+          m.position.z = settledZ[i]! + e * LIFT;
+          updateShadow(shadows[i]!, m.position, 1 - e);
+        });
+        if (k >= 1) {
+          lease.render();
+          return stop();
+        }
+      }
+      lease.render();
+      if (!run.framed && !lease.lost && lease.renderer.info.render.calls > 0) run.framed = true;
+      cancelFrame = ctx.raf(frame);
+    };
+    pose(0);
     cancelFrame = ctx.raf(frame);
   };
-  pose(0);
-  cancelFrame = ctx.raf(frame);
+
   run.stop = stop;
+  if (lease.ready()) {
+    begin();
+  } else {
+    const check = (): void => {
+      if (stopped || started) return;
+      if (lease.ready()) begin();
+      else cancelFrame = ctx.raf(check);
+    };
+    if (typeof ResizeObserver === 'function' && lease.canvas) {
+      layoutObserver = new ResizeObserver(() => lease.ready() && begin());
+      layoutObserver.observe(lease.canvas);
+    }
+    cancelFrame = ctx.raf(check);
+  }
   return run;
 }

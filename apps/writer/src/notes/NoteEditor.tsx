@@ -57,9 +57,9 @@ export function NoteEditor(p: NoteEditorProps): ReactNode {
   const openBacklink = useOpenBacklink();
   const [sheet, setSheet] = useState<NoteSheet>(null);
   const [findOpen, setFindOpen] = useState(false);
-  const [scrolled, onScroll] = useScrolledFlag();
+  const [scrolled, onScroll, scrollY] = useScrolledFlag();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const h = useBlockHandlers(a, scroller, undefined);
+  const h = useBlockHandlers(a, scroller, undefined, scrollY);
   const metrics = useLiveMetrics(blocks);
   const dock = useKeyboardDock();
   const ribbon = useRibbonCollapse(dock.keyboardOpen);

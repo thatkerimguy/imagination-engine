@@ -13,9 +13,12 @@ export interface WorldBounds {
 }
 
 export interface StageLease {
+  readonly canvas: HTMLCanvasElement;
   readonly renderer: WebGLRenderer;
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
+  /** True once the overlay canvas / viewport has non-zero layout dimensions. */
+  ready(): boolean;
   /** Visible world rectangle at z = 0, inset from the safe areas. */
   bounds(): WorldBounds;
   /** Draws one frame (no-op while the context is lost or after release). */
@@ -45,10 +48,13 @@ interface Stage {
   renderer: WebGLRenderer;
   scene: Scene;
   camera: PerspectiveCamera;
+  width: number;
+  height: number;
   unitsPerPx: number;
   inset: { x: number; y: number };
   lost: boolean;
   stale: boolean;
+  ro: ResizeObserver | null;
   resize(): void;
 }
 
@@ -64,7 +70,7 @@ function create(): Stage {
   canvas.className = 'kn-stage-gl';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText =
-    'position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:30;display:none';
+    'position:fixed;inset:0;width:100%;height:100%;width:100vw;height:100dvh;pointer-events:none;z-index:40;display:none';
   const context = createStageContext(canvas); // throws -> caller lands the 2D plaque
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.setClearColor(0x000000, 0);
@@ -74,13 +80,21 @@ function create(): Stage {
     renderer,
     scene: new Scene(),
     camera: new PerspectiveCamera(FOV, 1, 0.1, 100),
+    width: 0,
+    height: 0,
     unitsPerPx: 0.015,
     inset: { x: 8, y: 8 },
     lost: false,
     stale: false,
+    ro: null,
     resize() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w =
+        canvas.clientWidth || window.innerWidth || document.documentElement.clientWidth || 0;
+      const h =
+        canvas.clientHeight || window.innerHeight || document.documentElement.clientHeight || 0;
+      if (w <= 0 || h <= 0) return;
+      s.width = w;
+      s.height = h;
       const hi = document.documentElement.dataset.tierPref === 'high';
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hi ? 2 : 1.5));
       renderer.setSize(w, h, false);
@@ -102,6 +116,10 @@ function create(): Stage {
   canvas.addEventListener('webglcontextrestored', () => (s.lost = false));
   window.addEventListener('resize', s.resize);
   document.body.append(canvas);
+  if (typeof ResizeObserver === 'function') {
+    s.ro = new ResizeObserver(() => s.resize());
+    s.ro.observe(canvas);
+  }
   s.resize();
   contextsCreated++;
   return s;
@@ -112,6 +130,7 @@ function destroy(): void {
   if (!stage) return;
   const s = stage;
   stage = null;
+  s.ro?.disconnect();
   window.removeEventListener('resize', s.resize);
   s.scene.clear();
   s.renderer.dispose();
@@ -134,19 +153,30 @@ export function acquireStage(): StageLease {
   leases++;
   let released = false;
   s.canvas.style.display = 'block';
+  s.resize();
   return {
+    canvas: s.canvas,
     renderer: s.renderer,
     scene: s.scene,
     camera: s.camera,
-    bounds: () => ({
-      halfWidth: (window.innerWidth / 2 - s.inset.x) * s.unitsPerPx,
-      halfHeight: (window.innerHeight / 2 - s.inset.y) * s.unitsPerPx,
-    }),
+    ready: () => {
+      if (s.width <= 0 || s.height <= 0) s.resize();
+      return s.width > 0 && s.height > 0;
+    },
+    bounds: () => {
+      const w = s.width || window.innerWidth;
+      const h = s.height || window.innerHeight;
+      return {
+        halfWidth: (w / 2 - s.inset.x) * s.unitsPerPx,
+        halfHeight: (h / 2 - s.inset.y) * s.unitsPerPx,
+      };
+    },
     get lost() {
       return s.lost;
     },
     render() {
-      if (!released && !s.lost && stage === s) s.renderer.render(s.scene, s.camera);
+      if (!released && !s.lost && stage === s && s.width > 0 && s.height > 0)
+        s.renderer.render(s.scene, s.camera);
     },
     release() {
       if (released) return;

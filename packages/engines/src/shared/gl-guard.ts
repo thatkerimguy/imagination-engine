@@ -22,22 +22,25 @@ export function glRendererName(gl: WebGLRenderingContext | WebGL2RenderingContex
 }
 
 /**
- * Creates the stage's WebGL2 context, or throws (callers fall back to the lite / settled tier)
- * when, inside an Android WebView, the GPU is software-backed or flagged with a major
- * performance caveat. Outside a WebView it only throws when WebGL2 is missing altogether.
+ * Creates the stage's WebGL2 (or WebGL1 fallback) context, or throws (callers fall back to the
+ * lite / settled tier) when, inside an Android WebView, the GPU is software-backed or flagged with
+ * a major performance caveat. Outside a WebView it only throws when WebGL is missing altogether.
  */
 export function createStageContext(
   canvas: HTMLCanvasElement,
   ua: string = typeof navigator === 'undefined' ? '' : navigator.userAgent,
-): WebGL2RenderingContext {
+): WebGLRenderingContext | WebGL2RenderingContext {
   const strict = inAndroidWebView(ua);
-  const gl = canvas.getContext('webgl2', {
+  const attrs: WebGLContextAttributes = {
     alpha: true,
     antialias: true,
     failIfMajorPerformanceCaveat: strict,
-  });
+  };
+  const gl = canvas.getContext('webgl2', attrs) ?? canvas.getContext('webgl', attrs);
   if (!gl)
-    throw new Error(strict ? '[stage] no hardware WebGL2 in this WebView' : '[stage] no WebGL2');
+    throw new Error(
+      strict ? '[stage] no hardware WebGL2/WebGL in this WebView' : '[stage] no WebGL2/WebGL',
+    );
   if (strict) {
     const name = glRendererName(gl);
     if (SOFTWARE_GL.test(name)) {

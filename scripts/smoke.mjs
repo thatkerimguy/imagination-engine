@@ -24,6 +24,7 @@ try {
 const shotsAt = process.argv.includes('--shots')
   ? process.argv[process.argv.indexOf('--shots') + 1]
   : null;
+const fullLeaks = process.argv.includes('--full-leaks');
 const BASE = 'http://127.0.0.1:4173/';
 const stopServer = await startPreviewServer(BASE);
 const errors = [];
@@ -32,7 +33,7 @@ const fail = (msg) => {
   process.exitCode = 1;
 };
 const ok = (msg) => console.log(`✅ ${msg}`);
-const ctx = { ok, fail, shotsAt };
+const ctx = { ok, fail, shotsAt, fullLeaks };
 
 try {
   const browser = await chromium.launch({

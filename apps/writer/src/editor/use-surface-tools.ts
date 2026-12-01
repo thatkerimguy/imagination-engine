@@ -17,6 +17,8 @@ export interface SurfaceTools {
   onHandle(runId: string, handle: RichSurfaceHandle | null): void;
   onFocusRun(runId: string): void;
   onActiveFormats(formats: ActiveFormats): void;
+  /** Focuses the prose surface owning `blockId` (or queues focus until its handle mounts). */
+  focusBlock(blockId: string): void;
   /** UnifiedBlocks reports its latest runs here (to know which run holds the selection). */
   setRuns(runs: readonly RunSegment[]): void;
 }
@@ -69,6 +71,7 @@ export function useSurfaceTools(input: {
     }, []),
     onFocusRun: useCallback((runId: string) => setFocusedRun(runId), []),
     onActiveFormats: useCallback((f: ActiveFormats) => setFormats(f), []),
+    focusBlock,
     setRuns: useCallback((r: readonly RunSegment[]) => void (runs.current = r), []),
   };
 

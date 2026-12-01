@@ -18,8 +18,8 @@ export const ENGINES = {
   'audio-stinger': 'level-up-chord',
   'bespoke-3d': 'dice-throw-3d',
 };
-export const v2 = (BASE, id, tier, dna = 'noir-rain') =>
-  `${BASE}sandbox/?blueprint=${id}&tier=${tier}&dna=${dna}`;
+export const v2 = (BASE, id, tier, dna = 'noir-rain', runs = null) =>
+  `${BASE}sandbox/?blueprint=${id}&tier=${tier}&dna=${dna}${runs ? `&runs=${runs}` : ''}`;
 
 const statsText = (page) =>
   page
@@ -27,15 +27,16 @@ const statsText = (page) =>
     .textContent()
     .then((t) => t ?? '');
 
-async function leakRuns(page, BASE, { ok, fail }) {
+async function leakRuns(page, BASE, { ok, fail, fullLeaks }) {
+  const runs = fullLeaks ? 20 : 3;
   const stats = page.locator('.sb-stats');
   const rows = [];
   for (const [engine, id] of Object.entries(ENGINES)) {
     for (const tier of ['high', 'lite', 'reduced']) {
-      await page.goto(v2(BASE, id, tier));
+      await page.goto(v2(BASE, id, tier, 'noir-rain', runs));
       await page.locator(`[data-engine="${engine}"]`).waitFor({ timeout: 10000 });
-      await page.getByRole('button', { name: '×20' }).click();
-      await stats.filter({ hasText: /leak/i }).waitFor({ timeout: 400000 });
+      await page.getByRole('button', { name: `×${runs}` }).click();
+      await stats.filter({ hasText: /leak/i }).waitFor({ timeout: fullLeaks ? 400000 : 120000 });
       const after = (await statsText(page)).split('\n')[0];
       const left = await page.evaluate(
         (e) => ({
@@ -47,17 +48,19 @@ async function leakRuns(page, BASE, { ok, fail }) {
       const clean = after.includes('No leaks') && left.styles <= 1 && left.nodes === 0;
       rows.push(`${engine}/${tier}: ${clean ? '0 leaks' : 'LEAK'}`);
       if (!clean)
-        fail(`${id} ×20 on ${tier}: ${after} · styles ${left.styles} · nodes ${left.nodes}`);
+        fail(`${id} ×${runs} on ${tier}: ${after} · styles ${left.styles} · nodes ${left.nodes}`);
       if (engine === 'bespoke-3d' && tier === 'high') {
         const gl = /new GL contexts (\d+)/.exec(after)?.[1];
         if (gl === '1' || gl === '0')
-          ok(`bespoke-3d ×20 High: one shared WebGL context (${after})`);
-        else fail(`bespoke-3d ×20 High made ${gl} WebGL contexts`);
+          ok(`bespoke-3d ×${runs} High: one shared WebGL context (${after})`);
+        else fail(`bespoke-3d ×${runs} High made ${gl} WebGL contexts`);
       }
     }
   }
   const n = Object.keys(ENGINES).length * 3;
-  ok(`v2 engines ×20 × 3 tiers: ${rows.filter((r) => r.endsWith('0 leaks')).length}/${n} clean`);
+  ok(
+    `v2 engines ×${runs} × 3 tiers: ${rows.filter((r) => r.endsWith('0 leaks')).length}/${n} clean`,
+  );
   console.log(`  ${rows.join('\n  ')}`);
 }
 

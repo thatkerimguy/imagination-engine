@@ -19,17 +19,26 @@ import { drawStill, headingLabel, playCanvas, type CanvasBeat } from './canvas25
 import { describeRoll } from './dice/faces.ts';
 import { DICE_MATERIALS, type DiceMaterial } from './dice/palette.ts';
 import { playDiceLite } from './lite.ts';
-import { dieSvg, flameSvg } from './plaque.ts';
+import { dieSvg, flameSvg, restingDieSvg } from './plaque.ts';
 import { CSS } from './styles.ts';
 import { isCanvasSpectacle, SPECTACLES, type Running } from './types.ts';
 
 const ID = 'bespoke-3d';
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1).replace('-', ' ');
 const GO = { 'dice-throw': 'rollDice', 'zippo-lighter': 'strikeLighter' } as const;
-/** No real WebGL frame by then -> settled plaque (OVERHAUL-07B handset fix). */
-export const WATCHDOG_MS = 1200;
+/** No real WebGL frame by then -> settled plaque (generous for Adreno 610 cold chunk + compile). */
+export const WATCHDOG_MS = 3500;
 /** Internal: the high path was abandoned (unmount, Calm or watchdog) after the chunk loaded. */
 class Skip extends Error {}
+
+function logGlDiagnostic(msg: string, err?: unknown): void {
+  const args = err !== undefined ? [msg, err] : [msg];
+  console.warn(...args);
+  // Surface WebGL / chunk failures as errors in live Android Preview so `adb logcat` catches them.
+  if (typeof document !== 'undefined' && document.documentElement.dataset.preview === '1') {
+    console.error(...args);
+  }
+}
 
 export const bespoke3dEngine: GimmickEngine = {
   id: ID,
@@ -102,25 +111,35 @@ export const bespoke3dEngine: GimmickEngine = {
     const result = el('p', { class: cls(ID, 'result'), 'aria-live': 'polite' });
     const head = el('p', { class: cls(ID, 'cap') }, caption);
     if (spectacle === 'zippo-lighter') head.prepend(flameSvg());
-    // Frame 0 resting inline plaque: never render an empty box before or during a roll.
-    const restingFaces = Array.from({ length: count }, (_, i) => fixed?.[i] ?? ((i % 6) + 1));
-    if (dice) faces.replaceChildren(...restingFaces.map((v) => dieSvg(v, material, 28)));
-    else if (spectacle === 'zippo-lighter') faces.replaceChildren(flameSvg());
-    else if (beat) drawStill(ctx, tray, beat);
-    root.dataset.state = 'resting';
+    // Frame 0 resting inline plaque: neutral unrolled dice (zero scripted-face spoiler).
+    if (dice) {
+      faces.replaceChildren(...Array.from({ length: count }, () => restingDieSvg(material, 28)));
+    } else if (spectacle === 'zippo-lighter') {
+      faces.replaceChildren(flameSvg());
+    } else if (beat) {
+      drawStill(ctx, tray, beat);
+    }
+    root.dataset.state = tapMode && !isStill(ctx) ? 'ready' : 'resting';
+    if (tapMode && !isStill(ctx)) go.hidden = false;
     body.append(head, go, tray, faces, result);
 
     let running: Running | null = null;
+    let hasRolled = false;
     let landed = false;
     let destroyed = false;
+    let preTapped = false;
+    let playing: Promise<void> | null = null;
     const roll = (): number[] =>
       Array.from({ length: count }, (_, i) => fixed?.[i] ?? 1 + Math.floor(Math.random() * 6));
     const land = (vals: number[]): void => {
       if (landed || destroyed) return;
+      hasRolled = true;
       landed = true;
       go.hidden = true;
+      if (!hasRolled) return;
       if (dice) {
-        if (tray.childElementCount === 0) faces.replaceChildren(...vals.map((v) => dieSvg(v, material, 28)));
+        if (tray.childElementCount === 0)
+          faces.replaceChildren(...vals.map((v) => dieSvg(v, material, 28)));
         else faces.replaceChildren();
       }
       result.replaceChildren(...settle(vals));
@@ -138,8 +157,9 @@ export const bespoke3dEngine: GimmickEngine = {
     ctx.onTierChange(() => isStill(ctx) && calm());
     if (isStill(ctx)) calm();
 
-    const waitTap = (): Promise<void> =>
-      new Promise((resolve) => {
+    const waitTap = (): Promise<void> => {
+      if (preTapped) return Promise.resolve();
+      return new Promise((resolve) => {
         go.hidden = false;
         root.dataset.state = 'ready';
         const off = new AbortController();
@@ -148,11 +168,13 @@ export const bespoke3dEngine: GimmickEngine = {
         ctx.signal.addEventListener('abort', done, { signal: off.signal });
         ctx.onTierChange(() => isStill(ctx) && done());
       });
+    };
 
     const play = async (): Promise<void> => {
       if (tapMode) await waitTap();
       if (destroyed || landed || isStill(ctx)) return;
       go.hidden = true;
+      root.dataset.state = 'rolling';
       if (beat) {
         running = playCanvas(ctx, tray, beat);
         await running.done;
@@ -168,7 +190,7 @@ export const bespoke3dEngine: GimmickEngine = {
         const cancelDog = ctx.timeout(() => {
           if (running?.framed) return;
           tripped = true;
-          console.warn(
+          logGlDiagnostic(
             `[bespoke-3d] no WebGL frame within ${WATCHDOG_MS} ms, using the settled plaque`,
           );
           running?.stop();
@@ -193,11 +215,11 @@ export const bespoke3dEngine: GimmickEngine = {
           await running.done;
           if (!running.lost && !tripped) return land(running.values ?? roll());
           if (running.lost)
-            console.warn('[bespoke-3d] WebGL lost before the first frame, using lite tier');
+            logGlDiagnostic('[bespoke-3d] WebGL lost before the first frame, using lite tier');
           lostVals = running.values ?? null;
         } catch (err) {
           if (!(err instanceof Skip))
-            console.warn('[bespoke-3d] WebGL unavailable, using lite tier', err);
+            logGlDiagnostic('[bespoke-3d] WebGL unavailable, using lite tier', err);
         } finally {
           cancelDog();
         }
@@ -212,13 +234,25 @@ export const bespoke3dEngine: GimmickEngine = {
       land(vals);
     };
 
-    let playing: Promise<void> | null = null;
+    const start = (): Promise<void> => {
+      if (landed || destroyed) return Promise.resolve();
+      playing ??= play().finally(() => (running = null));
+      return playing;
+    };
+    if (tapMode) {
+      go.addEventListener(
+        'click',
+        () => {
+          if (playing || landed || destroyed) return;
+          preTapped = true;
+          void start();
+        },
+        { signal: ctx.signal },
+      );
+    }
+
     return {
-      trigger(): Promise<void> {
-        if (landed || destroyed) return Promise.resolve();
-        playing ??= play().finally(() => (running = null));
-        return playing;
-      },
+      trigger: start,
       destroy(): void {
         if (destroyed) return;
         destroyed = true;

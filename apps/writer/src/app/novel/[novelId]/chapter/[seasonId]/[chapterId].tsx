@@ -1,7 +1,7 @@
 // Thin route: loads the draft + novel and hands everything to <ChapterEditor>, which draws its
 // own slim top bar (so Focus Mode can hide it) — the Stack header is turned off here.
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { ChapterEditor } from '../../../../../editor/ChapterEditor.tsx';
 import { routes } from '../../../../../routes.ts';
@@ -33,11 +33,38 @@ export default function ChapterEditorScreen(): ReactNode {
   const { colors } = useTheme();
   const draft = useChapterDraft(novelId, seasonId, chapterId);
   const novel = useRepoQuery(`novel:${novelId}`, (repo) => repo.getNovel(novelId));
-  const { chapter, flush } = draft;
+  const { chapter, flush, hasPending } = draft;
   const from = { novel: novelId, season: seasonId, chapter: chapterId };
+  const leaving = useRef(false);
 
-  const back = (): void =>
-    navigation.canGoBack() ? navigation.goBack() : router.replace(routes.outline(novelId));
+  // Mandatory exit flush: persist pending hybrid-autosave edits before leaving the chapter route.
+  useEffect(() => {
+    type NavAction = Parameters<typeof navigation.dispatch>[0];
+    interface BeforeRemoveEvent {
+      preventDefault(): void;
+      data: { action: NavAction };
+    }
+    const nav = navigation as unknown as {
+      addListener(type: 'beforeRemove', cb: (e: BeforeRemoveEvent) => void): () => void;
+    };
+    return nav.addListener('beforeRemove', (e) => {
+      if (leaving.current || !hasPending()) return;
+      e.preventDefault();
+      leaving.current = true;
+      void flush().finally(() => navigation.dispatch(e.data.action));
+    });
+  }, [navigation, flush, hasPending]);
+
+  const back = (): void => {
+    const go = (): void =>
+      navigation.canGoBack() ? navigation.goBack() : router.replace(routes.outline(novelId));
+    if (hasPending()) {
+      leaving.current = true;
+      void flush().finally(go);
+    } else {
+      go();
+    }
+  };
   const preview = async (blockId: string | null): Promise<void> => {
     await flush();
     router.push(routes.preview(novelId, seasonId, chapterId, blockId ?? undefined));

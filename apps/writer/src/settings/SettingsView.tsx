@@ -4,12 +4,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { ExternalFolderRow } from '../backup/ExternalFolderRow.tsx';
-import {
-  loadBackupSettings,
-  saveBackupSettings,
-  type BackupSettings,
-} from '../backup/backup-settings.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { LanguageRow } from '../i18n/LanguageRow.tsx';
 import { applyCrashReporting } from '../observability/reporter.ts';
@@ -36,16 +30,12 @@ export function SettingsView(): ReactNode {
   const theme = useTheme();
   const [prefs, updatePrefs] = useWriterPrefs();
   const [crashOn, setCrashOn] = useState(false);
-  const [backupBusy, setBackupBusy] = useState(false);
-  const [backup, setBackup] = useState<BackupSettings | null>(null);
   const trashCount = useRepoQuery('trash-count', async (r) => (await listTrashedItems(r)).length);
 
   useEffect(() => {
     let live = true;
-    void Promise.all([loadSettings(repo), loadBackupSettings(repo)]).then(([s, b]) => {
-      if (!live) return;
-      setCrashOn(s.crashReportingEnabled);
-      setBackup(b);
+    void loadSettings(repo).then((s) => {
+      if (live) setCrashOn(s.crashReportingEnabled);
     });
     return () => {
       live = false;
@@ -60,17 +50,6 @@ export function SettingsView(): ReactNode {
     setCrashOn(on);
     void saveSettings(repo, { crashReportingEnabled: on }).then(() => applyCrashReporting(on));
   };
-  const changeFolder = async (
-    patch: Parameters<typeof saveBackupSettings>[1],
-  ): Promise<void> => {
-    setBackupBusy(true);
-    try {
-      setBackup(await saveBackupSettings(repo, patch));
-      repo.notifyChanged();
-    } finally {
-      setBackupBusy(false);
-    }
-  };
   const resetDemo = async (): Promise<void> => {
     const ok = await confirm({
       title: t('settings.resetDemo'),
@@ -84,7 +63,7 @@ export function SettingsView(): ReactNode {
   return (
     <View style={{ flex: 1 }}>
       <Page testID="settings-root">
-        <ScreenOptions options={{ title: '' }} />
+        <ScreenOptions options={{ title: '', headerRight: () => null }} />
         <Txt variant="display" accessibilityRole="header" style={{ paddingTop: space.xs }}>
           {t('tab.settings')}
         </Txt>
@@ -125,7 +104,6 @@ export function SettingsView(): ReactNode {
 
         <SectionLabel>{t('settings.section.backups')}</SectionLabel>
         <CardGroup testID="card-data">
-          <ExternalFolderRow settings={backup} busy={backupBusy} onChange={changeFolder} />
           <ListRow
             icon="download"
             title={t('settings.backupRow')}

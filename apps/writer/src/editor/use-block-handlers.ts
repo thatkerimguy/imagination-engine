@@ -13,6 +13,7 @@ export function useBlockHandlers(
   a: Actions,
   scroller: RefObject<ComponentRef<typeof ScrollView> | null>,
   initialBlockId: string | undefined,
+  scrollY?: RefObject<number>,
 ) {
   const offsets = useRef(new Map<string, number>());
   const actions = useRef(a);
@@ -27,8 +28,15 @@ export function useBlockHandlers(
     [],
   );
   const onBackspaceAtStart = useCallback(
-    (run: RunSegment) => actions.current.backspaceAtStart(run),
-    [],
+    (run: RunSegment) => {
+      const lockedY = scrollY?.current;
+      actions.current.backspaceAtStart(run);
+      // Preserve parent ScrollView offset across the single-frame focus handoff on Android.
+      if (lockedY !== undefined && typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => scroller.current?.scrollTo({ y: lockedY, animated: false }));
+      }
+    },
+    [scroller, scrollY],
   );
   const onSelect = useCallback((id: string) => actions.current.select(id), []);
   const onLayout = useCallback((id: string, y: number) => void offsets.current.set(id, y), []);

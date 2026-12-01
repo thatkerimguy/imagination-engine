@@ -1,8 +1,10 @@
-// chat-thread: a message thread that lands one line per beat. Reduced / Calm shows every line at
-// once; high adds a 120 ms glyph scramble (cyber-link) or typing dots (sms) between messages.
+// chat-thread: a message thread that lands one line per beat with smooth per-line height glide.
+// Reduced / Calm shows every line at once; high adds a frame-rate-independent delta-time decrypt
+// (cyber-link / intercom) or typing dots (sms) between messages.
 import { propNumber, propRecords, propText, type GimmickEngine } from '@kn/core/gimmicks';
 import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { isStill, mountFrame, variantOf } from '../shared/kit.ts';
+import { glideHeight } from '../shared/stage-glide.ts';
 import { signalBars } from './signal.ts';
 import { CSS } from './styles.ts';
 
@@ -16,6 +18,8 @@ const ENC: Record<string, string> = {
   none: '',
 };
 const GLYPHS = '#%&@$*+=?<>/';
+/** Base decrypt cadence (ms per character); invariant across 60 Hz and 120 Hz displays. */
+export const DECRYPT_MS_PER_CHAR = 18;
 const ARCH = {
   'cyber-link': 'diegetic',
   intercom: 'diegetic',
@@ -24,9 +28,11 @@ const ARCH = {
 } as const;
 const c = (part: string): string => cls('chat-thread', part);
 
-const scramble = (s: string, tick: number): string =>
-  [...s]
-    .map((ch, i) => (/\s/.test(ch) ? ch : GLYPHS[(i * 5 + tick * 3) % GLYPHS.length]!))
+const maskTail = (chars: readonly string[], revealed: number): string =>
+  chars
+    .map((ch, i) =>
+      i < revealed || /\s/.test(ch) ? ch : GLYPHS[(i * 5 + revealed * 3) % GLYPHS.length]!,
+    )
     .join('');
 
 export const chatThreadEngine: GimmickEngine = {
@@ -107,22 +113,61 @@ export const chatThreadEngine: GimmickEngine = {
     };
     const reveal = (i: number): number => {
       const it = items[i]!;
-      it.li.removeAttribute('data-pending');
+      glideHeight(root, () => it.li.removeAttribute('data-pending'), ctx.tier);
       chime();
-      if (layout !== 'cyber-link' || ctx.tier !== 'high') return 0;
-      let tick = 0;
-      it.text.textContent = scramble(it.full, tick);
-      const stop = ctx.interval(() => {
-        tick++;
-        it.text.textContent = tick >= 3 ? it.full : scramble(it.full, tick);
-        if (tick >= 3) stop();
-      }, 40);
-      cancels.push(stop);
-      return 120;
+      if ((layout !== 'cyber-link' && layout !== 'intercom') || ctx.tier !== 'high') return 0;
+      const chars = [...it.full];
+      if (chars.length === 0) return 0;
+      const maxDur = Math.min(540, Math.round(gap * 0.45));
+      const rate = Math.max(
+        4,
+        Math.min(DECRYPT_MS_PER_CHAR / Math.max(0.5, ctx.dna.motion.tempo), maxDur / chars.length),
+      );
+      const totalMs = Math.max(80, Math.ceil(chars.length * rate));
+      let revealed = 0;
+      let acc = 0;
+      let prev = -1;
+      let stopRaf: () => void = () => undefined;
+      let done = false;
+      it.text.textContent = maskTail(chars, 0);
+      const settleLine = (): void => {
+        if (done) return;
+        done = true;
+        stopRaf();
+        it.text.textContent = it.full;
+      };
+      const tickRaf = (now: number): void => {
+        if (done) return;
+        if (prev < 0) {
+          prev = now;
+        } else {
+          acc += Math.max(0, Math.min(100, now - prev));
+          prev = now;
+          const adv = Math.floor(acc / rate);
+          if (adv > 0) {
+            acc -= adv * rate;
+            revealed = Math.min(chars.length, revealed + adv);
+            it.text.textContent = revealed >= chars.length ? it.full : maskTail(chars, revealed);
+          }
+        }
+        if (revealed < chars.length) stopRaf = ctx.raf(tickRaf);
+        else done = true;
+      };
+      stopRaf = ctx.raf(tickRaf);
+      const stopGuard = ctx.timeout(settleLine, totalMs);
+      cancels.push(() => {
+        done = true;
+        stopRaf();
+        stopGuard();
+      });
+      return totalMs;
     };
     const step = (i: number): void => {
-      typing?.remove();
-      typing = null;
+      if (typing) {
+        const old = typing;
+        typing = null;
+        glideHeight(root, () => old.remove(), ctx.tier);
+      }
       const land = reveal(i);
       if (i + 1 >= items.length) {
         if (land) cancels.push(ctx.timeout(finish, land));
@@ -140,7 +185,7 @@ export const chatThreadEngine: GimmickEngine = {
               el('i'),
               el('i'),
             );
-            list.append(typing);
+            glideHeight(root, () => typing && list.append(typing), ctx.tier);
           }, gap - dots),
         );
       }

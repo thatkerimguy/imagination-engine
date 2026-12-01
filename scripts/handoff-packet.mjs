@@ -80,6 +80,29 @@ function auditOutputSafety(dir) {
 }
 
 function main() {
+  const allowStale = process.argv.includes('--allow-stale');
+  const headShort = git(['rev-parse', '--short', 'HEAD']);
+  const auditReport = join(AUDIT_DIR, 'report.json');
+  if (existsSync(auditReport)) {
+    let reportCommit = '';
+    try {
+      const parsed = JSON.parse(readFileSync(auditReport, 'utf8'));
+      reportCommit = typeof parsed?.meta?.commit === 'string' ? parsed.meta.commit.trim() : '';
+    } catch {
+      // Malformed report.json is treated as stale (empty commit).
+    }
+    if (!reportCommit || (headShort && reportCommit !== headShort)) {
+      const msg =
+        `Stale visual audit in debug-audit/report.json (meta.commit=${reportCommit || 'missing'} vs HEAD=${headShort || 'unknown'}). ` +
+        `Regenerate via \`node scripts/debug-visual-atlas.mjs\` or pass \`--allow-stale\` explicitly.`;
+      if (!allowStale) {
+        console.error(`❌ Refusing to bundle stale visual packet: ${msg}`);
+        process.exit(1);
+      }
+      console.warn(`⚠ WARNING (--allow-stale): ${msg}`);
+    }
+  }
+
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
 
@@ -117,7 +140,6 @@ function main() {
     'utf8',
   );
 
-  const auditReport = join(AUDIT_DIR, 'report.json');
   if (existsSync(auditReport)) {
     copyFileSync(auditReport, join(OUT, 'report.json'));
     copied.push('report.json');

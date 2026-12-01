@@ -95,28 +95,31 @@ function shade(hex: string, amount: number): string {
   return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
 
-interface AtlasTextures {
-  map: CanvasTexture;
-  bumpMap: CanvasTexture;
+interface AtlasCanvases {
+  mapCanvas: HTMLCanvasElement;
+  bumpCanvas: HTMLCanvasElement;
 }
-const textureCache = new Map<DiceMaterial, AtlasTextures>();
+const canvasCache = new Map<DiceMaterial, AtlasCanvases>();
 
-function atlasFor(kind: DiceMaterial): AtlasTextures {
-  const hit = textureCache.get(kind);
+function atlasCanvasesFor(kind: DiceMaterial): AtlasCanvases {
+  const hit = canvasCache.get(kind);
   if (hit) return hit;
   const finish = FINISHES[kind];
-  const map = new CanvasTexture(drawAtlas(finish, false));
-  map.colorSpace = SRGBColorSpace;
-  map.anisotropy = 4;
-  const bumpMap = new CanvasTexture(drawAtlas(finish, true));
-  const entry = { map, bumpMap };
-  textureCache.set(kind, entry);
+  const entry = {
+    mapCanvas: drawAtlas(finish, false),
+    bumpCanvas: drawAtlas(finish, true),
+  };
+  canvasCache.set(kind, entry);
   return entry;
 }
 
 export function createDieMaterial(kind: DiceMaterial): MeshStandardMaterial {
   const finish = FINISHES[kind];
-  const { map, bumpMap } = atlasFor(kind);
+  const { mapCanvas, bumpCanvas } = atlasCanvasesFor(kind);
+  const map = new CanvasTexture(mapCanvas);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  const bumpMap = new CanvasTexture(bumpCanvas);
   return new MeshStandardMaterial({
     map,
     bumpMap,
@@ -128,5 +131,7 @@ export function createDieMaterial(kind: DiceMaterial): MeshStandardMaterial {
 }
 
 export function disposeDieMaterial(m: MeshStandardMaterial): void {
+  m.map?.dispose();
+  m.bumpMap?.dispose();
   m.dispose();
 }

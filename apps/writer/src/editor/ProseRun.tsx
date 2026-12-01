@@ -19,8 +19,6 @@ export interface ProseRunProps {
   /** The block under the caret when it sits in this run (gets the accent rail). */
   selectedId: string | null;
   autoFocus: boolean;
-  /** Empty canvas: the surface fills this height so a tap anywhere focuses it. */
-  fillHeight?: number;
   /** Empty prose between two attachments collapses to a compact 28 dp tap-slot unless focused. */
   bridging?: boolean;
   samsungSafeIme?: boolean;
@@ -114,7 +112,7 @@ function ProseRunImpl(p: ProseRunProps): ReactNode {
         placeholder={compactBridge ? '' : t('editor.writeHere')}
         autoFocus={p.autoFocus}
         samsungSafeIme={p.samsungSafeIme}
-        minHeight={compactBridge ? 28 : (p.fillHeight ?? typo.lineHeight)}
+        minHeight={compactBridge ? 28 : typo.lineHeight}
         textStyle={blockTextStyle(undefined, typo)}
         testID={`prose-text-${run.id}`}
         onChangeText={(md) => p.onRunChange(run, md)}
@@ -142,7 +140,7 @@ export const ProseRun = memo(ProseRunImpl, (a, b) => {
 });
 
 const styles = StyleSheet.create({
-  run: { paddingVertical: 6 },
-  bridge: { paddingVertical: 0 },
-  rail: { position: 'absolute', left: -9, top: 6, bottom: 6, width: 2, borderRadius: 1 },
+  run: { paddingVertical: 2, backgroundColor: 'transparent', borderWidth: 0 },
+  bridge: { paddingVertical: 0, backgroundColor: 'transparent', borderWidth: 0 },
+  rail: { position: 'absolute', left: -9, top: 2, bottom: 2, width: 2, borderRadius: 1 },
 });

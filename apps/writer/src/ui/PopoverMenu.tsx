@@ -24,6 +24,8 @@ export interface PopoverMenuProps {
   accessibilityLabel: string;
   /** Trigger glyph (default `more-horizontal`). */
   icon?: GlyphName;
+  /** Optional custom trigger control (replaces the default IconBtn). */
+  renderTrigger?: (open: () => void) => ReactNode;
   testID?: string;
 }
 
@@ -49,12 +51,16 @@ export function PopoverMenu(p: PopoverMenuProps): ReactNode {
   };
   return (
     <View ref={anchor} collapsable={false}>
-      <IconBtn
-        icon={p.icon ?? 'more-horizontal'}
-        accessibilityLabel={p.accessibilityLabel}
-        onPress={open}
-        testID={p.testID}
-      />
+      {p.renderTrigger ? (
+        p.renderTrigger(open)
+      ) : (
+        <IconBtn
+          icon={p.icon ?? 'more-horizontal'}
+          accessibilityLabel={p.accessibilityLabel}
+          onPress={open}
+          testID={p.testID}
+        />
+      )}
       {at !== null ? (
         <Modal visible transparent animationType="fade" onRequestClose={() => setAt(null)}>
           <Pressable

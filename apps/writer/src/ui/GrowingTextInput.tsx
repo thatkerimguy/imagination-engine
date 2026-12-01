@@ -9,7 +9,7 @@ export function GrowingTextInput({
   ...props
 }: TextInputProps & { minHeight?: number; ref?: Ref<ComponentRef<typeof TextInput>> }): ReactNode {
   const [contentHeight, setContentHeight] = useState(0);
-  const height = Math.max(minHeight, contentHeight);
+  const height = contentHeight > 0 ? Math.max(minHeight, contentHeight) : minHeight;
   return (
     <TextInput
       multiline
@@ -19,7 +19,7 @@ export function GrowingTextInput({
         setContentHeight(Math.ceil(e.nativeEvent.contentSize.height));
         onContentSizeChange?.(e);
       }}
-      style={[style, { height }]}
+      style={[{ backgroundColor: 'transparent', borderWidth: 0 }, style, { height }]}
     />
   );
 }

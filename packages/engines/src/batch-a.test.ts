@@ -118,11 +118,52 @@ describe('chat-thread', () => {
   it('decodes cyber-link lines and shows all lines when reduced', async () => {
     const { inst, root } = setup('cyberbrain-link');
     const p = inst.trigger();
-    t.advance(1400);
+    t.advance(2000);
     await p;
     expect(root.querySelector('.kn-e-chat-thread__text')!.textContent).toBe(
       'You are not alone in here.',
     );
+  });
+
+  it('decrypts at identical wall-clock cadence on 60 Hz and 120 Hz displays', () => {
+    const runAt = (frameCount: number, stepMs: number): string => {
+      const s = setup('cyberbrain-link');
+      void s.inst.trigger();
+      // First frame seeds timestamp; remaining frames span identical elapsed wall-clock ms.
+      t.frames(1, 16);
+      t.frames(frameCount, stepMs);
+      const txt = s.root.querySelector('.kn-e-chat-thread__text')!.textContent ?? '';
+      s.inst.destroy();
+      t.dispose();
+      host.remove();
+      return txt;
+    };
+    // 10 frames @ 16 ms = 160 ms == 20 frames @ 8 ms = 160 ms
+    const at60 = runAt(10, 16);
+    const at120 = runAt(20, 8);
+    expect(at60).toBe(at120);
+    expect(at60).not.toBe('You are not alone in here.');
+  });
+
+  it('glides stage height when revealing lines on high tier', () => {
+    const { inst, root } = setup('sms-intercept');
+    let h = 40;
+    root.getBoundingClientRect = () => ({ top: 100, height: h }) as DOMRect;
+    const anim = { cancel: () => undefined, onfinish: null, oncancel: null } as unknown as Animation;
+    let calls = 0;
+    root.animate = (() => {
+      calls++;
+      return anim;
+    }) as unknown as HTMLElement['animate'];
+    const origRemove = Element.prototype.removeAttribute;
+    const orig = root.querySelector('li')!.removeAttribute;
+    root.querySelector('li')!.removeAttribute = function (name: string) {
+      if (name === 'data-pending') h = 90;
+      return orig.call(this, name);
+    };
+    void inst.trigger();
+    expect(calls).toBeGreaterThanOrEqual(1);
+    root.querySelector('li')!.removeAttribute = origRemove;
   });
 
   it('downgrade mid-trigger shows every line and resolves', async () => {

@@ -45,6 +45,41 @@ export function dieSvg(value: number, material: DiceMaterial, size = 44): SVGSVG
   return svg;
 }
 
+/** Neutral unrolled die graphic for Frame 0 (zero pips / zero pre-roll result spoiler). */
+export function restingDieSvg(material: DiceMaterial, size = 28): SVGSVGElement {
+  const f = FINISHES[material];
+  const svg = svgEl('svg', {
+    viewBox: '0 0 44 44',
+    width: String(size),
+    height: String(size),
+    'data-unrolled': 'true',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  });
+  svg.append(
+    svgEl('rect', { x: '1', y: '1', width: '42', height: '42', rx: '9', fill: f.body }),
+    svgEl('rect', {
+      x: '1.5',
+      y: '1.5',
+      width: '41',
+      height: '41',
+      rx: '8.5',
+      fill: 'none',
+      stroke: 'rgba(255,255,255,0.28)',
+      'stroke-width': '1',
+    }),
+    svgEl('path', { d: 'M 6 40 H 38', stroke: 'rgba(0,0,0,0.22)', 'stroke-width': '2' }),
+    svgEl('path', {
+      d: 'M 22 14 L 30 22 L 22 30 L 14 22 Z',
+      fill: 'none',
+      stroke: f.pip,
+      'stroke-width': '2',
+      'stroke-opacity': '0.45',
+    }),
+  );
+  return svg;
+}
+
 /** Small teardrop flame (outer + inner core) for the brass plaque; flickers via `.kn-anim`. */
 export function flameSvg(): SVGSVGElement {
   const svg = svgEl('svg', {

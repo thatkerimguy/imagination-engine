@@ -85,6 +85,7 @@ export function useNoteDraft(docId: string): NoteDraft {
         if (err) console.warn('[writer] note auto-save failed', err);
         if (live) setStatus(next);
       },
+      { delayMs: 1000, maxWaitMs: 10_000 },
     );
     saver.current = s;
     Promise.all([getDoc(repo, docId), loadChapterStyles(repo, docId)]).then(
@@ -170,6 +171,7 @@ export function useNoteDraft(docId: string): NoteDraft {
 
   const undo = useCallback(() => latest.current && commit(undoHistory(latest.current)), [commit]);
   const redo = useCallback(() => latest.current && commit(redoHistory(latest.current)), [commit]);
+  const hasPending = useCallback(() => saver.current?.hasPending() ?? false, []);
   const flush = useCallback(() => saver.current?.flush() ?? Promise.resolve(), []);
   const chapter = history?.present.chapter;
   const blocks = useMemo(() => chapter?.blocks.filter(isNoteBlock), [chapter]);
@@ -191,6 +193,7 @@ export function useNoteDraft(docId: string): NoteDraft {
     redo,
     canUndo: history ? canUndo(history) : false,
     canRedo: history ? canRedo(history) : false,
+    hasPending,
     flush,
   };
 }

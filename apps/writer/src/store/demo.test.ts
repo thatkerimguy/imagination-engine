@@ -28,7 +28,7 @@ describe('demo novel', () => {
 
   it('does not seed when novels already exist', async () => {
     const repo = fresh();
-    await repo.createNovel({ title: 'Mine', author: 'Me', sectionLabel: 'Season' });
+    await repo.createNovel({ title: 'Mine', author: 'Me', sectionLabel: 'Part' });
     expect(await seedOnFirstLaunch(repo)).toBe(false);
     expect((await repo.listNovels()).map((n) => n.title)).toEqual(['Mine']);
   });

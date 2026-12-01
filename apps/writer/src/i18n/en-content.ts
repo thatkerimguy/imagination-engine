@@ -24,11 +24,11 @@ export const enContent = {
   'recent.resume': 'Resume {{title}}',
 
   // Library cards
-  'section.Season': 'Part',
+  'section.Part': 'Part',
   'section.Volume': 'Volume',
   'section.Arc': 'Arc',
-  'count.Season.one': '{{n}} part',
-  'count.Season.other': '{{n}} parts',
+  'count.Part.one': '{{n}} part',
+  'count.Part.other': '{{n}} parts',
   'count.Volume.one': '{{n}} volume',
   'count.Volume.other': '{{n}} volumes',
   'count.Arc.one': '{{n}} arc',

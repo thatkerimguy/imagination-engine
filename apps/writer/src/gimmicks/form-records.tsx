@@ -179,7 +179,7 @@ function Cell(p: {
   return (
     <Field
       dense
-      multiline
+      multiline={Boolean(col.multiline)}
       label={col.label}
       testID={id}
       accessibilityLabel={col.label}

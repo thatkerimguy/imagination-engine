@@ -14,7 +14,7 @@ export function docAsChapter(doc: DocRecord): ChapterDocument {
   return { id: doc.id, seasonId: 'notes', title: doc.title, status: 'draft', blocks: doc.blocks };
 }
 
-const isNoteBlock = (b: ChapterDocument['blocks'][number]): b is NoteBlock => b.kind !== 'module';
+const isNoteBlock = (b: ChapterDocument['blocks'][number]): b is NoteBlock => b.kind !== 'cue';
 
 /**
  * Turns a note into the last chapter of a season. The note's blocks are cleaned and validated

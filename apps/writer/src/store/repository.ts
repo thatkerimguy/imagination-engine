@@ -10,7 +10,6 @@ import {
   type NovelManifest,
   type ParseResult,
   type SeasonManifest,
-  type WorkspaceMode,
 } from '@kn/core';
 import type { DatabasePort } from '../db/port.ts';
 import { settingsAdapter } from '../db/settings-adapter.ts';
@@ -138,18 +137,6 @@ export class NovelRepository {
     this.changed();
   }
 
-  async getWorkspaceMode(bookId: string): Promise<WorkspaceMode> {
-    return (await this.kindNode(bookId, 'book'))?.workspaceMode ?? 'prose';
-  }
-
-  /** Toggles a book between clean prose and interactive (kinetic) authoring. */
-  async setWorkspaceMode(bookId: string, mode: WorkspaceMode): Promise<void> {
-    const node = await this.kindNode(bookId, 'book');
-    if (!node) throw new NotFoundError(`Novel ${bookId}`);
-    await this.db.putNodes([{ node: { ...node, workspaceMode: mode, updatedAt: this.nowIso() } }]);
-    this.changed();
-  }
-
   // ── Seasons ─────────────────────────────────────────────────────────────────────────────
 
   async getSeason(novelId: string, seasonId: string): Promise<SeasonManifest | null> {
@@ -245,6 +232,6 @@ export class NovelRepository {
     const seasons = [];
     for (const season of await this.listSeasons(novelId))
       seasons.push({ season, chapters: await this.listChapters(novelId, season.id) });
-    return { novel, seasons, workspaceMode: await this.getWorkspaceMode(novelId) };
+    return { novel, seasons };
   }
 }

@@ -1,5 +1,4 @@
-// Turkish, composed from per-domain parts. Typed as a full Record so a missing key is a compile
-// error; i18n.ts still falls back to English at runtime for robustness.
+// Turkish dictionary (frozen on English fallback for new 07C-1 keys until 08B localization pass).
 import type { StringKey } from './strings-en.ts';
 import { trContent } from './tr-content.ts';
 import { trCore } from './tr-core.ts';
@@ -14,7 +13,7 @@ import { trMetrics } from './tr-metrics.ts';
 import { trPicker } from './tr-picker.ts';
 import { trScreens } from './tr-screens.ts';
 
-export const tr: Record<StringKey, string> = {
+export const tr: Partial<Record<StringKey, string>> = {
   ...trCore,
   ...trScreens,
   ...trContent,

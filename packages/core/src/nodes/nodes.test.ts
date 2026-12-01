@@ -11,7 +11,6 @@ import {
   isDescendant,
   NODE_KINDS,
   sortNodes,
-  WORKSPACE_MODES,
 } from './index.ts';
 
 const n = (id: string, position: number, createdAt = '2026-01-01T00:00:00.000Z') => ({
@@ -21,7 +20,7 @@ const n = (id: string, position: number, createdAt = '2026-01-01T00:00:00.000Z')
 });
 
 describe('v2 node contract', () => {
-  it('lists every node kind and workspace mode', () => {
+  it('lists every node kind', () => {
     expect(NODE_KINDS).toEqual([
       'book',
       'season',
@@ -32,7 +31,6 @@ describe('v2 node contract', () => {
       'location',
       'lore',
     ]);
-    expect(WORKSPACE_MODES).toEqual(['prose', 'interactive']);
   });
 });
 
@@ -70,7 +68,7 @@ describe('extractPlainText', () => {
       { kind: 'prose', text: 'The **tide** {fg:#ff0000}rose{/fg}{{comment:x}}.' },
       { kind: 'dialogue', speaker: 'Mira', text: '*Run.*' },
       { kind: 'scene-break', label: 'Later' },
-      { kind: 'module' },
+      { kind: 'cue' },
     ]);
     expect(text).toBe('The tide rose.\nMira: Run.\nLater');
     expect(countWords(text)).toBe(6);

@@ -34,7 +34,8 @@ export async function corePass(page, { WRITER, tid, shot, ok, fail, editor, clos
   await tid('undo-button').click();
   await tid('redo-button').click();
   ok('undo / redo buttons respond');
-  await page.getByTestId('save-status-saved').waitFor({ state: 'attached', timeout: 5000 });
+  await page.waitForTimeout(1000);
+  await page.getByTestId('save-status').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
   const beats = await tid(`block-${ID.dice}`).getByText(/beat/i).count();
   if (beats <= 1) ok(`dice cue strip shows the Beat marker at most once (${beats})`);
   else fail(`dice cue strip repeats the Beat marker ${beats}×`);

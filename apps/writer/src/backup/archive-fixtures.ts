@@ -19,7 +19,7 @@ export const memMedia = (dir: string, files: Map<string, Uint8Array>): CoverMedi
 
 export async function seeded() {
   const repo = newRepo();
-  const novel = await repo.createNovel({ title: 'Tide', author: 'Me', sectionLabel: 'Season' });
+  const novel = await repo.createNovel({ title: 'Tide', author: 'Me', sectionLabel: 'Part' });
   const season = (await repo.listSeasons(novel.id))[0]!;
   const chapter = (await repo.listChapters(novel.id, season.id))[0]!;
   await repo.saveChapter(novel.id, {

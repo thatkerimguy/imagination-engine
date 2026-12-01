@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CatalogRepository, PackVerificationError } from '../../apps/writer/src/db/catalog-repo.ts';
 import { searchCatalogSql } from '../../apps/writer/src/db/catalog-sql.ts';
 import { createMemoryDatabase } from '../../apps/writer/src/db/memory-driver.ts';
-import { SCHEMA_V2, SCHEMA_V3_CATALOG } from '../../apps/writer/src/db/schema.ts';
+import { SCHEMA_V1 } from '../../apps/writer/src/db/schema.ts';
 import { BLUEPRINTS, PACKS, upsertSql } from '../../apps/writer/src/db/sql-rows.ts';
 import {
   fetchManifest,
@@ -36,8 +36,7 @@ async function ftsMirror(db) {
   const t = await db.exportTables();
   const sql = new DatabaseSync(':memory:');
   sql.exec('PRAGMA foreign_keys = ON;');
-  sql.exec(SCHEMA_V2);
-  sql.exec(SCHEMA_V3_CATALOG);
+  sql.exec(SCHEMA_V1);
   const p = sql.prepare(upsertSql(PACKS));
   const b = sql.prepare(upsertSql(BLUEPRINTS));
   for (const r of t.gimmickPacks) p.run(...PACKS.bind(r));

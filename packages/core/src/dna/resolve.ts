@@ -6,6 +6,7 @@ import type {
   BookVisualDna,
   DnaColorToken,
   DnaTheme,
+  FeltSurface,
   FontVoice,
   MotionPersonality,
   ResolvedVisualDna,
@@ -49,29 +50,63 @@ function lerpHue(from: number, to: number, t: number): number {
   return wrapHue(from + d * t);
 }
 
+const FELT_PRESETS: Record<FeltSurface, { hue: number; darkC: number; lightC: number }> = {
+  baize: { hue: 152, darkC: 0.055, lightC: 0.04 },
+  slate: { hue: 240, darkC: 0.028, lightC: 0.02 },
+  walnut: { hue: 56, darkC: 0.04, lightC: 0.032 },
+};
+
+const PAPER_STOCK_HUE: Record<string, number> = {
+  ivory: 80,
+  cream: 78,
+  manila: 84,
+  parchment: 74,
+  newsprint: 82,
+  vellum: 76,
+  'cool-bond': 240,
+  slate: 242,
+};
+
 export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedVisualDna {
   const dark = theme === 'dark';
   const p = dna.palette;
-  const hue = wrapHue(p.hue);
-  const chroma = clampNum(p.chroma, 0, 0.37);
+  const hue = wrapHue(dna.accent?.hue ?? p.hue);
+  const chroma = clampNum(dna.accent?.chroma ?? p.chroma, 0, 0.37);
+  const secondaryHue = wrapHue(dna.accent?.secondaryHue ?? p.secondaryHue);
   const warmth = clampNum(p.warmth, -1, 1);
   const high = p.contrastMode === 'high';
   const body = high ? HIGH_BODY : BODY_TARGET;
   const ui = high ? HIGH_UI : UI_TARGET;
-  const neutral = warmth >= 0 ? lerpHue(hue, 70, warmth * 0.6) : lerpHue(hue, 240, -warmth * 0.6);
-  const tint = Math.min(0.04, chroma * 0.18 + Math.abs(warmth) * 0.012);
+  const baseHue = wrapHue(p.hue);
+  const stockHue = dna.ground ? PAPER_STOCK_HUE[dna.ground.paperStock] : undefined;
+  const neutral =
+    stockHue !== undefined
+      ? stockHue
+      : warmth >= 0
+        ? lerpHue(baseHue, 70, warmth * 0.6)
+        : lerpHue(baseHue, 240, -warmth * 0.6);
+  const tint = Math.min(0.04, clampNum(p.chroma, 0, 0.37) * 0.18 + Math.abs(warmth) * 0.012);
   const at = (l: number, c: number, h: number): Oklch => ({ l, c, h });
 
-  const bg = oklchToHex(at(dark ? (high ? 0.185 : 0.21) : high ? 0.985 : 0.965, tint, neutral));
-  const surface = oklchToHex(at(dark ? (high ? 0.22 : 0.245) : 0.995, tint * 0.8, neutral));
-  const surfaceAlt = oklchToHex(at(dark ? (high ? 0.26 : 0.29) : 0.935, tint * 1.2, neutral));
+  const darkFloor = dna.ground
+    ? clampNum(dna.ground.darkLightnessFloor, 0.1, 0.3)
+    : high
+      ? 0.145
+      : 0.17;
+  const bgL = dark ? (dna.ground ? Math.min(0.28, darkFloor + 0.04) : high ? 0.185 : 0.21) : high ? 0.985 : 0.965;
+  const bg = oklchToHex(at(bgL, tint, neutral));
+  const surface = oklchToHex(at(dark ? bgL + 0.035 : 0.995, tint * 0.8, neutral));
+  const surfaceAlt = oklchToHex(at(dark ? bgL + 0.08 : 0.935, tint * 1.2, neutral));
   // Archetype B paper sheets sit a touch warmer than the card; the bespoke-3d felt plaque a touch
   // deeper. Both join the contrast grounds so ink / accents stay legible on them too.
   const warmHue = lerpHue(neutral, 70, 0.3);
-  const paperBg = oklchToHex(at(dark ? (high ? 0.235 : 0.265) : 0.985, tint * 1.1 + 0.004, warmHue));
+  const paperBg = oklchToHex(at(dark ? bgL + 0.055 : 0.985, tint * 1.1 + 0.004, warmHue));
   // OVERHAUL-05: dark felt sits +0.03 L ABOVE the card (was -0.025) so the plaque reads on dark grounds.
-  const feltL = dark ? (high ? 0.245 : 0.275) : 0.925;
-  const feltBg = oklchToHex(at(feltL, Math.min(chroma * 0.5, 0.055), lerpHue(hue, neutral, 0.35)));
+  const feltL = dark ? bgL + 0.065 : 0.92;
+  const feltPreset = dna.felt ? FELT_PRESETS[dna.felt] : null;
+  const feltBg = feltPreset
+    ? oklchToHex(at(feltL, dark ? feltPreset.darkC : feltPreset.lightC, feltPreset.hue))
+    : oklchToHex(at(feltL, Math.min(chroma * 0.5, 0.055), lerpHue(hue, neutral, 0.35)));
   const grounds = [bg, surface, surfaceAlt, paperBg, feltBg];
   const fit = (c: Oklch, t: ContrastTarget): string =>
     ensureContrast(c, grounds, t.wcag, t.apca, theme);
@@ -83,7 +118,7 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
     '--dna-ink': fit(at(dark ? 0.93 : 0.24, Math.min(tint, 0.015), neutral), body),
     '--dna-muted': fit(at(dark ? 0.8 : 0.42, Math.min(tint * 1.5, 0.03), neutral), body),
     '--dna-accent': fit(at(dark ? 0.78 : 0.5, chroma, hue), ui),
-    '--dna-accent-2': fit(at(dark ? 0.74 : 0.48, chroma * 0.85, wrapHue(p.secondaryHue)), ui),
+    '--dna-accent-2': fit(at(dark ? 0.74 : 0.48, chroma * 0.85, secondaryHue), ui),
     '--dna-border': oklchToHex(at(dark ? 0.38 : 0.82, Math.min(chroma * 0.4, 0.05), hue)),
     // Semantic hues lean 10% toward the book's warmth-shifted neutral so badges feel native.
     '--dna-warn': fit(at(dark ? 0.8 : 0.5, 0.15, lerpHue(65, neutral, 0.1)), ui),
@@ -120,7 +155,7 @@ export function resolveVisualDna(dna: BookVisualDna, theme: DnaTheme): ResolvedV
   const pageHue = lerpHue(neutral, hue, 0.5);
   const pageBg = oklchToHex(
     dark
-      ? at(high ? 0.145 : 0.17, Math.min(chroma * 0.24, 0.03), pageHue)
+      ? at(darkFloor, Math.min(chroma * 0.24, 0.03), pageHue)
       : at(0.968, Math.min(chroma * 0.17, 0.016), neutral),
   );
 

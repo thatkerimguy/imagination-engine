@@ -15,7 +15,6 @@ export function demoBundle(): NovelBundle {
   return {
     novel: copy<NovelManifest>(novel),
     seasons: [{ season: copy<SeasonManifest>(season), chapters: [copy<ChapterDocument>(chapter)] }],
-    workspaceMode: 'interactive',
   };
 }
 

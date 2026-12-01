@@ -38,9 +38,9 @@ describe('first-launch seeding stays off the Library first-paint path', () => {
   it('a normal bundle import with pack-only cues still waits for the seed', async () => {
     const repo = new NovelRepository(createMemoryDatabase());
     const bundle = demoBundle();
-    const block = bundle.seasons[0]!.chapters[0]!.blocks.find((b) => b.kind === 'module');
-    if (!block || block.kind !== 'module') throw new Error('demo has no cue');
-    block.props = { ...block.props, blueprintId: 'pack-only-cue' };
+    const block = bundle.seasons[0]!.chapters[0]!.blocks.find((b) => b.kind === 'cue');
+    if (!block || block.kind !== 'cue') throw new Error('demo has no cue');
+    block.blueprintId = 'pack-only-cue';
     void repo.importBundle(bundle);
     await vi.waitFor(() => expect(seed.calls).toBe(1));
   });

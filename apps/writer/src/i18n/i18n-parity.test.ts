@@ -4,40 +4,44 @@ import { en, type StringKey } from './strings-en.ts';
 import { es } from './strings-es.ts';
 import { tr } from './strings-tr.ts';
 
-const dicts: Readonly<Record<Exclude<Locale, 'en'>, Record<StringKey, string>>> = { tr, es };
+const dicts: Readonly<Record<Exclude<Locale, 'en'>, Partial<Record<StringKey, string>>>> = {
+  tr,
+  es,
+};
 const keys = Object.keys(en) as StringKey[];
 const tokens = (s: string): string[] =>
   [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1] ?? '').sort();
 
-describe.each(['tr', 'es'] as const)('%s dictionary', (loc) => {
+// tr/es are frozen until 08B's dedicated localization pass: missing keys cleanly fall back to `en`.
+describe.each(['tr', 'es'] as const)('%s dictionary (English fallback allowed until 08B)', (loc) => {
   const d = dicts[loc];
+  const present = keys.filter((k) => d[k] !== undefined);
 
-  it('has exactly the English keys', () => {
-    expect(Object.keys(d).sort()).toEqual([...keys].sort());
+  it('keeps the same {{placeholders}} as English on translated keys', () => {
+    for (const k of present) expect(tokens(d[k]!), k).toEqual(tokens(en[k]));
   });
 
-  it('keeps the same {{placeholders}} as English', () => {
-    for (const k of keys) expect(tokens(d[k]), k).toEqual(tokens(en[k]));
+  it('has no empty strings on translated keys', () => {
+    for (const k of present) expect(d[k]!.trim().length, k).toBeGreaterThan(0);
   });
 
-  it('has no empty strings', () => {
-    for (const k of keys) expect(d[k].trim().length, k).toBeGreaterThan(0);
+  it('falls back cleanly to English when a key is omitted', () => {
+    expect(t('section.Part', undefined, loc)).toBe(en['section.Part']);
   });
 });
 
 describe('layout budgets', () => {
-  const all: Record<Locale, Record<StringKey, string>> = { en, tr, es };
   it('tab labels fit 10 chars in tr/es', () => {
-    for (const d of [tr, es])
+    for (const loc of ['tr', 'es'] as const)
       for (const k of keys.filter((x) => x.startsWith('tab.')))
-        expect(d[k].length, k).toBeLessThanOrEqual(10);
+        expect(t(k, undefined, loc).length, k).toBeLessThanOrEqual(10);
   });
 
   it('compile.fmt hints fit their grid tile in every locale', () => {
-    for (const d of Object.values(all))
+    for (const loc of ['en', 'tr', 'es'] as const)
       for (const k of keys.filter((x) => x.startsWith('compile.fmt.'))) {
         const max = k === 'compile.fmt.royalroad' ? 16 : 22;
-        expect(d[k].length, k).toBeLessThanOrEqual(max);
+        expect(t(k, undefined, loc).length, k).toBeLessThanOrEqual(max);
       }
   });
 });

@@ -33,7 +33,7 @@ const T0 = Date.parse('2026-11-01T12:00:00Z');
 async function setup() {
   const adapter = createMemoryDatabase();
   const repo = new NovelRepository(adapter);
-  const novel = await repo.createNovel({ title: 'Tide', author: 'A', sectionLabel: 'Season' });
+  const novel = await repo.createNovel({ title: 'Tide', author: 'A', sectionLabel: 'Part' });
   const s1 = novel.seasons[0]!;
   const c1 = (await repo.getSeason(novel.id, s1))!.chapters[0]!;
   const c2 = (await addChapter(repo, novel.id, s1, 'Two')).id;

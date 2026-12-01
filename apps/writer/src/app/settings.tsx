@@ -5,7 +5,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { loadSettings, saveSettings } from '../settings/app-settings.ts';
-import { DefaultWorkspaceRow } from '../settings/DefaultWorkspaceRow.tsx';
 import { setHapticsEnabled } from '../ui/haptics.ts';
 import { TestVibrationRow } from '../settings/TestVibrationRow.tsx';
 import { Toggle } from '../ui/Toggle.tsx';
@@ -68,9 +67,6 @@ export default function AppSettingsScreen(): ReactNode {
         />
       </CardGroup>
       <LanguageRow />
-      <CardGroup testID="card-workspace">
-        <DefaultWorkspaceRow />
-      </CardGroup>
       <CardGroup testID="card-haptics">
         <ListRow
           icon="smartphone"

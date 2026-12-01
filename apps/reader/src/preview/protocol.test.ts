@@ -44,7 +44,7 @@ describe('parsePreviewLoad', () => {
   it("returns errors prefixed with 'chapter ' for an invalid chapter", () => {
     const bad = {
       ...chapter,
-      blocks: [{ id: '01M7WD7TG2E6A9YY5JE036YWV9', kind: 'prose', text: '' }],
+      blocks: [{ id: 'not-a-ulid', kind: 'prose', text: 'hello' }],
     };
     const res = parsePreviewLoad(load({}, bad));
     expect(res).not.toBeNull();

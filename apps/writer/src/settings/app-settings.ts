@@ -1,5 +1,4 @@
 // Device-level writer settings (not part of any novel).
-import { WORKSPACE_MODES, type WorkspaceMode } from '@kn/core';
 import type { NovelRepository } from '../store/repository.ts';
 import { keys } from '../store/documents.ts';
 import { LANGUAGE_SETTINGS, type LanguageSetting } from '../i18n/i18n.ts';
@@ -26,8 +25,6 @@ export interface AppSettings {
   crashReportingEnabled: boolean;
   /** Writer interface language; 'system' follows the device. */
   language: LanguageSetting;
-  /** Workspace mode new books start in ('prose' = Classic Novel). */
-  defaultWorkspace: WorkspaceMode;
   /** Optional https manifest.json of signed gimmick packs (R2 / CDN). '' = never check. */
   packManifestUrl: string;
   /** Library shelf layout (persisted toggle). */
@@ -40,7 +37,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   readerUrl: 'http://127.0.0.1:5173/',
   crashReportingEnabled: false,
   language: 'system',
-  defaultWorkspace: 'prose',
   packManifestUrl: '',
   libraryView: 'grid',
 };
@@ -53,8 +49,6 @@ export async function loadSettings(repo: NovelRepository): Promise<AppSettings> 
     merged.previewMode = DEFAULT_SETTINGS.previewMode;
   merged.crashReportingEnabled = merged.crashReportingEnabled === true;
   if (!LANGUAGE_SETTINGS.includes(merged.language)) merged.language = DEFAULT_SETTINGS.language;
-  if (!WORKSPACE_MODES.includes(merged.defaultWorkspace))
-    merged.defaultWorkspace = DEFAULT_SETTINGS.defaultWorkspace;
   if (!LIBRARY_VIEWS.includes(merged.libraryView))
     merged.libraryView = DEFAULT_SETTINGS.libraryView;
   if (typeof merged.packManifestUrl !== 'string' || !isManifestUrl(merged.packManifestUrl))

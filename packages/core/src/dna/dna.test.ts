@@ -145,6 +145,22 @@ describe('resolveVisualDna', () => {
     expect(resolveVisualDna(DNA_ARCHETYPES['editorial-minimal'], 'dark').theme).toBe('dark');
   });
 
+  it('supports decoupled ground, accent and felt tokens with WCAG/APCA contrast safety', () => {
+    for (const felt of ['baize', 'slate', 'walnut'] as const) {
+      const dna: BookVisualDna = {
+        ...DNA_ARCHETYPES['editorial-minimal'],
+        ground: { paperStock: 'manila', darkLightnessFloor: 0.16 },
+        accent: { hue: 28, chroma: 0.18, secondaryHue: 210 },
+        felt,
+      };
+      expect(parseVisualDna(dna).ok).toBe(true);
+      for (const t of THEMES) expectSafe(dna, t);
+    }
+    expect(
+      parseVisualDna({ ...DNA_ARCHETYPES['editorial-minimal'], felt: 'velvet' }).ok,
+    ).toBe(false);
+  });
+
   it('rejects malformed DNA', () => {
     const bad = { ...DNA_ARCHETYPES['noir-rain'], palette: { hue: 'red' } };
     expect(parseVisualDna(bad).ok).toBe(false);

@@ -16,11 +16,11 @@ const dlg: Block = { id: 'd1', kind: 'dialogue', speaker: 'Mira', text: 'Run.' }
 const brk: Block = { id: 's1', kind: 'scene-break' };
 const cue: Block = {
   id: 'm1',
-  kind: 'module',
-  moduleId: 'bl-dice-3d',
-  moduleVersion: '1.0.0',
-  settings: {},
-} as unknown as Block;
+  kind: 'cue',
+  blueprintId: 'dice-throw-3d',
+  version: 1,
+  props: {},
+};
 
 let n = 0;
 const ids = (): string => `new${++n}`;
@@ -126,7 +126,7 @@ describe('cues hidden in prose mode', () => {
       s.kind === 'prose-run' && s.id === 'a' ? { ...s, markdown: 'two' } : s,
     );
     const out = segmentsToBlocks(edited, blocks, ids);
-    expect(out.filter((b) => b.kind === 'module')).toEqual([cue]);
+    expect(out.filter((b) => b.kind === 'cue')).toEqual([cue]);
     expect(out.map((b) => b.id)).toEqual(['m1', 'b', 'd1', 'c']);
   });
   it('a live run edit (applyRunEdit) keeps a hidden cue after its paragraph', () => {

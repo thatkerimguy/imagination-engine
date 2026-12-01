@@ -1,7 +1,7 @@
 // Royal Road HTML: a paste-ready fragment (no <html>/<head>/<style>/<script>, no classes) using
 // only tags and inline styles the site's editor keeps. Cues use their blueprint's royalRoadHtml.
 // Pure.
-import type { ModuleBlock } from '@kn/core';
+import type { CueBlock } from '@kn/core';
 import type { InlineRun } from '../editor/inline-markup.ts';
 import type { CompiledBook, ExportOptions } from './book-model.ts';
 import { flattenBlocks, headingDepth, type Item } from './flatten.ts';
@@ -39,7 +39,7 @@ function itemHtml(item: Item, showTitle: boolean): string {
 }
 
 /** A cue as Royal Road HTML: its blueprint's own `royalRoadHtml` template (escaped values). */
-function cueHtml(b: ModuleBlock, opts: ExportOptions, inline: InlineBlueprints): string[] {
+function cueHtml(b: CueBlock, opts: ExportOptions, inline: InlineBlueprints): string[] {
   if (opts.gimmickMode === 'omit') return [];
   if (opts.gimmickMode === 'transcript') {
     const r = renderCue(b, 'royalRoadHtml', inline);
@@ -63,7 +63,7 @@ export function buildRoyalRoadHtml(book: CompiledBook, opts: ExportOptions): str
     const showTitle = section.showTitle !== false;
     if (showTitle) out.push(`<h2>${escapeHtml(section.title)}</h2>`);
     for (const b of section.blocks) {
-      if (b.kind === 'module') out.push(...cueHtml(b, opts, section.blueprints));
+      if (b.kind === 'cue') out.push(...cueHtml(b, opts, section.blueprints));
       else
         for (const item of flattenBlocks([b], section.styles, opts.gimmickMode, section.blueprints))
           out.push(itemHtml(item, showTitle));

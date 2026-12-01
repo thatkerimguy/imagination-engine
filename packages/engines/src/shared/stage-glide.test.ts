@@ -66,6 +66,37 @@ describe('glideHeight', () => {
     expect(first.cancel).toHaveBeenCalled();
     expect(animate).toHaveBeenCalledTimes(2);
   });
+
+  it('follows expand and shrink cleanly in the viewport (0 ms jump on reduced)', () => {
+    const scrollBy = vi.fn();
+    vi.stubGlobal('innerHeight', 800);
+    vi.stubGlobal('scrollY', 500);
+    vi.stubGlobal('scrollBy', scrollBy);
+
+    // Expand past bottom edge -> scrolls down keeping header >= 64 px
+    const expandStage = document.createElement('div');
+    let ei = 0;
+    const expandRects = [
+      { top: 400, height: 120 },
+      { top: 400, height: 520 },
+    ];
+    expandStage.getBoundingClientRect = () =>
+      expandRects[Math.min(ei++, expandRects.length - 1)] as DOMRect;
+    glideHeight(expandStage, () => {}, 'reduced');
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 144, behavior: 'auto' });
+
+    // Shrink while top is scrolled above header -> scrolls back up
+    const shrinkStage = document.createElement('div');
+    let si = 0;
+    const shrinkRects = [
+      { top: -200, height: 700 },
+      { top: -200, height: 180 },
+    ];
+    shrinkStage.getBoundingClientRect = () =>
+      shrinkRects[Math.min(si++, shrinkRects.length - 1)] as DOMRect;
+    glideHeight(shrinkStage, () => {}, 'reduced');
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: -264, behavior: 'auto' });
+  });
 });
 
 describe('multi-view readers', () => {

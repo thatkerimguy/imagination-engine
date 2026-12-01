@@ -4,16 +4,14 @@
 // geometry / material / texture / env map disposed, the stage canvas hidden and its lease freed.
 import type { EngineRuntimeContext } from '@kn/core/gimmicks';
 import {
-  AmbientLight,
   DirectionalLight,
   Group,
+  HemisphereLight,
   Mesh,
   PlaneGeometry,
-  PMREMGenerator,
   Quaternion,
   type MeshBasicMaterial,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { acquireStage } from '../../shared/webgl-stage.ts';
 import { scheduleClatter } from '../sfx.ts';
 import type { Running } from '../types.ts';
@@ -54,19 +52,19 @@ export function playDiceHigh(
       lost: true,
     };
   }
-  const pmrem = new PMREMGenerator(lease.renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.1);
-  room.dispose();
-  pmrem.dispose();
-  const material = createDieMaterial(o.material, env.texture);
+  // Lightweight direct lighting (no PMREMGenerator / RoomEnvironment): keeps Android WebView
+  // first-frame shader compile ~15 ms instead of >1,200 ms.
+  const material = createDieMaterial(o.material);
   const geometry = roundedCube(DIE_SIZE, 0.12, 7);
   const blob = blobTexture();
   const blobGeo = new PlaneGeometry(1, 1);
   const group = new Group();
-  const key = new DirectionalLight(0xffffff, 1.55);
+  const hemi = new HemisphereLight(0xf6f3ec, 0x3a3228, 1.15);
+  const key = new DirectionalLight(0xffffff, 1.65);
   key.position.set(-7.5, 8.5, 10);
-  group.add(key, key.target, new AmbientLight(0xffffff, 0.36));
+  const fill = new DirectionalLight(0xd8e4ff, 0.45);
+  fill.position.set(6, -4, 7);
+  group.add(hemi, key, key.target, fill, fill.target);
   const dice: Mesh[] = [];
   const shadows: Mesh<PlaneGeometry, MeshBasicMaterial>[] = [];
   for (let i = 0; i < o.count; i++) {
@@ -134,7 +132,6 @@ export function playDiceHigh(
     blob.dispose();
     for (const s of shadows) s.material.dispose();
     disposeDieMaterial(material);
-    env.dispose();
     lease.release();
     finish();
   };

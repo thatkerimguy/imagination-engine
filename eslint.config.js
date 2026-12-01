@@ -37,31 +37,7 @@ export default tseslint.config(
     languageOptions: { globals: {} },
   },
   {
-    // CLAUDE.md §3.3: the writer may only see meta, schema and card. Modules must keep
-    // their barrel free of renderer code so that stays true.
-    files: [
-      'packages/modules/*/index.ts',
-      'packages/modules/*/schema.ts',
-      'packages/modules/*/card.ts',
-    ],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            { group: ['three', 'three/*', 'cannon-es'], message: 'Renderer-only dependency.' },
-            {
-              group: ['./renderer*', './high*', './lite*'],
-              message: 'Barrel must not reach renderer code.',
-            },
-            { group: ['@kn/core/renderer'], message: 'Web-only contract; keep it in renderer.ts.' },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // Expo writer: React hooks rules, and the Zero Heavy Imports fence (CLAUDE.md §3.3).
+    // Expo writer: React hooks rules, and the Zero Heavy Imports fence (AGENTS.md §1).
     files: ['apps/writer/src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     rules: {
@@ -74,10 +50,6 @@ export default tseslint.config(
             {
               group: ['three', 'three/*', 'cannon-es', '@dimforge/*'],
               message: 'The writer never loads 3D or physics; preview runs in the reader WebView.',
-            },
-            {
-              group: ['@kn/module-*/renderer', '**/renderer', '**/renderer.ts'],
-              message: 'Import only a module barrel (schema + formatCardSummary).',
             },
             { group: ['@kn/core/renderer'], message: 'Web-only renderer contract.' },
           ],

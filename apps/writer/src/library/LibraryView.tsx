@@ -14,7 +14,6 @@ import {
   saveSettings,
   type LibraryView as ShelfView,
 } from '../settings/app-settings.ts';
-import { OnboardingLauncher } from '../onboarding/OnboardingLauncher.tsx';
 import { routes } from '../routes.ts';
 import { DEMO_NOVEL_ID, loadDemoNovel } from '../store/demo.ts';
 import { useRepoQuery, useRepository } from '../store/context.tsx';
@@ -106,7 +105,6 @@ export function LibraryView(): ReactNode {
   return (
     <View style={{ flex: 1 }}>
       <Page wide>
-        <OnboardingLauncher novelIds={novels ? novels.map((n) => n.id) : null} />
         <ScreenOptions
           options={{
             title: '',

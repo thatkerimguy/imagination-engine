@@ -21,8 +21,7 @@ import {
   OPEN_PRAGMAS,
   REBUILD_CATALOG_FTS,
   REBUILD_FTS,
-  SCHEMA_V2,
-  SCHEMA_V3_CATALOG,
+  SCHEMA_V1,
   SEARCH_SQL,
   WIPE_ALL,
 } from './schema.ts';
@@ -37,8 +36,7 @@ async function migrate(db: Db): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   if ((row?.user_version ?? 0) >= SCHEMA_USER_VERSION) return;
   await db.withExclusiveTransactionAsync(async (tx) => {
-    await tx.execAsync(SCHEMA_V2);
-    await tx.execAsync(SCHEMA_V3_CATALOG);
+    await tx.execAsync(SCHEMA_V1);
     await tx.execAsync(REBUILD_CATALOG_FTS);
     await tx.execAsync(`PRAGMA user_version = ${SCHEMA_USER_VERSION}`);
   });

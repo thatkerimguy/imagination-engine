@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { moduleOutlineLabel } from '../modules/registry.ts';
 import { createMemoryDatabase } from '../db/memory-driver.ts';
 import {
   addChapter,
@@ -92,11 +91,5 @@ describe('helpers', () => {
     expect(moveItem(list, 'c', 1)).toEqual(list);
     expect(moveItem(list, 'z', 1)).toEqual(list);
     expect(list).toEqual(['a', 'b', 'c']);
-  });
-});
-
-describe('moduleOutlineLabel (human-readable gimmick entries)', () => {
-  it('falls back to the raw id only for unregistered modules', () => {
-    expect(moduleOutlineLabel('xx-unknown', {})).toBe('xx-unknown');
   });
 });

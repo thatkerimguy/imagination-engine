@@ -42,7 +42,7 @@ export function cleanBlock(block: Block): Block {
         ...(filled(timestamp) ? { timestamp } : {}),
       };
     }
-    case 'module':
+    case 'cue':
       return block;
   }
 }
@@ -67,8 +67,8 @@ export function inlineBlueprints(
 ): Record<string, unknown> | undefined {
   const out: Record<string, unknown> = {};
   for (const b of blocks) {
-    if (b.kind !== 'module' || typeof b.props.blueprintId !== 'string') continue;
-    const id = b.props.blueprintId;
+    if (b.kind !== 'cue') continue;
+    const id = b.blueprintId;
     const bp = carried[id] ?? resolve(id);
     if (bp) out[id] = bp;
   }

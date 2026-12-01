@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../apps/reader/dist/', import.meta.url));
 const BUDGET = 13 * 1024;
-const TARGET = 13 * 1024;
+const TARGET = 10 * 1024;
 const ENGINE_BUDGET = 6 * 1024;
 const ENGINES =
   /^(frame-hud|chat-thread|text-alchemy|artifact-doc|tactile-reveal|telemetry-meter|kinetic-prose|margin-note|spatial-layout|screen-fx|particle-field|audio-bed|audio-stinger)-/;
@@ -31,9 +31,9 @@ for (const file of initial) {
   if (heavy) failed = true;
 }
 console.log(
-  `  total ${kb(total)} / target ${kb(TARGET)} / hard cap ${kb(BUDGET)} ${total <= TARGET ? '✅' : '❌'}`,
+  `  total ${kb(total)} / target ${kb(TARGET)} / hard cap ${kb(BUDGET)} ${total <= TARGET ? '✅' : total <= BUDGET ? '⚠ over target' : '❌'}`,
 );
-if (total > TARGET) failed = true;
+if (total > BUDGET) failed = true;
 
 console.log('\nLazy chunks (gzipped):');
 const lazy = readdirSync(join(DIST, 'assets/lazy')).filter((f) => f.endsWith('.js'));

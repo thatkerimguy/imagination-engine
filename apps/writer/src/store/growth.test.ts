@@ -30,7 +30,7 @@ const repo = (): NovelRepository => new NovelRepository(createMemoryDatabase(), 
 describe('day-0 growth baseline', () => {
   it('typing 3 words into a 118-word chapter created today reports 3 words today', async () => {
     const r = repo();
-    const novel = await r.createNovel({ title: 'T', author: 'A', sectionLabel: 'Season' });
+    const novel = await r.createNovel({ title: 'T', author: 'A', sectionLabel: 'Part' });
     const seasonId = novel.seasons[0]!;
     const ch = await addChapter(r, novel.id, seasonId, 'Imported');
     const start = { ...ch, blocks: [prose(118)] };
@@ -58,7 +58,7 @@ describe('day-0 growth baseline', () => {
 
   it('restoring a trashed chapter re-baselines it instead of counting it as written', async () => {
     const r = repo();
-    const novel = await r.createNovel({ title: 'T', author: 'A', sectionLabel: 'Season' });
+    const novel = await r.createNovel({ title: 'T', author: 'A', sectionLabel: 'Part' });
     const seasonId = novel.seasons[0]!;
     const ch = await addChapter(r, novel.id, seasonId, 'Two');
     vi.setSystemTime(NOW - 86_400_000); // yesterday: 50 words written and logged

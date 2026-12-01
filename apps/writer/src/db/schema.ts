@@ -1,7 +1,6 @@
-// Relational schema (PRAGMA user_version = 3). v3 adds the Gimmick Catalog FTS index on top of
-// the v2 tables; every statement is idempotent, so a v2 database upgrades in place.
-// The FTS5 index is kept in sync by triggers, which also fire for ON DELETE CASCADE deletes, so
-// every node/body write and every delete updates `nodes_fts` atomically in the same transaction.
+// Clean v1.0 relational schema (PRAGMA user_version = 1). Pre-release clean-slate lock:
+// single schema with WAL, foreign keys, FTS5 for nodes + gimmick catalog, and per-book note indexing.
+// Triggers keep FTS5 indexes in sync atomically (including ON DELETE CASCADE).
 
 export const OPEN_PRAGMAS =
   'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA synchronous = NORMAL;';
@@ -9,7 +8,15 @@ export const OPEN_PRAGMAS =
 const FTS_ROW = `SELECT n.rowid, n.id, n.title, COALESCE(b.plain_text, '') FROM nodes n
   LEFT JOIN node_bodies b ON b.node_id = n.id`;
 
-export const SCHEMA_V2 = `
+const CAT_ROW = `SELECT b.rowid, b.id, COALESCE(json_extract(b.config_json, '$.name'), b.title),
+  COALESCE(json_extract(b.config_json, '$.tagline'), ''), b.genre,
+  COALESCE(json_extract(b.config_json, '$.subgenre'), ''),
+  COALESCE((SELECT group_concat(value, ' ') FROM json_each(b.config_json, '$.tags')), ''),
+  COALESCE((SELECT group_concat(value, ' ') FROM json_each(b.config_json, '$.mood')), '')
+  FROM gimmick_blueprints b`;
+const CAT_COLS = 'rowid, blueprint_id, name, tagline, genre, subgenre, tags, mood';
+
+export const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS media_assets (
   id TEXT PRIMARY KEY NOT NULL,
   kind TEXT NOT NULL CHECK (kind IN ('cover', 'cover_thumb', 'attachment')),
@@ -29,7 +36,6 @@ CREATE TABLE IF NOT EXISTS nodes (
   title TEXT NOT NULL,
   subtitle TEXT,
   position REAL NOT NULL DEFAULT 0,
-  workspace_mode TEXT CHECK (workspace_mode IN ('prose', 'interactive')),
   cover_asset_id TEXT REFERENCES media_assets(id) ON DELETE SET NULL,
   locked INTEGER NOT NULL DEFAULT 0,
   deleted_at TEXT,
@@ -120,19 +126,6 @@ CREATE TRIGGER IF NOT EXISTS bodies_fts_au AFTER UPDATE ON node_bodies BEGIN
   INSERT INTO nodes_fts(rowid, node_id, title, plain_text) ${FTS_ROW}
     WHERE n.id = new.node_id AND n.deleted_at IS NULL;
 END;
-`;
-
-// Catalog discovery columns live inside config_json (the full blueprint), so the triggers read
-// them with JSON1; no column migration is needed on top of v2.
-const CAT_ROW = `SELECT b.rowid, b.id, COALESCE(json_extract(b.config_json, '$.name'), b.title),
-  COALESCE(json_extract(b.config_json, '$.tagline'), ''), b.genre,
-  COALESCE(json_extract(b.config_json, '$.subgenre'), ''),
-  COALESCE((SELECT group_concat(value, ' ') FROM json_each(b.config_json, '$.tags')), ''),
-  COALESCE((SELECT group_concat(value, ' ') FROM json_each(b.config_json, '$.mood')), '')
-  FROM gimmick_blueprints b`;
-const CAT_COLS = 'rowid, blueprint_id, name, tagline, genre, subgenre, tags, mood';
-
-export const SCHEMA_V3_CATALOG = `
 CREATE VIRTUAL TABLE IF NOT EXISTS gimmick_blueprints_fts USING fts5(
   blueprint_id UNINDEXED, name, tagline, genre, subgenre, tags, mood,
   tokenize='unicode61 remove_diacritics 2'
@@ -149,7 +142,7 @@ CREATE TRIGGER IF NOT EXISTS gimmick_fts_ad AFTER DELETE ON gimmick_blueprints B
 END;
 `;
 
-/** Rebuilds the catalog index (v2 → v3 upgrade, restore). */
+/** Rebuilds the catalog index (restore / Doctor repair). */
 export const REBUILD_CATALOG_FTS = `DELETE FROM gimmick_blueprints_fts;
 INSERT INTO gimmick_blueprints_fts(${CAT_COLS}) ${CAT_ROW};`;
 

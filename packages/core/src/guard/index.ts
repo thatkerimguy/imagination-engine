@@ -2,9 +2,10 @@
 export { checkChapterDocument, checkNovelManifest, checkSeasonManifest } from './content.ts';
 export { isUlid } from '../ids.ts';
 export type {
+  AtmosphereMeta,
   Block,
   ChapterDocument,
-  ModuleBlock,
+  CueBlock,
   NovelManifest,
   ParseResult,
   SeasonManifest,

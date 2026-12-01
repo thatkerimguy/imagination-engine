@@ -1,6 +1,5 @@
 // Book Compiler: a quiet print-shop desk — cover, contents, layout options and the export grid.
 // One screen for both a novel and a Notes folder (see CompileSource).
-import type { WorkspaceMode } from '@kn/core';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { GimmickMode } from '../export/book-model.ts';
@@ -11,7 +10,6 @@ import { SegmentControl } from '../ui/SegmentControl.tsx';
 import { Toggle } from '../ui/Toggle.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
-import { workspaceCapabilities } from '../workspace/mode-policy.ts';
 import { ChapterRows } from './ChapterRows.tsx';
 import { CoverSlot } from './CoverSlot.tsx';
 import { ExportGrid } from './ExportGrid.tsx';
@@ -23,16 +21,9 @@ const GIMMICK_VALUES: readonly GimmickMode[] = ['transcript', 'summary', 'omit']
 const modeKey = (m: GimmickMode): StringKey => `compile.mode.${m}`;
 const hintKey = (m: GimmickMode): StringKey => `compile.modeHint.${m}`;
 
-/** `mode` defaults to prose (notes folders have no workspace mode): no gimmick export controls. */
-export function BookCompiler({
-  source,
-  mode = 'prose',
-}: {
-  source: CompileSource;
-  mode?: WorkspaceMode;
-}): ReactNode {
+export function BookCompiler({ source }: { source: CompileSource }): ReactNode {
   const { t } = useI18n();
-  const caps = workspaceCapabilities(mode);
+  const showCues = source.kind === 'novel';
   const gimmickOptions = GIMMICK_VALUES.map((value) => ({ value, label: t(modeKey(value)) }));
   const { state, toggleRow, moveRow, setOpt, changeCover, run, copyRoyalRoad } =
     useCompiler(source);
@@ -85,7 +76,7 @@ export function BookCompiler({
           }
         />
       </View>
-      {caps.gimmickExportMode ? (
+      {showCues ? (
         <>
           <SectionLabel>{t('compile.gimmickMode')}</SectionLabel>
           <SegmentControl

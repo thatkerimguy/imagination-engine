@@ -27,9 +27,8 @@ export function collectParagraphs(blocks: readonly Block[], includeChat: boolean
   for (const b of blocks) {
     if (b.kind === 'prose') add(b.text, false);
     else if (b.kind === 'dialogue') add(b.text, true);
-    else if (includeChat && b.kind === 'module' && CHAT_MODULE_IDS.includes(b.moduleId)) {
+    else if (includeChat && b.kind === 'cue' && Array.isArray(b.props.messages)) {
       const lines = b.props.messages;
-      if (!Array.isArray(lines)) continue;
       for (const l of lines) {
         const text = typeof l === 'string' ? l : (l as { text?: unknown } | null)?.text;
         if (typeof text === 'string') add(text, false);

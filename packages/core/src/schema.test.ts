@@ -20,12 +20,12 @@ describe('sample novel', () => {
     if (!chapter.ok) return;
     expect(chapter.value.blocks).toHaveLength(12);
     const kinds = new Set(chapter.value.blocks.map((b) => b.kind));
-    expect(kinds).toEqual(new Set(['prose', 'dialogue', 'scene-break', 'module']));
+    expect(kinds).toEqual(new Set(['prose', 'dialogue', 'scene-break', 'cue']));
   });
 });
 
 describe('malformed payloads', () => {
-  const chapter = (blocks: unknown[]): unknown => ({
+  const chapter = (blocks: unknown[]): Record<string, unknown> => ({
     id: 'ch01',
     seasonId: 's01',
     title: 'T',
@@ -51,9 +51,24 @@ describe('malformed payloads', () => {
     if (!r.ok) expect(r.errors.join()).toMatch(/unique/);
   });
 
-  it('rejects module blocks without a version', () => {
+  it('accepts empty prose runs and optional scene-break/chapter atmosphere metadata', () => {
+    const r = parseChapterDocument({
+      ...chapter([
+        { id, kind: 'prose', text: '' },
+        {
+          id: '01M7WD7TG1R63M5MJ69NG6995F',
+          kind: 'scene-break',
+          atmosphere: { audioPreset: 'rain-tin', particlePreset: 'dust', lightingPreset: 'dusk' },
+        },
+      ]),
+      atmosphere: { audioPreset: 'harbour' },
+    });
+    expect(r.ok).toBe(true);
+  });
+
+  it('rejects cue blocks without a version', () => {
     const r = parseChapterDocument(
-      chapter([{ id, kind: 'module', moduleId: 'bl-dice-3d', props: {} }]),
+      chapter([{ id, kind: 'cue', blueprintId: 'dice-throw-3d', props: {} }]),
     );
     expect(r.ok).toBe(false);
   });
@@ -64,12 +79,12 @@ describe('malformed payloads', () => {
       id: 'x',
       title: 'X',
       author: 'A',
-      sectionLabel: 'Season',
+      sectionLabel: 'Part',
       theme: {},
-      enabledModules: [],
       seasons: ['s01'],
     };
     expect(parseNovelManifest(base).ok).toBe(true);
+    expect(parseNovelManifest({ ...base, sectionLabel: 'Season' }).ok).toBe(false);
     expect(parseNovelManifest({ ...base, sectionLabel: 'Folder' }).ok).toBe(false);
     expect(parseNovelManifest({ ...base, schemaVersion: 2 }).ok).toBe(false);
     expect(parseNovelManifest({ ...base, theme: { color: 'red' } }).ok).toBe(false);

@@ -2,7 +2,7 @@ import { isUlid, type Block, type ChapterDocument } from '@kn/core';
 import { describe, expect, it } from 'vitest';
 import {
   createBlock,
-  createModuleBlock,
+  createCueBlock,
   insertBlock,
   moveBlock,
   removeBlock,
@@ -28,7 +28,7 @@ describe('createBlock', () => {
       expect(b.kind).toBe(kind);
     }
     expect(createBlock('dialogue')).toMatchObject({ speaker: '', text: '' });
-    expect(isUlid(createModuleBlock('m', 1, { a: 1 }).id)).toBe(true);
+    expect(isUlid(createCueBlock('m', 1, { a: 1 }).id)).toBe(true);
   });
 });
 

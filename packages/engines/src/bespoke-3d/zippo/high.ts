@@ -5,19 +5,17 @@
 import type { EngineRuntimeContext } from '@kn/core/gimmicks';
 import {
   AdditiveBlending,
-  AmbientLight,
   CanvasTexture,
   DirectionalLight,
   Group,
+  HemisphereLight,
   Mesh,
   MeshStandardMaterial,
-  PMREMGenerator,
   PointLight,
   SRGBColorSpace,
   Sprite,
   SpriteMaterial,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { acquireStage } from '../../shared/webgl-stage.ts';
 import { roundedCube } from '../dice/dice-mesh.ts';
 import { playClack, playIgnite } from '../sfx.ts';
@@ -41,18 +39,12 @@ const smooth = (k: number): number => {
 
 export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Running {
   const lease = acquireStage();
-  const pmrem = new PMREMGenerator(lease.renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.08);
-  room.dispose();
-  pmrem.dispose();
   const f = FINISH[o.finish];
+  // Direct Hemisphere + Directional lighting (zero PMREMGenerator / RoomEnvironment).
   const metal = new MeshStandardMaterial({
     color: f.color,
-    metalness: 1,
+    metalness: 0.65,
     roughness: f.roughness,
-    envMap: env.texture,
-    envMapIntensity: 1.1,
     transparent: true,
   });
   const dark = new MeshStandardMaterial({ color: 0x2a241b, metalness: 0.8, roughness: 0.55 });
@@ -88,9 +80,12 @@ export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Runni
   flame.visible = false;
   const glow = new PointLight(0xffa040, 0, 4);
   glow.position.set(0, 1.4, 0.8);
-  const key = new DirectionalLight(0xffffff, 1.2);
+  const hemi = new HemisphereLight(0xfff4df, 0x2a241b, 1.05);
+  const key = new DirectionalLight(0xffffff, 1.45);
   key.position.set(-4, 6, 8);
-  rig.add(body, chimney, hinge, flame, glow, key, key.target, new AmbientLight(0xffffff, 0.3));
+  const rim = new DirectionalLight(0xffd296, 0.65);
+  rim.position.set(5, -3, 6);
+  rig.add(body, chimney, hinge, flame, glow, hemi, key, key.target, rim, rim.target);
   const b = lease.bounds();
   const y0 = -b.halfHeight * 0.3;
   rig.position.set(0, y0, 1.4);
@@ -113,7 +108,6 @@ export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Runni
     for (const m of [metal, dark, flameMat]) m.dispose();
     geo.dispose();
     flameTex.dispose();
-    env.dispose();
     lease.release();
     finish();
   };

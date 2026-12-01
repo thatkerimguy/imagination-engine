@@ -2,10 +2,8 @@ import type { Block } from '@kn/core';
 import { useCallback, useState } from 'react';
 import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import { buildCueBlock } from '../gimmicks/cue.ts';
-import type { WriterModule } from '../modules/registry.ts';
 import {
   createBlock,
-  createModuleBlock,
   insertBlock,
   moveBlock,
   removeBlock,
@@ -42,18 +40,7 @@ export function useEditorActions(update: ChapterDraft['update']) {
     [add],
   );
 
-  const pickModule = useCallback(
-    (module: WriterModule) => {
-      const afterId = pickerAfter?.afterId ?? null;
-      setPickerAfter(null);
-      const block = createModuleBlock(module.meta.id, module.meta.version, module.schema.defaults);
-      add(block, afterId);
-      setSheetId(block.id);
-    },
-    [add, pickerAfter],
-  );
-
-  /** Inserts a v2 cue from the Catalog and opens its form. */
+  /** Inserts a cue from the Catalog and opens its form. */
   const pickBlueprint = useCallback(
     (bp: GimmickBlueprint) => {
       const afterId = pickerAfter?.afterId ?? null;
@@ -89,7 +76,6 @@ export function useEditorActions(update: ChapterDraft['update']) {
     openSheet: setSheetId,
     closePicker: () => setPickerAfter(null),
     pick,
-    pickModule,
     pickBlueprint,
     remove,
     /** Text edits coalesce in undo history (800 ms, same block); other changes are boundaries. */

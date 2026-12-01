@@ -7,17 +7,16 @@ import { EPUB_MIME, buildEpub } from './epub.ts';
 import { textOf, unzipFiles } from './zip.ts';
 
 const id = (n: number): string => `01HZZZZZZZZZZZZZZZZZZZZZ${String(n).padStart(2, '0')}`;
-const mod = (n: number, moduleId: string, props: Record<string, unknown> = {}): Block => ({
-  id: id(n),
-  kind: 'module',
-  moduleId,
-  moduleVersion: 1,
-  props,
-});
-/** A v2 cue: rendered through its blueprint's `epubXhtml` export template. */
+/** A cue: rendered through its blueprint's `epubXhtml` export template. */
 const cue = (n: number, blueprintId: string, props: Record<string, unknown> = {}): Block => {
   const bp = starterBlueprint(blueprintId)!;
-  return mod(n, bp.engine, { blueprintId, ...bp.defaultProps, ...props });
+  return {
+    id: id(n),
+    kind: 'cue',
+    blueprintId,
+    version: 1,
+    props: { ...bp.defaultProps, ...props },
+  };
 };
 
 const blocks: Block[] = [
@@ -34,7 +33,7 @@ const blocks: Block[] = [
   cue(7, 'gaslight-rewrite'),
   cue(8, 'system-notification', { title: 'Tom & <b>Jerry</b>' }),
   cue(9, 'brass-lighter-3d'),
-  mod(10, 'core-ambient-bed'),
+  cue(10, 'rain-on-tin'),
 ];
 
 const book: CompiledBook = {

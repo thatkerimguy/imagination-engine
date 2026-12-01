@@ -41,13 +41,13 @@ export function fieldErrors(bp: Bp, values: FormValues): FieldErrors {
 
 export const errorCount = (errors: FieldErrors): number => Object.keys(errors).length;
 
-/** `{ blueprintId, ...props }` when every field is valid, else null. */
+/** Validated field props when every field is valid, else null. */
 export function toCueProps(
-  bp: Pick<GimmickBlueprint, 'id' | 'fields' | 'defaultProps'>,
+  bp: Pick<GimmickBlueprint, 'fields' | 'defaultProps'>,
   values: FormValues,
 ): Record<string, BlueprintPropValue> | null {
   const r = resolveBlueprintProps(bp, values);
-  return r.ok ? { blueprintId: bp.id, ...r.props } : null;
+  return r.ok ? { ...r.props } : null;
 }
 
 /** Sets one value; an emptied optional field is removed instead of stored as ''. */

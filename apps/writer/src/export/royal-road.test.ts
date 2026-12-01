@@ -1,27 +1,20 @@
 // Royal Road exporter: fragment shape, escaping, blueprint export templates, cue fallbacks.
 import { readFileSync } from 'node:fs';
-import type { Block, ModuleBlock } from '@kn/core';
+import type { Block, CueBlock } from '@kn/core';
 import { describe, expect, it } from 'vitest';
 import { STARTER_BLUEPRINT_LIST, starterBlueprint } from '@kn/engines/blueprints';
 import { DEFAULT_EXPORT_OPTIONS, type CompiledBook, type ExportOptions } from './book-model.ts';
 import { buildRoyalRoadHtml } from './royal-road.ts';
 
 const ID = '01HZZZZZZZZZZZZZZZZZZZZZZZ';
-const legacy = (moduleId: string, props: Record<string, unknown> = {}): ModuleBlock => ({
-  id: ID,
-  kind: 'module',
-  moduleId,
-  moduleVersion: 1,
-  props,
-});
-const cue = (blueprintId: string, props: Record<string, unknown> = {}): ModuleBlock => {
+const cue = (blueprintId: string, props: Record<string, unknown> = {}): CueBlock => {
   const bp = starterBlueprint(blueprintId)!;
   return {
     id: ID,
-    kind: 'module',
-    moduleId: bp.engine,
-    moduleVersion: 1,
-    props: { blueprintId, ...bp.defaultProps, ...props },
+    kind: 'cue',
+    blueprintId,
+    version: 1,
+    props: { ...bp.defaultProps, ...props },
   };
 };
 
@@ -96,16 +89,12 @@ describe('buildRoyalRoadHtml', () => {
     }
   });
 
-  it('summary mode prints one italic line; omit prints nothing; pre-v2 blocks fall back', () => {
+  it('summary mode prints one italic line; omit prints nothing', () => {
     const c = cue('gaslight-rewrite');
     const summary = buildRoyalRoadHtml(book([c]), opts({ gimmickMode: 'summary' }));
     expect(summary).toMatch(/<p><em>\[Gaslight Rewrite: .+\]<\/em><\/p>/);
-    const omitted = buildRoyalRoadHtml(
-      book([c, legacy('litrpg-system-box')]),
-      opts({ gimmickMode: 'omit' }),
-    );
+    const omitted = buildRoyalRoadHtml(book([c]), opts({ gimmickMode: 'omit' }));
     expect(omitted).not.toContain('<blockquote');
     expect(omitted).not.toContain('<em>');
-    expect(buildRoyalRoadHtml(book([legacy('litrpg-system-box')]), opts())).toContain('<p><em>');
   });
 });

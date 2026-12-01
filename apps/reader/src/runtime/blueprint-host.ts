@@ -64,7 +64,7 @@ export class BlueprintHost implements BlockHost {
     try {
       await this.instance?.trigger();
     } catch (err) {
-      console.warn(`[${this.req.moduleId}] trigger failed`, err);
+      console.warn(`[${this.req.blueprintId}] trigger failed`, err);
     }
   }
 
@@ -74,7 +74,7 @@ export class BlueprintHost implements BlockHost {
     try {
       this.instance?.destroy();
     } catch (err) {
-      console.warn(`[${this.req.moduleId}] destroy failed`, err);
+      console.warn(`[${this.req.blueprintId}] destroy failed`, err);
     }
     this.runtime?.dispose();
     this.instance = null;

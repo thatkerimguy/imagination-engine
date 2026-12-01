@@ -12,11 +12,10 @@
     },
     {
       "id": "01M7WD7TG1R63M5MJ69NG6995F",
-      "kind": "module",
-      "moduleId": "audio-bed",
-      "moduleVersion": 1,
+      "kind": "cue",
+      "blueprintId": "rain-on-tin",
+      "version": 1,
       "props": {
-        "blueprintId": "rain-on-tin",
         "scene": "rain-tin",
         "label": "Rain",
         "volume": 0.55,
@@ -31,11 +30,10 @@
     },
     {
       "id": "01M7WD7TG3C1Z266E87HFD27KR",
-      "kind": "module",
-      "moduleId": "chat-thread",
-      "moduleVersion": 1,
+      "kind": "cue",
+      "blueprintId": "cyberbrain-link",
+      "version": 1,
       "props": {
-        "blueprintId": "cyberbrain-link",
         "channel": "KESTREL-9",
         "encryption": "aes-q",
         "lineDelay": 1.4,
@@ -68,11 +66,10 @@
     },
     {
       "id": "01M7WD7TG54FMBWYMZM8XKD1V7",
-      "kind": "module",
-      "moduleId": "bespoke-3d",
-      "moduleVersion": 1,
+      "kind": "cue",
+      "blueprintId": "dice-throw-3d",
+      "version": 1,
       "props": {
-        "blueprintId": "dice-throw-3d",
         "spectacle": "dice-throw",
         "count": 2,
         "values": [
@@ -96,11 +93,10 @@
     },
     {
       "id": "01M7WD7TG7F2A4E8JSNGC9BMN2",
-      "kind": "module",
-      "moduleId": "audio-bed",
-      "moduleVersion": 1,
+      "kind": "cue",
+      "blueprintId": "barroom-hum",
+      "version": 1,
       "props": {
-        "blueprintId": "barroom-hum",
         "scene": "barroom-hum",
         "label": "Barroom",
         "volume": 0.5,
@@ -123,11 +119,10 @@
     },
     {
       "id": "01M7WD7TGAR4E536V2J9GYDN9K",
-      "kind": "module",
-      "moduleId": "bespoke-3d",
-      "moduleVersion": 1,
+      "kind": "cue",
+      "blueprintId": "dice-throw-3d",
+      "version": 1,
       "props": {
-        "blueprintId": "dice-throw-3d",
         "spectacle": "dice-throw",
         "count": 2,
         "values": [

@@ -13,11 +13,7 @@ export type BlueprintResolver = (id: string) => GimmickBlueprint | undefined;
 export const starterResolver: BlueprintResolver = (id) => starterBlueprint(id) ?? undefined;
 
 export const cueBlueprintIds = (blocks: readonly Block[]): string[] => [
-  ...new Set(
-    blocks.flatMap((b) =>
-      b.kind === 'module' && typeof b.props.blueprintId === 'string' ? [b.props.blueprintId] : [],
-    ),
-  ),
+  ...new Set(blocks.flatMap((b) => (b.kind === 'cue' ? [b.blueprintId] : []))),
 ];
 
 export interface ResolverOptions {

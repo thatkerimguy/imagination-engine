@@ -41,6 +41,10 @@ scripts/gimmick-factory/drafts/
 
 # Local visual atlas output (attached to handoffs, never committed).
 debug-audit/
+# Gen 2 handoff packet output (never committed).
+handoff-out/
+# Machine-only Antigravity plugins (never committed).
+.agents/plugins/
 # Never commit private keys.
 *.key
 *.pem

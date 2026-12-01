@@ -3,7 +3,7 @@
 // full Zod validator (validate.ts) runs at authoring time; this is the cheap runtime gate.
 import { checkProps } from './props.ts';
 import { securityIssues } from './security.ts';
-import { isEngineId, type GimmickBlueprint } from './types.ts';
+import { BLUEPRINT_LAYERS, isEngineId, type GimmickBlueprint } from './types.ts';
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -21,6 +21,11 @@ export function guardBlueprint(raw: unknown): GuardResult {
   need(typeof raw.version === 'number' && raw.version >= 1, 'version: expected a positive int');
   need(isEngineId(raw.engine), 'engine: unknown engine');
   need(isStr(raw.name) && raw.name.length > 0, 'name: required');
+  if (raw.layer !== undefined)
+    need(
+      typeof raw.layer === 'string' && (BLUEPRINT_LAYERS as readonly string[]).includes(raw.layer),
+      'layer: expected object|scene',
+    );
   need(Array.isArray(raw.fields) && raw.fields.every(isObj), 'fields: expected a list');
   need(isObj(raw.defaultProps), 'defaultProps: expected an object');
   need(isObj(raw.visual) && isStr(raw.visual.layout), 'visual.layout: required');

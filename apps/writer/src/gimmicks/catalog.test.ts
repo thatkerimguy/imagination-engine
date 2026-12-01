@@ -5,7 +5,7 @@ import { createMemoryDatabase } from '../db/memory-driver.ts';
 import { searchQuery } from './catalog-model.ts';
 import { ensureCatalogSeeded, seedCatalog, SEED_KEY } from './catalog-seed.ts';
 import { seedStamp } from './catalog-seed-install.ts';
-import { buildCueBlock, cueFieldProps, cueSummary, isV2Cue, starterCueBlueprint } from './cue.ts';
+import { buildCueBlock, cueSummary, starterCueBlueprint } from './cue.ts';
 
 describe('catalog seed', () => {
   it('seeds the 100 bundled signed blueprints once, reseeds when the stamp changes', async () => {
@@ -63,17 +63,14 @@ describe('catalog model', () => {
 
 describe('cue helpers', () => {
   const bp = STARTER_BLUEPRINT_LIST[0]!;
-  it('builds the shared v2 cue block shape', () => {
+  it('builds the v1.0 cue block shape', () => {
     const b = buildCueBlock(bp);
-    expect(b).toMatchObject({ kind: 'module', moduleId: bp.engine, moduleVersion: bp.version });
-    expect(b.props.blueprintId).toBe(bp.id);
-    expect(isV2Cue(b.props)).toBe(true);
-    expect(isV2Cue({ foo: 1 })).toBe(false);
-    expect(cueFieldProps(b.props)).toEqual(bp.defaultProps);
-    expect(starterCueBlueprint(b.props)).toBe(starterBlueprint(bp.id));
+    expect(b).toMatchObject({ kind: 'cue', blueprintId: bp.id, version: bp.version });
+    expect(b.props).toEqual(bp.defaultProps);
+    expect(starterCueBlueprint(b.blueprintId)).toBe(starterBlueprint(bp.id));
   });
   it('summarises with defaults, even for broken props', () => {
     expect(cueSummary(bp, buildCueBlock(bp).props).length).toBeGreaterThan(0);
-    expect(cueSummary(bp, { blueprintId: bp.id, junk: 1 }).length).toBeGreaterThan(0);
+    expect(cueSummary(bp, { junk: 1 }).length).toBeGreaterThan(0);
   });
 });

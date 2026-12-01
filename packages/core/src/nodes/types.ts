@@ -14,24 +14,17 @@ export const NODE_KINDS = [
 ] as const;
 export type NodeKind = (typeof NODE_KINDS)[number];
 
-/** `prose`: clean distraction-free books. `interactive`: kinetic fiction (gimmicks on show). */
-export const WORKSPACE_MODES = ['prose', 'interactive'] as const;
-export type WorkspaceMode = (typeof WORKSPACE_MODES)[number];
-export const DEFAULT_WORKSPACE_MODE: WorkspaceMode = 'prose';
-
 export interface NodeRecord {
   id: string;
   kind: NodeKind;
   /** Direct parent (`null` = a root: a book, or a top-level notes item). */
   parentId: string | null;
-  /** Owning book (`null` for books themselves and the notes workspace). */
+  /** Owning book (`null` for books themselves and General notes). */
   bookId: string | null;
   title: string;
   subtitle: string | null;
   /** Order among siblings (ascending). Kept while trashed, so restore lands in place. */
   position: number;
-  /** Books only; `null` elsewhere. */
-  workspaceMode: WorkspaceMode | null;
   coverAssetId: string | null;
   locked: boolean;
   /** ISO-8601 UTC instant the node was moved to Trash (`null` = active). */
@@ -39,7 +32,7 @@ export interface NodeRecord {
   wordCount: number;
   createdAt: string;
   updatedAt: string;
-  /** Kind-specific extras as JSON (e.g. a book's author, theme and enabled modules). */
+  /** Kind-specific extras as JSON (e.g. a book's author, theme and visualDna). */
   metaJson: string | null;
 }
 

@@ -73,10 +73,8 @@ function Body(p: BlockViewProps): ReactNode {
           onSelect={select}
         />
       );
-    case 'module':
-      return (
-        <GimmickPill block={block} onOpen={() => p.onOpenGimmick(block.id)} onDelete={p.onDelete} />
-      );
+    case 'cue':
+      return <GimmickPill block={block} onOpen={() => p.onOpenGimmick(block.id)} />;
   }
 }
 
@@ -90,11 +88,11 @@ function BlockViewImpl(p: BlockViewProps): ReactNode {
       testID={`block-${block.id}`}
       style={styles.block}
     >
-      {p.selected && block.kind !== 'module' ? (
+      {p.selected && block.kind !== 'cue' ? (
         <View style={[styles.rail, { backgroundColor: rail }]} pointerEvents="none" />
       ) : null}
       <Body {...p} />
-      {block.beatStop && !p.selected && block.kind !== 'module' ? (
+      {block.beatStop && !p.selected && block.kind !== 'cue' ? (
         <View style={styles.hint}>
           <Glyph name="pause" size={11} color="inkMuted" />
           <Txt variant="caption" color="inkMuted">

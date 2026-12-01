@@ -68,6 +68,12 @@ interface FieldBase {
   optional?: boolean;
 }
 
+export const BLUEPRINT_LAYERS = ['object', 'scene'] as const;
+export type BlueprintLayer = (typeof BLUEPRINT_LAYERS)[number];
+const SCENE_ENGINES: ReadonlySet<EngineId> = new Set(['audio-bed', 'particle-field', 'screen-fx']);
+export const blueprintLayer = (bp: Pick<GimmickBlueprint, 'engine' | 'layer'>): BlueprintLayer =>
+  bp.layer ?? (SCENE_ENGINES.has(bp.engine) ? 'scene' : 'object');
+
 /** One column of a `records` field (object arrays such as chat messages or meter items). */
 export interface RecordColumn {
   key: string;
@@ -75,6 +81,7 @@ export interface RecordColumn {
   type: 'text' | 'number' | 'select';
   options?: SelectOption[];
   optional?: boolean;
+  multiline?: boolean;
 }
 
 export type BlueprintFieldSpec =
@@ -128,6 +135,8 @@ export interface GimmickBlueprint {
   name: string;
   tagline: string;
   tier: 'free' | 'pro';
+  /** Layer 1 in-flow object vs Layer 2 scene atmosphere (defaults via `blueprintLayer`). */
+  layer?: BlueprintLayer;
   // Author form contract
   fields: BlueprintFieldSpec[];
   defaultProps: BlueprintProps;

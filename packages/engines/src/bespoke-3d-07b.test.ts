@@ -63,13 +63,17 @@ const tick = async (t: TestContext, ms: number): Promise<void> => {
 };
 
 describe('bespoke-3d first-frame watchdog', () => {
-  it('lands the settled vector faces when no WebGL frame arrives in time', async () => {
+  it('renders resting inline SVG faces from Frame 0 and marks data-settled=true on land', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { t, inst, root } = mountDice();
+    // Frame 0: resting SVG plaque is populated before trigger/settle.
+    expect(root.dataset.state).toBe('resting');
+    expect(root.querySelectorAll('.kn-e-bespoke-3d__faces svg')).toHaveLength(2);
     void inst.trigger?.();
     await tick(t, WATCHDOG_MS + 50);
     expect(h.stops).toBe(1);
     expect(root.dataset.state).toBe('done');
+    expect(root.dataset.settled).toBe('true');
     expect(root.querySelectorAll('.kn-e-bespoke-3d__faces svg')).toHaveLength(2);
     expect(root.querySelector('.kn-e-bespoke-3d__result')?.textContent).toContain('[6, 6]');
     expect(warn.mock.calls.some((c) => String(c[0]).includes('no WebGL frame'))).toBe(true);

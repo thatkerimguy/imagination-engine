@@ -9,7 +9,6 @@ import {
   type NodeRecord,
   type NovelManifest,
   type SeasonManifest,
-  type WorkspaceMode,
 } from '@kn/core';
 import { stripInlineMarkup } from '../editor/inline-markup.ts';
 import { chapterWords } from './word-count.ts';
@@ -17,12 +16,9 @@ import { chapterWords } from './word-count.ts';
 export const iso = (ms: number): string => new Date(ms).toISOString();
 export const ms = (isoString: string): number => Date.parse(isoString) || 0;
 
-type BookMeta = Pick<
-  NovelManifest,
-  'author' | 'sectionLabel' | 'theme' | 'enabledModules' | 'visualDna'
->;
+type BookMeta = Pick<NovelManifest, 'author' | 'sectionLabel' | 'theme' | 'visualDna'>;
 type SeasonMeta = Pick<SeasonManifest, 'accentColor'>;
-type ChapterMeta = Pick<ChapterDocument, 'status'>;
+type ChapterMeta = Pick<ChapterDocument, 'status' | 'atmosphere'>;
 
 function parseMeta<T extends object>(json: string | null): Partial<T> {
   try {
@@ -35,7 +31,6 @@ function parseMeta<T extends object>(json: string | null): Partial<T> {
 
 const base = (now: string, existing: NodeRecord | null) => ({
   subtitle: null,
-  workspaceMode: null,
   coverAssetId: existing?.coverAssetId ?? null,
   locked: existing?.locked ?? false,
   deletedAt: existing?.deletedAt ?? null,
@@ -48,13 +43,11 @@ export function bookNode(
   n: NovelManifest,
   existing: NodeRecord | null,
   now: string,
-  mode?: WorkspaceMode,
 ): NodeRecord {
   const meta: BookMeta = {
     author: n.author,
     sectionLabel: n.sectionLabel,
     theme: n.theme,
-    enabledModules: n.enabledModules,
     ...(n.visualDna !== undefined ? { visualDna: n.visualDna } : {}),
   };
   return {
@@ -66,7 +59,6 @@ export function bookNode(
     title: n.title,
     subtitle: n.subtitle ?? null,
     position: existing?.position ?? 0,
-    workspaceMode: mode ?? existing?.workspaceMode ?? 'prose',
     metaJson: JSON.stringify(meta),
   };
 }
@@ -79,9 +71,8 @@ export function toManifest(node: NodeRecord, seasonIds: string[]): NovelManifest
     title: node.title,
     ...(node.subtitle ? { subtitle: node.subtitle } : {}),
     author: m.author ?? '',
-    sectionLabel: m.sectionLabel ?? 'Season',
+    sectionLabel: m.sectionLabel ?? 'Part',
     theme: m.theme ?? {},
-    enabledModules: m.enabledModules ?? [],
     ...(m.visualDna !== undefined ? { visualDna: m.visualDna } : {}),
     seasons: seasonIds,
   };
@@ -130,7 +121,10 @@ export function chapterNode(
   position: number,
   now: string,
 ): { node: NodeRecord; body: NodeBodyRecord } {
-  const meta: ChapterMeta = { status: c.status };
+  const meta: ChapterMeta = {
+    status: c.status,
+    ...(c.atmosphere ? { atmosphere: c.atmosphere } : {}),
+  };
   const node: NodeRecord = {
     ...base(now, existing),
     id: c.id,
@@ -167,6 +161,7 @@ export function toChapter(node: NodeRecord, body: NodeBodyRecord | null): Chapte
     seasonId: node.parentId ?? '',
     title: node.title,
     status: m.status ?? 'draft',
+    ...(m.atmosphere ? { atmosphere: m.atmosphere } : {}),
     blocks: parseBlocks(body),
   };
 }

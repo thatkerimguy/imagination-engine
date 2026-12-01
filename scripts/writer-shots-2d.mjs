@@ -1,7 +1,7 @@
 // Directive 02D shot pack + gates: offline live preview (no server), collapsible toolbar halves,
 // App Settings (preview mode + haptics) and the Book Compiler .knbook tile. Called from
 // writer-shots.mjs.
-import { composite } from './writer-shots-workspace.mjs';
+import { composite } from './lib/composite.mjs';
 
 /** Runs right after the live preview has rendered the unsaved draft in the srcdoc iframe. */
 export async function offlinePreviewShot(page, ctx) {
@@ -52,10 +52,8 @@ export async function settingsAndCompilerShots(page, { WRITER, tid, shotsAt, ok,
   await tid('settings-preview-mode').waitFor({ timeout: 15000 });
   await tid('settings-preview-mode').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
-  await composite(page, shotsAt, '04-settings-offline-and-haptics', [
-    root,
-    await page.screenshot(),
-  ]);
+  if (shotsAt)
+    await composite(page, [root, await page.screenshot()], `${shotsAt}/04-settings-offline-and-haptics.png`);
   ok(
     'Settings shows Haptics + Test vibration; Web Publishing & API hosts the Live preview selector',
   );

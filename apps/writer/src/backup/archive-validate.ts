@@ -7,7 +7,6 @@ import {
   MEDIA_KINDS,
   NODE_KINDS,
   parseChapterDocument,
-  WORKSPACE_MODES,
   type NodeRecord,
 } from '@kn/core';
 import type { DatabaseTables } from '../db/port.ts';
@@ -26,7 +25,6 @@ const SHAPES = {
     title: 's',
     subtitle: 's?',
     position: 'n',
-    workspaceMode: 's?',
     coverAssetId: 's?',
     locked: 'b',
     deletedAt: 's?',
@@ -134,11 +132,6 @@ function checkNodes(t: DatabaseTables): void {
   );
   for (const n of t.nodes) {
     if (!(NODE_KINDS as readonly string[]).includes(n.kind)) fail(`Unknown node kind "${n.kind}".`);
-    if (
-      n.workspaceMode !== null &&
-      !(WORKSPACE_MODES as readonly string[]).includes(n.workspaceMode)
-    )
-      fail(`Node "${n.id}" has an unknown workspace mode.`);
     if (n.metaJson !== null && !validJson(n.metaJson)) fail(`Node "${n.id}" has corrupted meta.`);
   }
   checkTree(t.nodes);

@@ -11,9 +11,17 @@ const cssColor = z.string().check(z.regex(/^#[0-9a-fA-F]{6}$/, 'Expected #rrggbb
 const cssToken = z.string().check(z.regex(/^--[a-z0-9-]+$/, 'Expected a CSS custom property'));
 const beatStop = z.optional(z.boolean());
 
-export const sectionLabels = ['Season', 'Volume', 'Arc'] as const;
+export const sectionLabels = ['Part', 'Volume', 'Arc'] as const;
 export const chapterStatuses = ['draft', 'unlisted', 'published'] as const;
 export const proseStyles = ['body', 'whisper', 'emphasis'] as const;
+
+const presetId = z.string().check(z.minLength(1), z.maxLength(64));
+
+export const atmosphereMetaSchema = z.object({
+  audioPreset: z.optional(presetId),
+  particlePreset: z.optional(presetId),
+  lightingPreset: z.optional(presetId),
+});
 
 export const novelManifestSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -24,9 +32,8 @@ export const novelManifestSchema = z.object({
   sectionLabel: z.enum(sectionLabels),
   /** CSS custom-property overrides applied to the reading root, e.g. `{"--accent": "#c43"}`. */
   theme: z.record(cssToken, z.string().check(z.maxLength(120))),
-  enabledModules: z.array(slug),
   seasons: z.array(slug).check(z.minLength(1)),
-  /** Book Visual DNA (OVERHAUL-03); checked by `@kn/core/dna` parseVisualDna. */
+  /** Book Visual DNA; checked by `@kn/core/dna` parseVisualDna. */
   visualDna: z.optional(z.unknown()),
 });
 
@@ -41,7 +48,7 @@ export const seasonManifestSchema = z.object({
 export const proseBlockSchema = z.object({
   id: ulidId,
   kind: z.literal('prose'),
-  text: nonEmpty,
+  text: z.string(),
   style: z.optional(z.enum(proseStyles)),
   beatStop,
 });
@@ -60,14 +67,15 @@ export const sceneBreakBlockSchema = z.object({
   kind: z.literal('scene-break'),
   label: z.optional(z.string()),
   timestamp: z.optional(z.string()),
+  atmosphere: z.optional(atmosphereMetaSchema),
   beatStop,
 });
 
-export const moduleBlockSchema = z.object({
+export const cueBlockSchema = z.object({
   id: ulidId,
-  kind: z.literal('module'),
-  moduleId: slug,
-  moduleVersion: z.number().check(z.int(), z.positive()),
+  kind: z.literal('cue'),
+  blueprintId: slug,
+  version: z.number().check(z.int(), z.positive()),
   props: z.record(z.string(), z.unknown()),
   beatStop,
 });
@@ -76,7 +84,7 @@ export const blockSchema = z.discriminatedUnion('kind', [
   proseBlockSchema,
   dialogueBlockSchema,
   sceneBreakBlockSchema,
-  moduleBlockSchema,
+  cueBlockSchema,
 ]);
 
 export const chapterDocumentSchema = z
@@ -86,6 +94,8 @@ export const chapterDocumentSchema = z
     title: nonEmpty,
     status: z.enum(chapterStatuses),
     blocks: z.array(blockSchema),
+    /** Optional chapter-opening atmosphere presets (Layer 2 Scene Breaks). */
+    atmosphere: z.optional(atmosphereMetaSchema),
     /** Per-chapter DNA override and inline v2 blueprints (checked by guardBlueprint). */
     visualDna: z.optional(z.unknown()),
     blueprints: z.optional(z.record(z.string(), z.unknown())),
@@ -97,12 +107,13 @@ export const chapterDocumentSchema = z
     ),
   );
 
+export type AtmosphereMeta = z.infer<typeof atmosphereMetaSchema>;
 export type NovelManifest = z.infer<typeof novelManifestSchema>;
 export type SeasonManifest = z.infer<typeof seasonManifestSchema>;
 export type ProseBlock = z.infer<typeof proseBlockSchema>;
 export type DialogueBlock = z.infer<typeof dialogueBlockSchema>;
 export type SceneBreakBlock = z.infer<typeof sceneBreakBlockSchema>;
-export type ModuleBlock = z.infer<typeof moduleBlockSchema>;
+export type CueBlock = z.infer<typeof cueBlockSchema>;
 export type Block = z.infer<typeof blockSchema>;
 export type ChapterDocument = z.infer<typeof chapterDocumentSchema>;
 export type SectionLabel = NovelManifest['sectionLabel'];

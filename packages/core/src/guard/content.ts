@@ -4,6 +4,7 @@
 // (`visualDna`, `blueprints`) pass through raw and are checked by their own guards.
 import { isUlid } from '../ids.ts';
 import type {
+  AtmosphereMeta,
   Block,
   ChapterDocument,
   NovelManifest,
@@ -24,11 +25,12 @@ class Check {
     this.errors.push(`${path || '(root)'}: ${msg}`);
     return undefined;
   }
-  str(k: string, p: string, opt = false, re?: RegExp, minLen = 0): string | undefined {
+  str(k: string, p: string, opt = false, re?: RegExp, minLen = 0, maxLen?: number): string | undefined {
     const v = this.o[k];
     if (v === undefined && opt) return undefined;
     if (typeof v !== 'string') return this.bad(p + k, 'Expected string');
     if (v.length < minLen) return this.bad(p + k, 'Too small');
+    if (maxLen !== undefined && v.length > maxLen) return this.bad(p + k, 'Too big');
     if (re && !re.test(v)) return this.bad(p + k, 'Invalid format');
     return v;
   }
@@ -58,6 +60,22 @@ class Check {
 const defined = <T extends Obj>(o: T): T =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
 
+function checkAtmosphere(raw: unknown, p: string, errors: string[]): AtmosphereMeta | undefined {
+  if (raw === undefined) return undefined;
+  if (!isObj(raw)) {
+    errors.push(`${p.slice(0, -1)}: Expected object`);
+    return undefined;
+  }
+  const c = new Check(raw);
+  const value = defined({
+    audioPreset: c.str('audioPreset', p, true, undefined, 1, 64),
+    particlePreset: c.str('particlePreset', p, true, undefined, 1, 64),
+    lightingPreset: c.str('lightingPreset', p, true, undefined, 1, 64),
+  });
+  errors.push(...c.errors);
+  return value as AtmosphereMeta;
+}
+
 export function checkNovelManifest(raw: unknown): ParseResult<NovelManifest> {
   if (!isObj(raw)) return { ok: false, errors: ['(root): Expected object'] };
   const c = new Check(raw);
@@ -76,9 +94,8 @@ export function checkNovelManifest(raw: unknown): ParseResult<NovelManifest> {
     title: c.str('title', '', false, undefined, 1),
     subtitle: c.str('subtitle', '', true),
     author: c.str('author', '', false, undefined, 1),
-    sectionLabel: c.oneOf('sectionLabel', '', ['Season', 'Volume', 'Arc'] as const),
+    sectionLabel: c.oneOf('sectionLabel', '', ['Part', 'Volume', 'Arc'] as const),
     theme: (isObj(theme) ? theme : {}) as Record<string, string>,
-    enabledModules: c.slugs('enabledModules', ''),
     seasons: c.slugs('seasons', '', 1),
     visualDna: raw.visualDna,
   });
@@ -111,7 +128,7 @@ function checkBlock(raw: unknown, p: string, errors: string[]): Block | null {
   switch (raw.kind) {
     case 'prose':
       block = {
-        text: c.str('text', p, false, undefined, 1),
+        text: c.str('text', p, false, undefined, 0),
         style: c.oneOf('style', p, ['body', 'whisper', 'emphasis'] as const, true),
       };
       break;
@@ -123,14 +140,18 @@ function checkBlock(raw: unknown, p: string, errors: string[]): Block | null {
       };
       break;
     case 'scene-break':
-      block = { label: c.str('label', p, true), timestamp: c.str('timestamp', p, true) };
+      block = {
+        label: c.str('label', p, true),
+        timestamp: c.str('timestamp', p, true),
+        atmosphere: checkAtmosphere(raw.atmosphere, `${p}atmosphere.`, c.errors),
+      };
       break;
-    case 'module': {
-      const v = raw.moduleVersion;
+    case 'cue': {
+      const v = raw.version;
       if (typeof v !== 'number' || !Number.isInteger(v) || v <= 0)
-        c.errors.push(`${p}moduleVersion: Expected positive int`);
+        c.errors.push(`${p}version: Expected positive int`);
       if (!isObj(raw.props)) c.errors.push(`${p}props: Expected record`);
-      block = { moduleId: c.str('moduleId', p, false, SLUG), moduleVersion: v, props: raw.props };
+      block = { blueprintId: c.str('blueprintId', p, false, SLUG), version: v, props: raw.props };
       break;
     }
     default:
@@ -151,12 +172,14 @@ export function checkChapterDocument(raw: unknown): ParseResult<ChapterDocument>
     c.errors.push('(root): Block ids must be unique within a chapter');
   const blueprints = raw.blueprints;
   if (blueprints !== undefined && !isObj(blueprints)) c.errors.push('blueprints: Expected record');
+  const atmosphere = checkAtmosphere(raw.atmosphere, 'atmosphere.', c.errors);
   const value = defined({
     id: c.str('id', '', false, SLUG),
     seasonId: c.str('seasonId', '', false, SLUG),
     title: c.str('title', '', false, undefined, 1),
     status: c.oneOf('status', '', ['draft', 'unlisted', 'published'] as const),
     blocks: blocks.filter((b): b is Block => b !== null),
+    atmosphere,
     visualDna: raw.visualDna,
     blueprints,
   });

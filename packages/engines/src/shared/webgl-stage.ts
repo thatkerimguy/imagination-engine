@@ -5,7 +5,7 @@
 // unmount stop drawing through the runtime context. Only bespoke-3d imports this file (three.js
 // must never reach the initial reader chunk or any other engine chunk).
 import { ACESFilmicToneMapping, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
-import { createStageContext } from './gl-guard.ts';
+import { createStageContext, inAndroidWebView } from './gl-guard.ts';
 
 export interface WorldBounds {
   halfWidth: number;
@@ -69,10 +69,26 @@ function create(): Stage {
   const canvas = document.createElement('canvas');
   canvas.className = 'kn-stage-gl';
   canvas.setAttribute('aria-hidden', 'true');
+  // Mount visible with GPU layer promotion BEFORE creating the WebGL context so Android WebView's
+  // compositor creates a real hardware surface for the overlay canvas.
   canvas.style.cssText =
-    'position:fixed;inset:0;width:100%;height:100%;width:100vw;height:100dvh;pointer-events:none;z-index:40;display:none';
-  const context = createStageContext(canvas); // throws -> caller lands the 2D plaque
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+    'position:fixed;inset:0;width:100%;height:100%;width:100vw;height:100dvh;pointer-events:none;z-index:40;display:block;transform:translate3d(0,0,0);will-change:transform';
+  document.body.append(canvas);
+  const webview = inAndroidWebView(typeof navigator === 'undefined' ? '' : navigator.userAgent);
+  let context: WebGLRenderingContext | WebGL2RenderingContext;
+  try {
+    context = createStageContext(canvas); // throws -> caller lands the 2D plaque
+  } catch (err) {
+    canvas.remove();
+    throw err;
+  }
+  const renderer = new WebGLRenderer({
+    canvas,
+    context,
+    alpha: true,
+    antialias: !webview,
+    preserveDrawingBuffer: webview,
+  });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping; // keeps ivory from clipping to flat white
   const s: Stage = {
@@ -115,7 +131,6 @@ function create(): Stage {
   });
   canvas.addEventListener('webglcontextrestored', () => (s.lost = false));
   window.addEventListener('resize', s.resize);
-  document.body.append(canvas);
   if (typeof ResizeObserver === 'function') {
     s.ro = new ResizeObserver(() => s.resize());
     s.ro.observe(canvas);

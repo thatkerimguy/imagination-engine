@@ -31,9 +31,12 @@ export function createStageContext(
   ua: string = typeof navigator === 'undefined' ? '' : navigator.userAgent,
 ): WebGLRenderingContext | WebGL2RenderingContext {
   const strict = inAndroidWebView(ua);
+  // Android WebView (especially Adreno 6xx) can render blank frames when MSAA + alpha or
+  // non-preserved drawing buffers collide with WebViewFunctor::drawGl compositing.
   const attrs: WebGLContextAttributes = {
     alpha: true,
-    antialias: true,
+    antialias: !strict,
+    preserveDrawingBuffer: strict,
     failIfMajorPerformanceCaveat: strict,
   };
   const gl = canvas.getContext('webgl2', attrs) ?? canvas.getContext('webgl', attrs);

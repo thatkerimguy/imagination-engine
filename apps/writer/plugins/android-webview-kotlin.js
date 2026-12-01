@@ -43,7 +43,10 @@ class KnReaderWebViewManager : SimpleViewManager<WebView>() {
   @SuppressLint("SetJavaScriptEnabled")
   override fun createViewInstance(context: ThemedReactContext): WebView {
     val view = WebView(context)
-    view.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+    // Hardware layer + opaque theater ground: Color.TRANSPARENT breaks WebGL alpha compositing
+    // on Adreno 6xx Android WebView; the reader HTML body paints its own opaque theme background.
+    view.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+    view.setBackgroundColor(android.graphics.Color.rgb(0x11, 0x11, 0x11))
     val assets = WebViewAssetLoader.AssetsPathHandler(context)
     val loader = WebViewAssetLoader.Builder()
       .setDomain(DOMAIN)

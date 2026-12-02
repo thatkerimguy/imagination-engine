@@ -3,24 +3,17 @@
   "seasonId": "s01",
   "title": "Snake Eyes",
   "status": "published",
+  "atmosphere": {
+    "audioPreset": "rain-on-tin"
+  },
   "blocks": [
     {
       "id": "01M7WD7TG0SRH8FFJAF28FHTHC",
       "kind": "scene-break",
       "label": "Pier 9 · The Lantern Room",
-      "timestamp": "02:14 · Rain"
-    },
-    {
-      "id": "01M7WD7TG1R63M5MJ69NG6995F",
-      "kind": "cue",
-      "blueprintId": "rain-on-tin",
-      "version": 1,
-      "props": {
-        "scene": "rain-tin",
-        "label": "Rain",
-        "volume": 0.55,
-        "fadeMs": 4000,
-        "stop": false
+      "timestamp": "02:14 · Rain",
+      "atmosphere": {
+        "audioPreset": "rain-on-tin"
       }
     },
     {
@@ -93,15 +86,10 @@
     },
     {
       "id": "01M7WD7TG7F2A4E8JSNGC9BMN2",
-      "kind": "cue",
-      "blueprintId": "barroom-hum",
-      "version": 1,
-      "props": {
-        "scene": "barroom-hum",
-        "label": "Barroom",
-        "volume": 0.5,
-        "fadeMs": 3000,
-        "stop": false
+      "kind": "scene-break",
+      "label": "The Back Table",
+      "atmosphere": {
+        "audioPreset": "barroom-hum"
       }
     },
     {
@@ -145,113 +133,6 @@
     }
   ],
   "blueprints": {
-    "barroom-hum": {
-      "version": 1,
-      "tier": "free",
-      "id": "barroom-hum",
-      "engine": "audio-bed",
-      "genre": "thriller",
-      "subgenre": "late-bar",
-      "mood": [
-        "smoky",
-        "uneasy"
-      ],
-      "tags": [
-        "bar",
-        "crowd",
-        "murmur",
-        "ambience"
-      ],
-      "name": "Barroom Hum",
-      "tagline": "Low crowd murmur and a warm electric hum.",
-      "fields": [
-        {
-          "key": "scene",
-          "label": "Ambience",
-          "type": "select",
-          "options": [
-            {
-              "value": "rain-tin",
-              "label": "Rain on tin"
-            },
-            {
-              "value": "barroom-hum",
-              "label": "Barroom hum"
-            },
-            {
-              "value": "starship-bridge",
-              "label": "Starship bridge"
-            },
-            {
-              "value": "ocean-surf",
-              "label": "Ocean surf"
-            },
-            {
-              "value": "forest-wind",
-              "label": "Forest wind"
-            },
-            {
-              "value": "vinyl-crackle",
-              "label": "Vinyl crackle"
-            }
-          ]
-        },
-        {
-          "key": "label",
-          "label": "Label",
-          "type": "text"
-        },
-        {
-          "key": "volume",
-          "label": "Volume",
-          "type": "number",
-          "min": 0,
-          "max": 1,
-          "step": 0.05
-        },
-        {
-          "key": "fadeMs",
-          "label": "Crossfade",
-          "type": "number",
-          "min": 500,
-          "max": 12000,
-          "step": 250,
-          "unit": "ms"
-        },
-        {
-          "key": "stop",
-          "label": "Fade out the current ambience instead",
-          "type": "boolean",
-          "optional": true
-        }
-      ],
-      "defaultProps": {
-        "scene": "barroom-hum",
-        "label": "Barroom",
-        "volume": 0.5,
-        "fadeMs": 3500,
-        "stop": false
-      },
-      "sampleProps": {
-        "scene": "vinyl-crackle",
-        "label": "Old record",
-        "volume": 0.4,
-        "fadeMs": 2500
-      },
-      "visual": {
-        "layout": "barroom-hum",
-        "ornament": "minimal",
-        "accentRole": "warning",
-        "borderStyle": "hairline",
-        "motionPreset": "fade"
-      },
-      "exports": {
-        "transcript": "[Ambient sound: {{label}}]",
-        "summary": "Ambient sound: {{label}}",
-        "epubXhtml": "<p class=\"kn-ambient\"><em>[Ambient sound: {{label}}]</em></p>",
-        "royalRoadHtml": "<p><em>[Ambient sound: {{label}}]</em></p>"
-      }
-    },
     "cyberbrain-link": {
       "version": 1,
       "tier": "free",
@@ -585,113 +466,6 @@
         "summary": "🎲 {{count}}× {{material}} dice",
         "epubXhtml": "<aside class=\"kn-dice\" role=\"note\"><p><em>{{caption}}</em></p><p><strong>Dice: {{#each values}}<span>⚀ {{.}}</span> {{/each}}</strong></p></aside>",
         "royalRoadHtml": "<blockquote><p><i>{{caption}}</i></p><p><b>🎲 {{#each values}}[{{.}}] {{/each}}</b></p></blockquote>"
-      }
-    },
-    "rain-on-tin": {
-      "version": 1,
-      "tier": "free",
-      "id": "rain-on-tin",
-      "engine": "audio-bed",
-      "genre": "noir",
-      "subgenre": "rainy-night",
-      "mood": [
-        "moody",
-        "lonely"
-      ],
-      "tags": [
-        "rain",
-        "tin",
-        "ambience",
-        "night"
-      ],
-      "name": "Rain on Tin",
-      "tagline": "A steady rain drumming on a tin roof, generated live.",
-      "fields": [
-        {
-          "key": "scene",
-          "label": "Ambience",
-          "type": "select",
-          "options": [
-            {
-              "value": "rain-tin",
-              "label": "Rain on tin"
-            },
-            {
-              "value": "barroom-hum",
-              "label": "Barroom hum"
-            },
-            {
-              "value": "starship-bridge",
-              "label": "Starship bridge"
-            },
-            {
-              "value": "ocean-surf",
-              "label": "Ocean surf"
-            },
-            {
-              "value": "forest-wind",
-              "label": "Forest wind"
-            },
-            {
-              "value": "vinyl-crackle",
-              "label": "Vinyl crackle"
-            }
-          ]
-        },
-        {
-          "key": "label",
-          "label": "Label",
-          "type": "text"
-        },
-        {
-          "key": "volume",
-          "label": "Volume",
-          "type": "number",
-          "min": 0,
-          "max": 1,
-          "step": 0.05
-        },
-        {
-          "key": "fadeMs",
-          "label": "Crossfade",
-          "type": "number",
-          "min": 500,
-          "max": 12000,
-          "step": 250,
-          "unit": "ms"
-        },
-        {
-          "key": "stop",
-          "label": "Fade out the current ambience instead",
-          "type": "boolean",
-          "optional": true
-        }
-      ],
-      "defaultProps": {
-        "scene": "rain-tin",
-        "label": "Rain",
-        "volume": 0.55,
-        "fadeMs": 4000,
-        "stop": false
-      },
-      "sampleProps": {
-        "scene": "ocean-surf",
-        "label": "Distant surf",
-        "volume": 0.45,
-        "fadeMs": 3000
-      },
-      "visual": {
-        "layout": "rain-tin",
-        "ornament": "minimal",
-        "accentRole": "secondary",
-        "borderStyle": "hairline",
-        "motionPreset": "fade"
-      },
-      "exports": {
-        "transcript": "[Ambient sound: {{label}}]",
-        "summary": "Ambient sound: {{label}}",
-        "epubXhtml": "<p class=\"kn-ambient\"><em>[Ambient sound: {{label}}]</em></p>",
-        "royalRoadHtml": "<p><em>[Ambient sound: {{label}}]</em></p>"
       }
     }
   }

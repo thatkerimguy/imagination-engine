@@ -118,9 +118,11 @@ async function readerPass(page, shot) {
   const t1 = (await first.locator('.kn-e-bespoke-3d__result').textContent()) ?? '';
   if (/\[1, 1\]/.test(t1)) ok(`beat 1 (bespoke-3d): “${t1}”, stage cleared after handoff`);
   else fail(`scripted [1,1] did not land: “${t1}”`);
-  const beds = await page.locator('[data-engine="audio-bed"]').count();
-  if (beds >= 1) ok(`Chrome Tide v2: ${beds} audio-bed cue(s) mounted (rain-on-tin, barroom-hum)`);
-  else fail('no audio-bed cue mounted');
+  const sceneAudio = await page.locator('#main').getAttribute('data-scene-audio');
+  const inlineBeds = await page.locator('[data-engine="audio-bed"]').count();
+  if ((sceneAudio === 'rain-on-tin' || sceneAudio === 'barroom-hum') && inlineBeds === 0)
+    ok(`Chrome Tide v2: Layer 2 scene atmosphere active (${sceneAudio}), 0 inline audio-bed cards`);
+  else fail(`Layer 2 atmosphere mismatch: sceneAudio=${sceneAudio}, inlineBeds=${inlineBeds}`);
   // Beat 3: obsidian boxcars on tap.
   await page.mouse.wheel(0, 900);
   await page.locator('.kn-continue').click({ timeout: 20000 });

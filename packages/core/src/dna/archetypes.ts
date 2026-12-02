@@ -1,5 +1,5 @@
-// Unified Book Visual DNA registry: 22 starter archetypes in 3 Studio categories (Core 6 ·
-// Genre 8 · Grounded 8). Imported by the Writer and the lazy reader sandbox only; the reader's
+// Unified Book Visual DNA registry: 12 calibrated starter archetypes in 3 Studio categories (Core 4 ·
+// Genre 4 · Grounded 4). Imported by the Writer and the lazy reader sandbox only; the reader's
 // chapter path resolves archetype-id shorthands through its own lazy chunk (dna-apply.ts).
 import { CORE_DNA, CORE_IDS, CORE_NAMES } from './archetypes-core.ts';
 import { GROUNDED_DNA, GROUNDED_IDS, GROUNDED_NAMES } from './archetypes-grounded.ts';

@@ -25,6 +25,7 @@ export const cloneDna = (d: BookVisualDna): BookVisualDna =>
 export function dnaFromNovel(novel: NovelDna): BookVisualDna {
   const raw = novel.visualDna;
   if (isDnaArchetypeId(raw)) return cloneDna(DNA_ARCHETYPES[raw]);
+  if (typeof raw === 'string') return cloneDna(DNA_ARCHETYPES[DEFAULT_DNA_ID]);
   if (raw !== undefined && raw !== null) {
     const parsed = parseVisualDna(raw);
     if (parsed.ok) return cloneDna(parsed.dna);
@@ -63,7 +64,17 @@ export function patchDna<K extends DnaAxisKey>(
   axis: K,
   patch: Partial<BookVisualDna[K]>,
 ): BookVisualDna {
-  return { ...dna, [axis]: { ...dna[axis], ...patch } };
+  const next: BookVisualDna = { ...dna, [axis]: { ...dna[axis], ...patch } };
+  if (axis === 'palette' && dna.accent) {
+    const p = patch as Partial<BookVisualDna['palette']>;
+    next.accent = {
+      ...dna.accent,
+      ...(p.hue !== undefined ? { hue: p.hue } : {}),
+      ...(p.chroma !== undefined ? { chroma: p.chroma } : {}),
+      ...(p.secondaryHue !== undefined ? { secondaryHue: p.secondaryHue } : {}),
+    };
+  }
+  return next;
 }
 
 export const clampTo = (v: number, lo: number, hi: number): number =>

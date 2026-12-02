@@ -94,9 +94,14 @@ function colorProps(bp) {
   return bad;
 }
 
+const LAYER2_ENGINES = new Set(['audio-bed', 'particle-field', 'screen-fx']);
+
 function gate2(bp, pack, variants) {
   const errs = [];
   const orn = bp.visual?.ornament;
+  if (LAYER2_ENGINES.has(bp.engine)) {
+    errs.push(`G2: "${bp.engine}" belongs to Layer 2 Scene Atmosphere, not inline Layer 1 packs`);
+  }
   if (bp.genre !== pack.genre) errs.push(`G2: genre "${bp.genre}" must equal pack genre`);
   const paper = bp.engine === 'artifact-doc' || bp.visual?.layout === 'decree';
   if (paper && INSTRUMENT_ORNAMENTS.has(orn)) {

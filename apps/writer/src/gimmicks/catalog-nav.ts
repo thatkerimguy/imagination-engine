@@ -40,7 +40,6 @@ export const categoryOfGenre = (genre: string): GenreCategory =>
 
 /** Core archetypes that read as grounded / documentary rather than speculative. */
 const GROUNDED_CORE: ReadonlySet<string> = new Set([
-  'antique-parchment',
   'classified-dossier',
   'editorial-minimal',
 ]);

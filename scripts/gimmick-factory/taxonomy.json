@@ -1,20 +1,17 @@
 {
   "formatVersion": 2,
-  "total": 100,
+  "total": 34,
   "engineTotals": {
-    "frame-hud": 9,
-    "artifact-doc": 11,
-    "chat-thread": 8,
-    "text-alchemy": 8,
-    "tactile-reveal": 8,
-    "telemetry-meter": 8,
-    "kinetic-prose": 6,
-    "margin-note": 7,
-    "spatial-layout": 7,
-    "screen-fx": 5,
-    "particle-field": 6,
-    "audio-bed": 7,
-    "audio-stinger": 6,
+    "frame-hud": 3,
+    "artifact-doc": 5,
+    "chat-thread": 4,
+    "text-alchemy": 4,
+    "tactile-reveal": 4,
+    "telemetry-meter": 2,
+    "kinetic-prose": 2,
+    "margin-note": 2,
+    "spatial-layout": 1,
+    "audio-stinger": 3,
     "bespoke-3d": 4
   },
   "variants": {
@@ -104,18 +101,11 @@
       "category": "speculative",
       "worker": 1,
       "dna": "holographic-system",
-      "count": 14,
+      "count": 4,
       "starters": ["system-notification", "level-up-chord"],
       "newQuota": {
-        "frame-hud": 4,
-        "telemetry-meter": 1,
-        "chat-thread": 1,
-        "text-alchemy": 1,
-        "tactile-reveal": 1,
-        "audio-stinger": 1,
-        "kinetic-prose": 1,
-        "audio-bed": 1,
-        "margin-note": 1
+        "frame-hud": 1,
+        "telemetry-meter": 1
       }
     },
     {
@@ -125,24 +115,10 @@
       "category": "speculative",
       "worker": 1,
       "dna": "noir-rain",
-      "count": 14,
-      "starters": [
-        "cyberbrain-link",
-        "crt-scanline-glitch",
-        "biometric-lock",
-        "rain-on-tin",
-        "dice-throw-3d",
-        "brass-lighter-3d",
-        "ekg-vitals"
-      ],
+      "count": 5,
+      "starters": ["cyberbrain-link", "biometric-lock", "dice-throw-3d", "brass-lighter-3d"],
       "newQuota": {
-        "frame-hud": 1,
-        "telemetry-meter": 1,
-        "chat-thread": 1,
-        "text-alchemy": 1,
-        "audio-bed": 1,
-        "screen-fx": 1,
-        "artifact-doc": 1
+        "chat-thread": 1
       }
     },
     {
@@ -152,17 +128,9 @@
       "category": "speculative",
       "worker": 1,
       "dna": "xianxia-jade",
-      "count": 14,
-      "starters": ["royal-decree", "blade-unsheathe", "lore-footnote", "ember-storm"],
+      "count": 4,
+      "starters": ["royal-decree", "blade-unsheathe"],
       "newQuota": {
-        "frame-hud": 1,
-        "artifact-doc": 1,
-        "tactile-reveal": 1,
-        "telemetry-meter": 1,
-        "particle-field": 1,
-        "audio-stinger": 1,
-        "spatial-layout": 1,
-        "kinetic-prose": 1,
         "chat-thread": 1,
         "text-alchemy": 1
       }
@@ -174,21 +142,10 @@
       "category": "speculative",
       "worker": 1,
       "dna": "cosmic-eldritch",
-      "count": 12,
-      "starters": [
-        "whisper-shiver",
-        "frost-creep-chill",
-        "sanity-gauge",
-        "falling-lines-poem",
-        "gaslight-rewrite"
-      ],
+      "count": 4,
+      "starters": ["whisper-shiver", "gaslight-rewrite"],
       "newQuota": {
         "tactile-reveal": 1,
-        "chat-thread": 1,
-        "telemetry-meter": 1,
-        "particle-field": 1,
-        "artifact-doc": 1,
-        "margin-note": 1,
         "audio-stinger": 1
       }
     },
@@ -198,22 +155,12 @@
       "genre": "mystery",
       "category": "grounded",
       "worker": 2,
-      "dna": "broadsheet-press",
-      "count": 12,
-      "starters": [
-        "police-dossier",
-        "redacted-file",
-        "typewriter-echo",
-        "torn-diary",
-        "sms-intercept",
-        "dual-pov-split",
-        "barroom-hum"
-      ],
+      "dna": "classified-dossier",
+      "count": 5,
+      "starters": ["police-dossier", "typewriter-echo", "sms-intercept"],
       "newQuota": {
-        "artifact-doc": 2,
-        "text-alchemy": 1,
-        "chat-thread": 1,
-        "telemetry-meter": 1
+        "artifact-doc": 1,
+        "text-alchemy": 1
       }
     },
     {
@@ -223,18 +170,11 @@
       "category": "grounded",
       "worker": 2,
       "dna": "heirloom-chronicle",
-      "count": 12,
+      "count": 4,
       "starters": ["wax-seal-letter", "heirloom-coin-toss"],
       "newQuota": {
-        "artifact-doc": 2,
-        "spatial-layout": 1,
-        "kinetic-prose": 1,
-        "frame-hud": 1,
-        "telemetry-meter": 1,
-        "particle-field": 1,
-        "audio-bed": 1,
-        "screen-fx": 1,
-        "margin-note": 1
+        "artifact-doc": 1,
+        "telemetry-meter": 1
       }
     },
     {
@@ -243,18 +183,13 @@
       "genre": "literary",
       "category": "grounded",
       "worker": 2,
-      "dna": "literary-folio",
-      "count": 11,
+      "dna": "editorial-minimal",
+      "count": 4,
       "starters": ["brass-desk-compass"],
       "newQuota": {
         "artifact-doc": 1,
-        "tactile-reveal": 1,
-        "margin-note": 2,
-        "spatial-layout": 2,
-        "text-alchemy": 1,
-        "kinetic-prose": 1,
-        "audio-bed": 1,
-        "audio-stinger": 1
+        "margin-note": 1,
+        "spatial-layout": 1
       }
     },
     {
@@ -264,17 +199,12 @@
       "category": "grounded",
       "worker": 2,
       "dna": "sunlit-epistolary",
-      "count": 11,
-      "starters": ["pov-whisper-note", "cherry-blossom-drift"],
+      "count": 4,
+      "starters": ["pov-whisper-note"],
       "newQuota": {
-        "chat-thread": 1,
         "text-alchemy": 1,
         "artifact-doc": 1,
-        "tactile-reveal": 2,
-        "spatial-layout": 1,
-        "particle-field": 1,
-        "audio-bed": 1,
-        "screen-fx": 1
+        "tactile-reveal": 1
       }
     }
   ]

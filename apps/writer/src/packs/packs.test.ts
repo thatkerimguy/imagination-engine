@@ -105,7 +105,7 @@ describe('bundled seed stamp (OVERHAUL-07A)', () => {
 });
 
 describe('bundled signed seed', () => {
-  it('verifies and installs 8 packs / 100 blueprints, idempotently', async () => {
+  it('verifies and installs 8 packs / 34 blueprints, idempotently', async () => {
     const db = createMemoryDatabase();
     expect(await seedCatalog(db)).toBe(true);
     expect(await seedCatalog(db)).toBe(false);
@@ -113,7 +113,7 @@ describe('bundled signed seed', () => {
     const packs = await repo.listInstalledPacks();
     expect(packs).toHaveLength(8);
     expect(packs.every((p) => p.verified && p.keyId === 'dev-2026-01')).toBe(true);
-    expect(await count(db)).toBe(100);
+    expect(await count(db)).toBe(34);
     expect((await repo.genreCounts()).length).toBe(8);
   });
 

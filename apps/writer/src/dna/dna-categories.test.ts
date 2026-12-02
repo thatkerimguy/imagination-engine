@@ -11,19 +11,19 @@ import { cloneDna, patchDna } from './dna-store.ts';
 import { createTimedFlag } from './timed-flag.ts';
 
 describe('dna categories', () => {
-  it('groups 22 presets as 6 / 8 / 8', () => {
+  it('groups 12 presets as 4 / 4 / 4', () => {
     expect(categoryTabs().map((t) => [t.id, t.count])).toEqual([
-      ['core', 6],
-      ['genre', 8],
-      ['grounded', 8],
+      ['core', 4],
+      ['genre', 4],
+      ['grounded', 4],
     ]);
     const all = categoryTabs().flatMap((t) => presetsIn(t.id));
     expect([...all].sort()).toEqual([...DNA_ARCHETYPE_IDS].sort());
   });
   it('defaults to the matched preset category, core when custom', () => {
     expect(initialCategory(cloneDna(DNA_ARCHETYPES['xianxia-jade']))).toBe('genre');
-    expect(initialCategory(cloneDna(DNA_ARCHETYPES['field-journal']))).toBe('grounded');
-    const tuned = patchDna(DNA_ARCHETYPES['field-journal'], 'palette', { hue: 11 });
+    expect(initialCategory(cloneDna(DNA_ARCHETYPES['sunlit-epistolary']))).toBe('grounded');
+    const tuned = patchDna(DNA_ARCHETYPES['sunlit-epistolary'], 'palette', { hue: 11 });
     expect(initialCategory(tuned)).toBe('core');
   });
 });

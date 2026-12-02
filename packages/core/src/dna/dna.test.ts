@@ -65,19 +65,27 @@ describe('colour math', () => {
 });
 
 describe('resolveVisualDna', () => {
-  it('ships 22 archetypes (6 core / 8 genre / 8 grounded) that all validate', () => {
-    expect(DNA_ARCHETYPE_IDS).toHaveLength(22);
-    expect(new Set(DNA_ARCHETYPE_IDS).size).toBe(22);
-    expect(DNA_CATEGORY_IDS.core).toHaveLength(6);
-    expect(DNA_CATEGORY_IDS.genre).toHaveLength(8);
-    expect(DNA_CATEGORY_IDS.grounded).toHaveLength(8);
+  it('ships 12 archetypes (4 core / 4 genre / 4 grounded) that all validate with decoupled tokens', () => {
+    expect(DNA_ARCHETYPE_IDS).toHaveLength(12);
+    expect(new Set(DNA_ARCHETYPE_IDS).size).toBe(12);
+    expect(DNA_CATEGORY_IDS.core).toHaveLength(4);
+    expect(DNA_CATEGORY_IDS.genre).toHaveLength(4);
+    expect(DNA_CATEGORY_IDS.grounded).toHaveLength(4);
     expect(dnaCategoryOf('xianxia-jade')).toBe('genre');
-    expect(dnaCategoryOf('campus-archive')).toBe('grounded');
+    expect(dnaCategoryOf('antique-parchment')).toBe('genre');
+    expect(dnaCategoryOf('sunlit-epistolary')).toBe('grounded');
+    expect(dnaCategoryOf('cozy-botanical')).toBe('grounded');
     expect(dnaCategoryOf('noir-rain')).toBe('core');
-    for (const id of DNA_ARCHETYPE_IDS) expect(parseVisualDna(DNA_ARCHETYPES[id]).ok).toBe(true);
+    for (const id of DNA_ARCHETYPE_IDS) {
+      const dna = DNA_ARCHETYPES[id];
+      expect(parseVisualDna(dna).ok).toBe(true);
+      expect(dna.ground).toBeDefined();
+      expect(dna.accent).toBeDefined();
+      expect(dna.felt).toBeDefined();
+    }
   });
 
-  // 22 DNAs x (dark, light) = 44 WCAG + APCA Lc checks, one test each.
+  // 12 DNAs x (dark, light) = 24 WCAG + APCA Lc checks, one test each.
   for (const id of DNA_ARCHETYPE_IDS) {
     for (const t of THEMES) {
       it(`${id} (${t}) passes WCAG + APCA on bg, surfaces, paper and felt`, () =>
@@ -85,11 +93,11 @@ describe('resolveVisualDna', () => {
     }
   }
 
-  it('covers 24 ornament grammars and 15 canonical surface materials', () => {
+  it('covers 24 ornament grammars, 15 surface materials, and 12 distinct preset ornaments', () => {
     expect(ORNAMENT_GRAMMARS).toHaveLength(24);
     expect(SURFACE_MATERIALS.filter((m) => m !== 'clean')).toHaveLength(15);
     const used = new Set(DNA_ARCHETYPE_IDS.map((id) => DNA_ARCHETYPES[id].ornament.grammar));
-    expect(used.size).toBeGreaterThanOrEqual(22);
+    expect(used.size).toBe(12);
   });
 
   it('gives distinct accents per archetype', () => {

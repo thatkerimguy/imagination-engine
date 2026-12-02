@@ -64,7 +64,8 @@ describe('default category', () => {
   it('follows the DNA', () => {
     expect(defaultCategory('noir-rain')).toBe('speculative');
     expect(defaultCategory('holographic-system')).toBe('speculative');
-    expect(defaultCategory('antique-parchment')).toBe('grounded');
+    expect(defaultCategory('antique-parchment')).toBe('speculative');
+    expect(defaultCategory('classified-dossier')).toBe('grounded');
     expect(defaultCategory('editorial-minimal')).toBe('grounded');
     expect(defaultCategory({ custom: true })).toBe('speculative');
     expect(defaultCategory(undefined)).toBe('speculative');

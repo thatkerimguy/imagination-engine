@@ -14,12 +14,22 @@ describe('dna store model', () => {
     expect(dnaFromNovel({ id: 'x' })).toEqual(DNA_ARCHETYPES['editorial-minimal']);
     expect(dnaFromNovel({ id: 'vertical-slice' })).toEqual(DNA_ARCHETYPES['noir-rain']);
   });
-  it('reads an archetype id or a full object, ignores garbage', () => {
+  it('reads an archetype id or a full object, and maps retired/garbage ids to editorial-minimal', () => {
+    expect(dnaFromNovel({ id: 'x', visualDna: 'xianxia-jade' })).toEqual(
+      DNA_ARCHETYPES['xianxia-jade'],
+    );
     expect(dnaFromNovel({ id: 'x', visualDna: 'celestial-ink' })).toEqual(
-      DNA_ARCHETYPES['celestial-ink'],
+      DNA_ARCHETYPES['editorial-minimal'],
+    );
+    expect(dnaFromNovel({ id: 'x', visualDna: 'clinical-chart' })).toEqual(
+      DNA_ARCHETYPES['editorial-minimal'],
+    );
+    expect(dnaFromNovel({ id: 'vertical-slice', visualDna: 'broadsheet-press' })).toEqual(
+      DNA_ARCHETYPES['editorial-minimal'],
     );
     const custom = patchDna(DNA_ARCHETYPES['noir-rain'], 'palette', { hue: 12 });
     expect(dnaFromNovel({ id: 'x', visualDna: custom }).palette.hue).toBe(12);
+    expect(custom.accent?.hue).toBe(12);
     expect(dnaFromNovel({ id: 'x', visualDna: { palette: 1 } })).toEqual(
       DNA_ARCHETYPES['editorial-minimal'],
     );
@@ -38,12 +48,12 @@ describe('dna store model', () => {
     expect(r.tokens['--dna-radius']).toBeTruthy();
   });
   it('drops radiusPx when the Corners chip is patched; untouched presets still match', () => {
-    const base = DNA_ARCHETYPES['clinical-chart'];
+    const base = DNA_ARCHETYPES['sunlit-epistolary'];
     expect(base.ornament.radiusPx).toBeDefined();
-    expect(matchingArchetype(dnaFromNovel({ id: 'x', visualDna: 'clinical-chart' }))).toBe(
-      'clinical-chart',
+    expect(matchingArchetype(dnaFromNovel({ id: 'x', visualDna: 'sunlit-epistolary' }))).toBe(
+      'sunlit-epistolary',
     );
-    expect(serializeDna(base)).toBe('clinical-chart');
+    expect(serializeDna(base)).toBe('sunlit-epistolary');
     const next = patchOrnamentRadius(base, 'pill');
     expect(next.ornament.radius).toBe('pill');
     expect('radiusPx' in next.ornament).toBe(false);

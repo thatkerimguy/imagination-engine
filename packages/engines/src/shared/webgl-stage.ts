@@ -70,9 +70,9 @@ function create(): Stage {
   canvas.className = 'kn-stage-gl';
   canvas.setAttribute('aria-hidden', 'true');
   // Mount visible with GPU layer promotion BEFORE creating the WebGL context so Android WebView's
-  // compositor creates a real hardware surface for the overlay canvas.
+  // compositor creates a real hardware surface. Avoid `100dvh` (resolves to 0px in Android WebView).
   canvas.style.cssText =
-    'position:fixed;inset:0;width:100%;height:100%;width:100vw;height:100dvh;pointer-events:none;z-index:40;display:block;transform:translate3d(0,0,0);will-change:transform';
+    'position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:40;display:block;transform:translate3d(0,0,0);will-change:transform';
   document.body.append(canvas);
   const webview = inAndroidWebView(typeof navigator === 'undefined' ? '' : navigator.userAgent);
   let context: WebGLRenderingContext | WebGL2RenderingContext;
@@ -105,15 +105,15 @@ function create(): Stage {
     ro: null,
     resize() {
       const w =
-        canvas.clientWidth || window.innerWidth || document.documentElement.clientWidth || 0;
+        window.innerWidth || document.documentElement.clientWidth || canvas.clientWidth || 0;
       const h =
-        canvas.clientHeight || window.innerHeight || document.documentElement.clientHeight || 0;
+        window.innerHeight || document.documentElement.clientHeight || canvas.clientHeight || 0;
       if (w <= 0 || h <= 0) return;
       s.width = w;
       s.height = h;
       const hi = document.documentElement.dataset.tierPref === 'high';
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hi ? 2 : 1.5));
-      renderer.setSize(w, h, false);
+      renderer.setSize(w, h, true);
       // A die is about 15% of the short screen edge (56–96 px), as in the v1 stage.
       s.unitsPerPx = DIE_WORLD / Math.max(56, Math.min(96, Math.min(w, h) * 0.15));
       s.camera.aspect = w / h;

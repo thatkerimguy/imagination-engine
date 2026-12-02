@@ -12,7 +12,6 @@ import {
   Quaternion,
   type MeshBasicMaterial,
 } from 'three';
-import { glRendererName } from '../../shared/gl-guard.ts';
 import { acquireStage } from '../../shared/webgl-stage.ts';
 import { scheduleClatter } from '../sfx.ts';
 import type { Running } from '../types.ts';
@@ -152,32 +151,7 @@ export function playDiceHigh(
     let t = 0;
     let fadeStart = 0;
     let last = -1;
-    let frameCount = 0;
-    let diagLogged = false;
     const settledZ: number[] = [];
-    const logPreviewFrame = (): void => {
-      if (diagLogged || typeof document === 'undefined' || document.documentElement.dataset.preview !== '1')
-        return;
-      diagLogged = true;
-      try {
-        const gl = lease.renderer.getContext();
-        const p = dice[0]!.position.clone().project(lease.camera);
-        const bw = gl.drawingBufferWidth;
-        const bh = gl.drawingBufferHeight;
-        const px = Math.max(2, Math.min(bw - 3, Math.round((p.x * 0.5 + 0.5) * bw)));
-        const py = Math.max(2, Math.min(bh - 3, Math.round((p.y * 0.5 + 0.5) * bh)));
-        const buf = new Uint8Array(5 * 5 * 4);
-        gl.readPixels(px - 2, py - 2, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-        let maxA = 0;
-        for (let i = 3; i < buf.length; i += 4) if (buf[i]! > maxA) maxA = buf[i]!;
-        const r = lease.canvas.getBoundingClientRect();
-        console.warn(
-          `[bespoke-3d] diag gpu="${glRendererName(gl)}" err=${gl.getError()} css=${Math.round(r.width)}x${Math.round(r.height)} buf=${bw}x${bh} calls=${lease.renderer.info.render.calls} maxA=${maxA}`,
-        );
-      } catch (e) {
-        console.warn('[bespoke-3d] diag failed', e);
-      }
-    };
     const startFade = (): void => {
       if (phase !== 'hold' || stopped) return;
       phase = 'fade';
@@ -223,7 +197,6 @@ export function playDiceHigh(
       }
       lease.render();
       if (!run.framed && !lease.lost && lease.renderer.info.render.calls > 0) run.framed = true;
-      if (++frameCount === 15 && !lease.lost) logPreviewFrame();
       cancelFrame = ctx.raf(frame);
     };
     pose(0);

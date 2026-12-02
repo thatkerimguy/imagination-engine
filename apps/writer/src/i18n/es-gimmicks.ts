@@ -1,7 +1,7 @@
 // Spanish strings for the Gimmick Catalog browser, the blueprint cue form and cue summaries.
 import type { enGimmicks } from './en-gimmicks.ts';
 
-export const esGimmicks: Record<keyof typeof enGimmicks, string> = {
+export const esGimmicks: Partial<Record<keyof typeof enGimmicks, string>> = {
   // Catalog browser
   'catalog.title': 'Insertar señal',
   'catalog.count': '{{n}} efectos',

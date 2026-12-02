@@ -46,6 +46,7 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
   const [bookFilter, setBookFilter] = useState<BookFilterValue>('all');
   const { items: all = [], meta, crumbs = [], folder, sort = 'date-edited' } = data.data ?? {};
   const items = filterNotes(all, filter, bookFilter);
+  const showFilters = all.length > 0 || filter !== 'all' || bookFilter !== 'all';
   const title = folderId ? (folder?.title ?? '') : t('tab.notes');
 
   const open = (item: NoteItem): void =>
@@ -125,14 +126,16 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
           >
             {title}
           </Txt>
-          <BookScopeChip
-            value={bookFilter}
-            books={novels.data ?? []}
-            onChange={setBookFilter}
-          />
+          {showFilters ? (
+            <BookScopeChip
+              value={bookFilter}
+              books={novels.data ?? []}
+              onChange={setBookFilter}
+            />
+          ) : null}
         </View>
         {folderId ? <Breadcrumbs crumbs={crumbs} /> : null}
-        <KindFilter value={filter} onChange={setFilter} />
+        {showFilters ? <KindFilter value={filter} onChange={setFilter} /> : null}
         {data.data && items.length === 0 ? (
           <EmptyState
             icon={folderId ? 'folder' : 'edit-3'}

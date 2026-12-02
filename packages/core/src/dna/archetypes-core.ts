@@ -1,30 +1,45 @@
-// Core Studio (6): the OVERHAUL-03 starters recalibrated to the OVERHAUL-04B matrix (palette,
-// typography triad, ornament, surface and calibrated radius); motion / atmosphere / sonic kept.
+// Core Studio (4): clean editorial paper grounds decoupled from vivid accents (OVERHAUL-07C-2).
 import type { BookVisualDna } from './types.ts';
 
 export const CORE_IDS = [
+  'editorial-minimal',
   'noir-rain',
   'holographic-system',
-  'antique-parchment',
   'classified-dossier',
-  'editorial-minimal',
-  'celestial-ink',
 ] as const;
 
 export type CoreDnaId = (typeof CORE_IDS)[number];
 
 export const CORE_NAMES: Record<CoreDnaId, string> = {
+  'editorial-minimal': 'Clean Print',
   'noir-rain': 'Noir Slate',
   'holographic-system': 'System HUD',
-  'antique-parchment': 'Parchment',
   'classified-dossier': 'Case File',
-  'editorial-minimal': 'Clean Print',
-  'celestial-ink': 'Night Folio',
 };
 
 export const CORE_DNA: Record<CoreDnaId, BookVisualDna> = {
+  'editorial-minimal': {
+    palette: { hue: 235, chroma: 0, warmth: 0, secondaryHue: 45, contrastMode: 'balanced' },
+    ground: { paperStock: 'ivory', darkLightnessFloor: 0.165 },
+    accent: { hue: 235, chroma: 0.02, secondaryHue: 45 },
+    felt: 'slate',
+    typography: {
+      display: 'serif-editorial',
+      prose: 'serif-editorial',
+      diegetic: 'mono-terminal',
+      tracking: 'tight',
+    },
+    surface: { material: 'paper-grain', grainIntensity: 0.15 },
+    ornament: { grammar: 'minimal', radius: 'sharp', strokeWidth: 1, radiusPx: 3 },
+    motion: { personality: 'crisp', tempo: 1 },
+    atmosphere: { style: 'none', intensity: 0 },
+    sonic: { timbre: 'silent', gain: 0 },
+  },
   'noir-rain': {
-    palette: { hue: 182, chroma: 0.13, warmth: -0.2, secondaryHue: 68, contrastMode: 'balanced' },
+    palette: { hue: 186, chroma: 0.03, warmth: -0.2, secondaryHue: 68, contrastMode: 'balanced' },
+    ground: { paperStock: 'slate', darkLightnessFloor: 0.155 },
+    accent: { hue: 186, chroma: 0.13, secondaryHue: 68 },
+    felt: 'slate',
     typography: {
       display: 'serif-editorial',
       prose: 'serif-editorial',
@@ -38,7 +53,10 @@ export const CORE_DNA: Record<CoreDnaId, BookVisualDna> = {
     sonic: { timbre: 'synth-cold', gain: 0.5 },
   },
   'holographic-system': {
-    palette: { hue: 252, chroma: 0.16, warmth: -0.4, secondaryHue: 295, contrastMode: 'balanced' },
+    palette: { hue: 252, chroma: 0.035, warmth: -0.3, secondaryHue: 295, contrastMode: 'balanced' },
+    ground: { paperStock: 'cool-bond', darkLightnessFloor: 0.16 },
+    accent: { hue: 252, chroma: 0.16, secondaryHue: 295 },
+    felt: 'slate',
     typography: {
       display: 'sans-clean',
       prose: 'sans-clean',
@@ -51,22 +69,11 @@ export const CORE_DNA: Record<CoreDnaId, BookVisualDna> = {
     atmosphere: { style: 'subtle-vignette', intensity: 0.3 },
     sonic: { timbre: 'ethereal', gain: 0.45 },
   },
-  'antique-parchment': {
-    palette: { hue: 64, chroma: 0.1, warmth: 0.7, secondaryHue: 12, contrastMode: 'balanced' },
-    typography: {
-      display: 'serif-antique',
-      prose: 'serif-editorial',
-      diegetic: 'mono-typewriter',
-      tracking: 'normal',
-    },
-    surface: { material: 'parchment', grainIntensity: 0.6 },
-    ornament: { grammar: 'parchment-filigree', radius: 'sharp', strokeWidth: 1.25, radiusPx: 5 },
-    motion: { personality: 'organic', tempo: 0.8 },
-    atmosphere: { style: 'warm-glow', intensity: 0.45 },
-    sonic: { timbre: 'acoustic-warm', gain: 0.5 },
-  },
   'classified-dossier': {
-    palette: { hue: 88, chroma: 0.1, warmth: 0.3, secondaryHue: 25, contrastMode: 'high' },
+    palette: { hue: 28, chroma: 0.03, warmth: 0.3, secondaryHue: 88, contrastMode: 'high' },
+    ground: { paperStock: 'manila', darkLightnessFloor: 0.15 },
+    accent: { hue: 28, chroma: 0.14, secondaryHue: 88 },
+    felt: 'walnut',
     typography: {
       display: 'sans-condensed',
       prose: 'mono-typewriter',
@@ -78,33 +85,5 @@ export const CORE_DNA: Record<CoreDnaId, BookVisualDna> = {
     motion: { personality: 'mechanical', tempo: 1 },
     atmosphere: { style: 'ink-edge', intensity: 0.35 },
     sonic: { timbre: 'mechanical-click', gain: 0.55 },
-  },
-  'editorial-minimal': {
-    palette: { hue: 235, chroma: 0, warmth: 0, secondaryHue: 45, contrastMode: 'balanced' },
-    typography: {
-      display: 'serif-editorial',
-      prose: 'serif-editorial',
-      diegetic: 'mono-terminal',
-      tracking: 'tight',
-    },
-    surface: { material: 'paper-grain', grainIntensity: 0.15 },
-    ornament: { grammar: 'minimal', radius: 'sharp', strokeWidth: 1, radiusPx: 3 },
-    motion: { personality: 'crisp', tempo: 1 },
-    atmosphere: { style: 'none', intensity: 0 },
-    sonic: { timbre: 'silent', gain: 0 },
-  },
-  'celestial-ink': {
-    palette: { hue: 272, chroma: 0.14, warmth: -0.2, secondaryHue: 82, contrastMode: 'balanced' },
-    typography: {
-      display: 'serif-antique',
-      prose: 'serif-editorial',
-      diegetic: 'mono-terminal',
-      tracking: 'wide',
-    },
-    surface: { material: 'paper-grain', grainIntensity: 0.3 },
-    ornament: { grammar: 'rune-notch', radius: 'sharp', strokeWidth: 1.25, radiusPx: 4 },
-    motion: { personality: 'organic', tempo: 0.7 },
-    atmosphere: { style: 'subtle-vignette', intensity: 0.5 },
-    sonic: { timbre: 'ethereal', gain: 0.4 },
   },
 };

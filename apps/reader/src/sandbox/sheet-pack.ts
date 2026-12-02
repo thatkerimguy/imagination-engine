@@ -64,6 +64,7 @@ window.__knLoadPackSheet = async (pack, dnaId, theme) => {
   const list = pack.blueprints.slice(0, MAX);
   const inline = Object.fromEntries(list.map((b) => [b.id, b]));
   const grid = h('div', { class: 'sb-grid' });
+  const entries: { bp: GimmickBlueprint; host: BlueprintHost }[] = [];
   for (const bp of list) {
     const slot = h('div', { class: 'kn-block kn-module is-in', 'data-sheet-slot': bp.id });
     const cell = h(
@@ -72,14 +73,14 @@ window.__knLoadPackSheet = async (pack, dnaId, theme) => {
       h('p', {}, `${bp.engine} · ${bp.id}`),
       slot,
     );
-    hosts.push(
-      new BlueprintHost(
-        { blueprintId: bp.id, version: bp.version, props: {} },
-        slot,
-        tier,
-        { audio, resolveAsset: (p) => p, dnaRoot: cell, visualDna: dna, blueprints: inline },
-      ),
+    const host = new BlueprintHost(
+      { blueprintId: bp.id, version: bp.version, props: {} },
+      slot,
+      tier,
+      { audio, resolveAsset: (p) => p, dnaRoot: cell, visualDna: dna, blueprints: inline },
     );
+    hosts.push(host);
+    entries.push({ bp, host });
     grid.append(cell);
   }
   const pageNote =
@@ -92,11 +93,19 @@ window.__knLoadPackSheet = async (pack, dnaId, theme) => {
     ),
     grid,
   );
-  await Promise.all(hosts.map((host) => host.mount()));
-  await Promise.race([
-    Promise.all(hosts.map((host) => host.trigger())),
-    new Promise((r) => setTimeout(r, 9000)),
-  ]);
+  await Promise.all(entries.map((e) => e.host.mount()));
+  // Sequence bespoke-3d cards so multiple 3D spectacles never contend for the single WebGL stage.
+  const non3d = entries.filter((e) => e.bp.engine !== 'bespoke-3d');
+  const only3d = entries.filter((e) => e.bp.engine === 'bespoke-3d');
+  if (non3d.length) {
+    await Promise.race([
+      Promise.all(non3d.map((e) => e.host.trigger())),
+      new Promise((r) => setTimeout(r, 9000)),
+    ]);
+  }
+  for (const e of only3d) {
+    await Promise.race([e.host.trigger(), new Promise((r) => setTimeout(r, 9000))]);
+  }
   document.body.dataset.ready = '1';
   return list.length;
 };

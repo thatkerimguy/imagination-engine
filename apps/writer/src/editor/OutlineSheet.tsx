@@ -1,21 +1,25 @@
 // Chapter outline: headings, scene breaks and gimmick blocks; one tap jumps and closes.
-import type { Block } from '@kn/core';
+import type { AtmosphereMeta, Block } from '@kn/core';
 import { starterBlueprint } from '@kn/engines/blueprints';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { engineGlyph } from '../gimmicks/engine-look.ts';
 import type { ChapterStyles } from '../store/chapter-styles.ts';
 import { Glyph, type GlyphName } from '../ui/Glyph.tsx';
+import { SectionLabel } from '../ui/Page.tsx';
 import { Press } from '../ui/Press.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space, TOUCH } from '../ui/tokens.ts';
+import { AtmosphereControls } from './AtmosphereControls.tsx';
 import { stripInlineMarkup } from './inline-markup.ts';
 
 export interface OutlineSheetProps {
   visible: boolean;
   blocks: readonly Block[];
   styles: ChapterStyles;
+  atmosphere?: AtmosphereMeta;
+  onAtmosphere?(next: AtmosphereMeta | undefined): void;
   onJump(blockId: string): void;
   onClose(): void;
 }
@@ -54,6 +58,16 @@ export function OutlineSheet(p: OutlineSheetProps): ReactNode {
   const entries = outlineEntries(p.blocks, p.styles);
   return (
     <Sheet visible={p.visible} title="Outline" onClose={p.onClose} testID="outline-sheet">
+      {p.onAtmosphere ? (
+        <View style={styles.atmo}>
+          <SectionLabel>Chapter atmosphere</SectionLabel>
+          <AtmosphereControls
+            value={p.atmosphere}
+            onChange={p.onAtmosphere}
+            prefix="chapter-atmo"
+          />
+        </View>
+      ) : null}
       {entries.length === 0 ? (
         <Txt color="inkSecondary">Headings, scene breaks and gimmicks will appear here.</Txt>
       ) : null}
@@ -86,6 +100,7 @@ export function OutlineSheet(p: OutlineSheetProps): ReactNode {
 }
 
 const styles = StyleSheet.create({
+  atmo: { gap: space.xxs, paddingBottom: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: TOUCH },
   label: { flex: 1 },
 });

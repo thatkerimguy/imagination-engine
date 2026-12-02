@@ -92,30 +92,27 @@ export async function dir06aPass(page, { WRITER, packAt, tid, ok, fail }) {
     for (const n of el.querySelectorAll('div'))
       if (/(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n.scrollTo(0, 0);
   });
-  await touchDrag(page, cdp, [320, y], [170, y], { hold: true });
-  await page.waitForTimeout(200);
-  const mid = await pageX(tid, 1);
-  if (mid > 0 && mid < 390) ok(`pager follows the finger (Notes at ${mid}px mid-swipe)`);
-  else fail(`pager did not track the finger (Notes left ${mid})`);
-  await shot('02-root-tabs-library-to-notes');
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.waitForTimeout(600);
+  await touchDrag(page, cdp, [320, y], [170, y]);
+  await page.waitForTimeout(300);
+  if (await selected(tid, 'library'))
+    ok('horizontal drag does not hijack tabs (Material 3 tap-only top-level navigation)');
+  else fail('horizontal drag unexpectedly switched tabs');
+  await tid('tab-notes').click();
+  await page.waitForTimeout(300);
   if ((await selected(tid, 'notes')) && (await pageX(tid, 1)) === 0)
-    ok('swipe past 25% settles on Notes and syncs the tab bar');
-  else fail('swipe did not settle on Notes');
-  await tid('folder-row-f-world')
-    .waitFor({ timeout: 5000 })
-    .catch(() => undefined);
-  await touchDrag(page, cdp, [300, y], [120, y]);
-  await page.waitForTimeout(600);
+    ok('tapping Notes switches cleanly inside the root tab shell');
+  else fail('tapping Notes did not activate Notes');
+  await shot('02-root-tabs-library-to-notes');
+  await tid('tab-settings').click();
+  await page.waitForTimeout(300);
   if ((await selected(tid, 'settings')) && (await pageX(tid, 2)) === 0)
-    ok('Notes → Settings swipe settles on Settings');
-  else fail('swipe did not settle on Settings');
+    ok('tapping Settings switches cleanly inside the root tab shell');
+  else fail('tapping Settings did not activate Settings');
   await tid('tab-library').click();
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(300);
   if ((await pageX(tid, 0)) === 0 && (await selected(tid, 'library')))
-    ok('tapping Library animates the pager back');
-  else fail('tab tap did not move the pager');
+    ok('tapping Library returns cleanly');
+  else fail('tab tap did not return to Library');
   const path = () => new URL(page.url()).pathname;
   if (path() === '/') ok('tab switching keeps one `/` route (no stacked screens)');
   else fail(`tab switching changed the route to ${path()}`);

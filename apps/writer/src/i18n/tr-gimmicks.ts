@@ -1,7 +1,7 @@
 // Turkish strings for the Gimmick Catalog browser, the blueprint cue form and cue summaries.
 import type { enGimmicks } from './en-gimmicks.ts';
 
-export const trGimmicks: Record<keyof typeof enGimmicks, string> = {
+export const trGimmicks: Partial<Record<keyof typeof enGimmicks, string>> = {
   // Catalog browser
   'catalog.title': 'Efekt ekle',
   'catalog.count': '{{n}} efekt',

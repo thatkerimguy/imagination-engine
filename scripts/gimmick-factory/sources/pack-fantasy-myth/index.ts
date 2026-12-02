@@ -159,4 +159,7 @@ const FANTASY_B: GimmickBlueprint[] = [
   },
 ];
 
-export const NEW_BLUEPRINTS: GimmickBlueprint[] = [...FANTASY_A, ...FANTASY_B];
+const CURATED = new Set(['sect-telepathy-chat', 'rune-cipher-inscription']);
+export const NEW_BLUEPRINTS: GimmickBlueprint[] = [...FANTASY_A, ...FANTASY_B].filter((b) =>
+  CURATED.has(b.id),
+);

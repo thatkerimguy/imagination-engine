@@ -47,7 +47,7 @@ function Cycle(p: {
     >
       <Glyph name={p.icon} size={16} color="inkSecondary" />
       {p.label ? (
-        <Txt variant="caption" color="inkSecondary">
+        <Txt variant="caption" color="inkSecondary" style={styles.cycleLabel}>
           {p.label}
         </Txt>
       ) : null}
@@ -127,5 +127,13 @@ export function BlockStrip(
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', height: BOX, gap: 2 },
   grow: { flex: 1 },
-  cycle: { flexDirection: 'row', alignItems: 'center', gap: 6, height: BOX, paddingRight: 8 },
+  cycle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+    gap: 6,
+    height: BOX,
+    paddingHorizontal: 12,
+  },
+  cycleLabel: { paddingRight: 2 },
 });

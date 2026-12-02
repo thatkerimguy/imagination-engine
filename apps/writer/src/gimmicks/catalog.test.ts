@@ -8,12 +8,12 @@ import { seedStamp } from './catalog-seed-install.ts';
 import { buildCueBlock, cueSummary, starterCueBlueprint } from './cue.ts';
 
 describe('catalog seed', () => {
-  it('seeds the 100 bundled signed blueprints once, reseeds when the stamp changes', async () => {
+  it('seeds the 34 bundled signed blueprints once, reseeds when the stamp changes', async () => {
     const db = createMemoryDatabase();
     expect(await seedCatalog(db)).toBe(true);
     expect(await seedCatalog(db)).toBe(false);
     const repo = new CatalogRepository(db);
-    expect(await repo.search({ limit: 1500 })).toHaveLength(100);
+    expect(await repo.search({ limit: 1500 })).toHaveLength(34);
     const first = STARTER_BLUEPRINT_LIST[0]!;
     const hit = await repo.search({ text: first.name.slice(0, 4) });
     expect(hit.some((e) => e.row.id === first.id)).toBe(true);
@@ -47,7 +47,7 @@ describe('catalog pre-warm (OVERHAUL-06A)', () => {
       expect(new Set(spy.mock.calls.map(([raw]) => (raw as { packId: string }).packId)).size).toBe(
         8,
       );
-      expect(await new CatalogRepository(db).search({ limit: 1500 })).toHaveLength(100);
+      expect(await new CatalogRepository(db).search({ limit: 1500 })).toHaveLength(34);
     } finally {
       spy.mockRestore();
     }

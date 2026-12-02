@@ -64,7 +64,8 @@ describe('default category', () => {
   it('follows the DNA', () => {
     expect(defaultCategory('noir-rain')).toBe('speculative');
     expect(defaultCategory('holographic-system')).toBe('speculative');
-    expect(defaultCategory('antique-parchment')).toBe('grounded');
+    expect(defaultCategory('antique-parchment')).toBe('speculative');
+    expect(defaultCategory('classified-dossier')).toBe('grounded');
     expect(defaultCategory('editorial-minimal')).toBe('grounded');
     expect(defaultCategory({ custom: true })).toBe('speculative');
     expect(defaultCategory(undefined)).toBe('speculative');
@@ -132,11 +133,11 @@ describe('routes', () => {
 describe('sub-page global search header (OVERHAUL-06A)', () => {
   const seals: CatalogRoute = { page: 'family', familyId: 'documents' };
 
-  it('flips a sub-page title to "Search all cues" while a query is active', () => {
+  it('flips a sub-page title to "Search all story effects" while a query is active', () => {
     expect(headerTitleKey(seals, '')).toBe('catalog.family.documents');
     expect(headerTitleKey(seals, 'barometer')).toBe('catalog.searchAllTitle');
     expect(headerTitleKey(HUB, '  ')).toBe('catalog.title');
-    expect(t(headerTitleKey(seals, 'barometer'))).toBe('Search all cues');
+    expect(t(headerTitleKey(seals, 'barometer'))).toBe('Search all story effects');
     expect(t(headerTitleKey(seals, 'barometer'), undefined, 'tr')).toBe('Tüm efektlerde ara');
   });
 

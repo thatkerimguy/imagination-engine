@@ -163,4 +163,7 @@ const SCIFI_A: GimmickBlueprint[] = [
   },
 ];
 
-export const NEW_BLUEPRINTS: GimmickBlueprint[] = [...SCIFI_A, ...SCIFI_B];
+const CURATED = new Set(['crew-intercom-chat']);
+export const NEW_BLUEPRINTS: GimmickBlueprint[] = [...SCIFI_A, ...SCIFI_B].filter((b) =>
+  CURATED.has(b.id),
+);

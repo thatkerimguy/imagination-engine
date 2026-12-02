@@ -21,6 +21,8 @@ export interface ProseRunProps {
   autoFocus: boolean;
   /** Empty prose between two attachments collapses to a compact 28 dp tap-slot unless focused. */
   bridging?: boolean;
+  /** True on a brand-new empty chapter so the placeholder shows the quiet first-time hint. */
+  emptyChapter?: boolean;
   samsungSafeIme?: boolean;
   /** Forced selection of one of the run's blocks, in that block's coordinates. */
   forcedBlockId?: string;
@@ -109,7 +111,9 @@ function ProseRunImpl(p: ProseRunProps): ReactNode {
         value={run.markdown}
         rest={rest}
         {...(forced ? { selection: forced } : null)}
-        placeholder={compactBridge ? '' : t('editor.writeHere')}
+        placeholder={
+          compactBridge ? '' : t(p.emptyChapter ? 'editor.emptyChapterHint' : 'editor.writeHere')
+        }
         autoFocus={p.autoFocus}
         samsungSafeIme={p.samsungSafeIme}
         minHeight={compactBridge ? 28 : typo.lineHeight}

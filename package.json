@@ -34,7 +34,7 @@
     "factory:critic": "node scripts/gimmick-factory/critic.mjs --signed",
     "factory:critic:static": "node scripts/gimmick-factory/critic.mjs --static",
     "factory:sign": "node scripts/gimmick-factory/sign-pack.mjs",
-    "factory:verify": "node scripts/gimmick-factory/verify-packs.mjs",
+    "factory:verify": "node scripts/gimmick-factory/verify-packs.mjs && node scripts/verify-audio-provenance.mjs",
     "handoff:packet": "node scripts/handoff-packet.mjs"
   },
   "devDependencies": {

@@ -156,4 +156,7 @@ const HORROR_A: GimmickBlueprint[] = [
   },
 ];
 
-export const NEW_BLUEPRINTS: GimmickBlueprint[] = [...HORROR_A, ...HORROR_B];
+const CURATED = new Set(['wipe-condensation-fog', 'sub-surface-heartbeat']);
+export const NEW_BLUEPRINTS: GimmickBlueprint[] = [...HORROR_A, ...HORROR_B].filter((b) =>
+  CURATED.has(b.id),
+);

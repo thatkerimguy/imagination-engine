@@ -79,7 +79,7 @@ export const enCore = {
   'settings.privacy': 'Privacy & integrity',
   'settings.lock': 'Master Lock',
   'settings.lockSub': 'PIN and biometric unlock',
-  'settings.doctor': 'Document Doctor',
+  'settings.doctor': 'Library Repair',
   'settings.doctorSub': 'Scan for damaged entries',
   'settings.crash': 'Anonymous crash reports',
   'settings.helpRow': 'Help & Legal',
@@ -92,12 +92,12 @@ export const enCore = {
   // Help
   'help.licenses': 'Licenses',
   'help.licensesRow': 'Open-source & font licenses',
-  'help.legal': 'Legal & diagnostics',
+  'help.legal': 'Legal',
   'help.terms': 'Terms of service',
   'help.privacy': 'Privacy policy',
   'help.takedown': 'Takedown requests',
   'help.needsApiUrl': 'Set a Publish API URL in Settings',
-  'help.doctor': 'Document Doctor',
+  'help.doctor': 'Library Repair',
 
   // Trash
   'trash.summary': 'Items are deleted for good {{days}} days after you move them here.',

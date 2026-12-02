@@ -71,11 +71,15 @@ function blueprintEngine(
   return null;
 }
 
+const hasAudioPreset = (p?: string): boolean => !!p && p !== 'none';
+const hasAtmo = (a?: ChapterDocument['atmosphere']): boolean =>
+  !!(a && (a.audioPreset || a.particlePreset || a.lightingPreset));
+
 /** True if the chapter uses any audio-bed, audio-stinger, or scene audioPreset. */
 export function chapterHasAudio(chapter: ChapterDocument): boolean {
-  if (chapter.atmosphere?.audioPreset) return true;
+  if (hasAudioPreset(chapter.atmosphere?.audioPreset)) return true;
   for (const b of chapter.blocks) {
-    if (b.kind === 'scene-break' && b.atmosphere?.audioPreset) return true;
+    if (b.kind === 'scene-break' && hasAudioPreset(b.atmosphere?.audioPreset)) return true;
     if (b.kind !== 'cue') continue;
     const engine = blueprintEngine(b, chapter.blueprints);
     if (engine === 'audio-bed' || engine === 'audio-stinger') return true;
@@ -183,6 +187,10 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
   });
 
   let disposed = false;
+  let disposeAtmosphere: (() => void) | null = null;
+  const hasAtmosphere =
+    hasAtmo(chapter.atmosphere) ||
+    blocks.some((b) => b.kind === 'scene-break' && hasAtmo(b.atmosphere));
   const needsCurtain =
     chapterHasAudio(chapter) && !v.audio.unlocked && !(preview && !preview.curtain);
   const curtain = needsCurtain
@@ -196,11 +204,29 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
       )
     : Promise.resolve();
   void curtain.then(() => {
-    if (!disposed) void pacer.start();
+    if (disposed) return;
+    void pacer.start();
+    if (hasAtmosphere) {
+      void import('../runtime/scene-atmosphere.ts').then((m) => {
+        if (disposed) return;
+        disposeAtmosphere = m.mountSceneAtmosphere({
+          root: v.main,
+          blocks,
+          elements,
+          chapterAtmosphere: chapter.atmosphere,
+          audio: v.audio,
+          tier,
+          calm,
+          restoreIndex: restoreAt > 0 ? restoreAt : null,
+        }).dispose;
+      });
+    }
   });
 
   return () => {
     disposed = true;
+    disposeAtmosphere?.();
+    disposeAtmosphere = null;
     closeReport?.();
     document.querySelector('.kn-curtain')?.remove();
     pacer.dispose();

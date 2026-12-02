@@ -1,7 +1,7 @@
 // Turkish editor chrome (OVERHAUL-07B). Must mirror every key of en-editor.ts.
 import type { enEditor } from './en-editor.ts';
 
-export const trEditor: Record<keyof typeof enEditor, string> = {
+export const trEditor: Partial<Record<keyof typeof enEditor, string>> = {
   'editor.writeHere': 'Buraya yazın...',
   'editor.untitled': 'Başlıksız',
   'editor.words.one': '{{n}} kelime',

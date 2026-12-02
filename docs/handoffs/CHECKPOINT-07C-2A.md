@@ -1,0 +1,26 @@
+# CHECKPOINT — OVERHAUL-07C-2 (Agent Task A)
+
+- **Branch / Commit:** `feat/overhaul-07c2-dnas-3layer-ux-audio` @ `f1144fc` (base `main` @ `3bb6043`).
+- **Footprint:** 50 files changed (`+1,388 / -696`). Locked `packages/core` schema contracts (`schema.ts`, `guard/`, `dna/types.ts`, `dna/resolve.ts`) verified at **0 bytes diff** vs `main`.
+- **12 Calibrated Visual DNAs (`packages/core/src/dna/archetypes-*.ts`, `apps/writer/src/dna/dna-store.ts`):**
+  - Trimmed 22 → **12** presets (**4 Core:** `editorial-minimal`, `noir-rain`, `holographic-system`, `classified-dossier` · **4 Genre:** `antique-parchment`, `xianxia-jade`, `cosmic-eldritch`, `dark-academia` · **4 Grounded:** `sunlit-epistolary`, `cozy-botanical`, `heirloom-chronicle`, `domestic-tension`).
+  - Populated decoupled `ground` (`paperStock`, `darkLightnessFloor`), `accent` (`hue`, `chroma`, `secondaryHue`), and `felt` (`'baize' | 'slate' | 'walnut'`) across all 12 presets; lowered `palette.chroma` (`0`–`0.04`) to eliminate light-mode hue bleed while preserving WCAG `4.5:1` / APCA `Lc >= 60` body & `3:1` / `Lc >= 45` UI contrast in both themes (`dna.test.ts` 38/38).
+  - Legacy/removed preset IDs resolve cleanly to `editorial-minimal` (`DEFAULT_DNA_ID`); `patchDna(dna, 'palette', ...)` keeps decoupled `dna.accent` in sync.
+- **3-Layer Split (Layer 2 Scene Atmosphere + 34 Curated Layer 1 Objects):**
+  - **Layer 2 (`packages/engines/src/shared/atmosphere-presets.ts`, `apps/reader/src/runtime/scene-atmosphere.ts`, `apps/reader/src/views/reading.ts`, `apps/writer/src/gimmicks/atmosphere-presets.ts`):** Registered 18 curated presets across 3 orthogonal axes (`7` audio, `6` particle, `5` lighting + `'none'`). Lazy-loaded runtime smoothly crossfades `ChapterDocument.atmosphere` and scroll-triggered `scene-break.atmosphere` transitions without injecting inline block cards into prose; respects `Calm Mode`, `reduced` tier, and bookmark resume.
+  - **Layer 1 (`scripts/gimmick-factory/`):** Pruned 100 → **34** distinct Layer 1 objects across all 8 packs (`4/5/4/4/5/4/4/4`, 0 `audio-bed`/`particle-field`/`screen-fx` inline blueprints, enforced in Gate 2 of `critic-gates.mjs`), preserving all flagship and Task B "Start Here" essentials (`system-notification`, `cyberbrain-link`, `dice-throw-3d`, `brass-lighter-3d`, `crew-intercom-chat`, `police-dossier`, `wax-seal-letter`, `editors-footnote`). Re-signed all 8 packs with `dev-2026-01` and regenerated `apps/writer/src/packs/bundled-stamp.ts`.
+  - **Vertical Slice (`sample-novels/vertical-slice/seasons/s01/ch01.json`):** Migrated `rain-on-tin` and `barroom-hum` off inline `audio-bed` cue blocks onto `ChapterDocument.atmosphere` and `scene-break.atmosphere` (`11` blocks total; `smoke.mjs` updated).
+- **CC0 `AudioBus` & Provenance (`apps/reader/src/runtime/audio-bus.ts`, `docs/AUDIO-PROVENANCE.json`, `scripts/verify-audio-provenance.mjs`):**
+  - Extended `AudioBus` with `setAmbientSample`, `playStingerSample`, and `setCalm` (`TIER_EVENT` wired) for lazy-fetched CC0 `.ogg`/`.mp3` decode/loop/crossfade with zero-404 automatic procedural WebAudio fallback.
+  - Added `docs/AUDIO-PROVENANCE.json` (`schemaVersion: 1`, `assets: []`) and `scripts/verify-audio-provenance.mjs` wired into `pnpm factory:verify`.
+- **Verification (all green sequentially):**
+  - `git diff main -- packages/core/src/schema.ts packages/core/src/guard packages/core/src/dna/types.ts packages/core/src/dna/resolve.ts`: **0 bytes**
+  - `pnpm check`: `tsc` ×3 PASS · `eslint . --max-warnings 0` PASS (`0` warnings) · `vitest run` **150/150 files / 1,461/1,461 tests** PASS
+  - `pnpm build`: Initial Reader JS **`8.3 KB gz`** (`<= 10.0 KB` target / `13.0 KB` hard cap) · `scene-atmosphere` lazy `3.2 KB gz` · `three`/`cannon-es` isolated to `bespoke-3d` · `0` `zod`/`@noble`/`.knpack.json` leaks
+  - `pnpm factory:critic:static`: **34/34** blueprints in 8 packs, `0` failing
+  - `pnpm factory:verify`: **8/8** Ed25519 `dev-2026-01` verified + Audio provenance verified (`0` bundled CC0 assets)
+- **Notes for Session 2 (Task B):**
+  - Start a fresh Antigravity conversation in `/plan`, read this file + `docs/ARCHITECTURE-STATE.md`, and continue on `feat/overhaul-07c2-dnas-3layer-ux-audio`.
+  - Pure-data Layer 2 preset options (`AUDIO_PRESET_OPTIONS`, `PARTICLE_PRESET_OPTIONS`, `LIGHTING_PRESET_OPTIONS`) are ready for Task B's `SceneBreakEditor.tsx` at `apps/writer/src/gimmicks/atmosphere-presets.ts` (zero `@kn/engines` imports, passes `boundary.test.ts`).
+  - `tr`/`es` remain frozen on English fallback until `08B` (10 retired DNA keys remain commented in `en-dna-presets.ts` so `tr-dna-presets.ts`/`es-dna-presets.ts` strict `Record<keyof typeof enDnaPresets, string>` types stay green).
+  - Browser smoke (`node scripts/smoke.mjs`), `pnpm writer:export` + `writer-shots.mjs`, `debug-visual-atlas.mjs --with-writer`, universal release APK (`pnpm android:apk`), and `pnpm handoff:packet` are deferred to Session 2 (Task B §7) as planned.

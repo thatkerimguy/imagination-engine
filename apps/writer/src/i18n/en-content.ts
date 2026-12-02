@@ -46,7 +46,8 @@ export const enContent = {
   'notes.empty.filtered': 'Nothing here yet',
   'notes.empty.folder': 'This folder is empty',
   'notes.empty.none': 'No notes yet',
-  'notes.empty.body': 'Tap + New note to add a note, character, location, or lore entry.',
+  'notes.empty.body':
+    'Add a Character, Location, or Lore note — type @ in any chapter to link it.',
   'notes.newFolder': 'New folder',
   'common.create': 'Create',
   'common.rename': 'Rename',
@@ -80,7 +81,7 @@ export const enContent = {
   'novel.sectionName': 'Section name',
   'novel.workspace': 'Workspace',
   'novel.createError': 'Could not create the novel.',
-  'novel.settingsTitle': 'Book Studio',
+  'novel.settingsTitle': 'Book Style',
   'novel.details': 'Details',
   'novel.readingTheme': 'Reading theme',
   'novel.workspaceMode': 'Workspace mode',
@@ -119,7 +120,7 @@ export const enContent = {
 
   // Help headings
   'help.formatting': 'Formatting & shortcuts',
-  'help.gimmicks': 'Cue guide',
+  'help.gimmicks': 'Story effects guide',
   'help.backup': 'Backup, EPUB 3 & publishing',
   'help.whatsNew': 'What’s new (v1.0)',
 
@@ -156,7 +157,7 @@ export const enContent = {
   'outline.collapse': 'Collapse {{part}}',
   'studio.tab.details': 'Details',
   'studio.tab.look': 'Look',
-  'studio.tabsA11y': 'Book Studio sections',
+  'studio.tabsA11y': 'Book Style sections',
   'notes.new': 'New note',
   'notes.filter.folders': 'Folders',
   'notes.filter.allBooks': 'All books',

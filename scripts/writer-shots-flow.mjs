@@ -13,7 +13,9 @@ export async function flowPass(page, { WRITER, tid, ok, fail }) {
   else fail('single-part book still shows an "Arc 1" header');
   await page.locator('[data-testid^="outline-chapter-"]').first().getByText('Chapter 1').click();
   // OVERHAUL-07B: an empty chapter is already a live canvas (no blank-page wall, no Add prose).
-  const prose = page.getByPlaceholder('Write here...').last();
+  const prose = page
+    .getByPlaceholder('Start writing… tap + Insert anytime for dialogue or story effects.')
+    .last();
   await prose.fill('A paragraph typed on the train.');
   await page.waitForTimeout(1000);
   await page.getByTestId('save-status').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});

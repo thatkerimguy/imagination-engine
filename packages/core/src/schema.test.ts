@@ -18,7 +18,8 @@ describe('sample novel', () => {
     const chapter = parseChapterDocument(sample('seasons/s01/ch01.json'));
     expect(novel.ok && season.ok && chapter.ok).toBe(true);
     if (!chapter.ok) return;
-    expect(chapter.value.blocks).toHaveLength(12);
+    expect(chapter.value.blocks).toHaveLength(11);
+    expect(chapter.value.atmosphere?.audioPreset).toBe('rain-on-tin');
     const kinds = new Set(chapter.value.blocks.map((b) => b.kind));
     expect(kinds).toEqual(new Set(['prose', 'dialogue', 'scene-break', 'cue']));
   });

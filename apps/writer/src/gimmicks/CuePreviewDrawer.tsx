@@ -17,7 +17,7 @@ export interface CuePreviewDrawerProps {
   blueprint: GimmickBlueprint | null;
   dna: BookVisualDna;
   look: ResolvedVisualDna;
-  onInsert(bp: GimmickBlueprint): void;
+  onInsert?(bp: GimmickBlueprint): void;
   onClose(): void;
 }
 
@@ -32,13 +32,15 @@ export function CuePreviewDrawer(p: CuePreviewDrawerProps): ReactNode {
       onClose={p.onClose}
       testID="cue-preview-drawer"
       footer={
-        <ActionButton
-          label={t('picker.insert')}
-          icon="plus"
-          onPress={() => bp && p.onInsert(bp)}
-          testID="cue-preview-insert"
-          style={styles.insert}
-        />
+        p.onInsert ? (
+          <ActionButton
+            label={t('picker.insert')}
+            icon="plus"
+            onPress={() => bp && p.onInsert?.(bp)}
+            testID="cue-preview-insert"
+            style={styles.insert}
+          />
+        ) : undefined
       }
     >
       {bp ? (

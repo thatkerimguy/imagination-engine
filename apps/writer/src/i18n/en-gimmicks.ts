@@ -2,9 +2,9 @@
 // Interpolation uses {{name}} placeholders.
 export const enGimmicks = {
   // Catalog browser
-  'catalog.title': 'Insert cue',
-  'catalog.count': '{{n}} cues',
-  'catalog.search': 'Search cues',
+  'catalog.title': 'Story Effects',
+  'catalog.count': '{{n}} effects',
+  'catalog.search': 'Search story effects',
   'catalog.close': 'Close catalog',
   'catalog.recent': 'Recent',
   'catalog.loading': 'Loading the catalog…',
@@ -18,15 +18,15 @@ export const enGimmicks = {
   'catalog.genre.sci-fi': 'Sci-Fi',
   'catalog.genre.horror': 'Horror',
   'catalog.genre.core': 'Core',
-  'catalog.chipA11y': '{{label}}, {{n}} cues',
+  'catalog.chipA11y': '{{label}}, {{n}} effects',
   'catalog.pro': 'Pro',
   'catalog.favorite': 'Add {{name}} to favorites',
   'catalog.unfavorite': 'Remove {{name}} from favorites',
   'catalog.insertA11y': 'Insert {{name}}. {{tagline}}',
-  'catalog.empty': 'No cues match',
+  'catalog.empty': 'No effects match',
   'catalog.emptyHint': 'Try another word or pick a different genre.',
   'catalog.emptyFavs': 'No favorites yet',
-  'catalog.emptyFavsHint': 'Tap the star on a cue to keep it here.',
+  'catalog.emptyFavsHint': 'Tap the star on an effect to keep it here.',
 
   // Engine category labels (catalog rows)
   'engine.frame-hud': 'Status Panel',
@@ -49,6 +49,9 @@ export const enGimmicks = {
   'cue.missing': 'This cue is not installed on this device.',
   'cue.notEnabled': 'Not enabled',
   'cue.beatStop': 'Beat stop',
+  'cue.preview': 'Preview effect',
+  'form.tier.content': 'Content',
+  'form.tier.style': 'Style & Behavior',
   'form.reset': 'Reset to sample',
   'form.done': 'Done',
   'form.invalid': 'Some fields need attention.',

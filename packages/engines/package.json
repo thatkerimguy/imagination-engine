@@ -7,6 +7,9 @@
   "exports": {
     "./shared": "./src/shared/index.ts",
     "./shared/stingers": "./src/shared/synth-stingers.ts",
+    "./atmosphere": "./src/shared/atmosphere-presets.ts",
+    "./audio-bed/scenes": "./src/audio-bed/scenes.ts",
+    "./particle-field/sim": "./src/particle-field/sim.ts",
     "./blueprints": "./src/blueprints/index.ts",
     "./frame-hud": "./src/frame-hud/index.ts",
     "./chat-thread": "./src/chat-thread/index.ts",

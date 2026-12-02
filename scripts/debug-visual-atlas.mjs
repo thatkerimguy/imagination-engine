@@ -29,7 +29,7 @@
  *   node scripts/debug-visual-atlas.mjs --out=debug-audit      # Custom output folder
  */
 import { execSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -677,7 +677,7 @@ async function captureWriterScreens(browser, report) {
     { id: 'library', label: 'Library Home', path: '' },
     { id: 'notes', label: 'Notes / Story Bible', path: 'folders' },
     { id: 'editor', label: 'Chapter Editor', path: 'novel/vertical-slice/chapter/s01/ch01' },
-    { id: 'visual-dna', label: 'Visual DNA Studio', path: 'novel/vertical-slice/visual-dna' },
+    { id: 'visual-dna', label: 'Book Style Studio', path: 'novel/vertical-slice/visual-dna' },
     { id: 'settings', label: 'Settings', path: 'settings' },
     { id: 'help', label: 'Help & Legal', path: 'help' },
   ];
@@ -802,7 +802,7 @@ function writeLocalGallery(report) {
       : ''
   }
 
-  <h2>All 22 Book Visual DNAs (${report.dnas.length} live snapshots)</h2>
+  <h2>All ${report.meta.totalDnas} Book Visual DNAs (${report.dnas.length} live snapshots)</h2>
   <div class="grid">
     ${report.dnas
       .map(
@@ -841,6 +841,9 @@ async function main() {
 
   mkdirSync(SNAP_DIR, { recursive: true });
   mkdirSync(CANVAS_DIR, { recursive: true });
+  for (const stale of readdirSync(CANVAS_DIR)) {
+    if (/\.(png|jpg)$/i.test(stale)) rmSync(join(CANVAS_DIR, stale), { force: true });
+  }
 
   const commit = gitShortHead();
   const dnaReg = await loadDnaRegistry();
@@ -878,7 +881,7 @@ async function main() {
   try {
     let dnaTilesByCat = null;
     if (!SKIP_DNAS) {
-      console.log('1/3 Capturing all 22 Book Visual DNAs...');
+      console.log(`1/3 Capturing all ${dnaReg.ids.length} Book Visual DNAs...`);
       dnaTilesByCat = await captureAllDnas(browser, dnaReg, allBps, report);
     }
 
@@ -908,17 +911,30 @@ async function main() {
     const dnaIssues = report.dnas.reduce((n, d) => n + d.issues.length, 0);
     if (dnaTilesByCat) {
       const dnaCols = THEMES.length === 2 ? 6 : 4; // 6 cols = 3 Dark+Light DNA pairs per row
+      const dnaCanvasName = `01-master-all-${dnaReg.ids.length}-dnas`;
       const c1 = await composeCanvasAtlas(browser, {
         title: `Canvas 01 — All ${dnaReg.ids.length} Book Visual DNAs (${THEMES.join(' + ')})`,
         subtitle: `commit ${commit} · ${DNA_CARD_COUNT} archetypes/DNA · ${report.dnas.length} live renders · ${dnaIssues} DOM warnings`,
         sections: [
-          { heading: 'CORE STUDIO (6 DNAs · Dark & Light)', cols: dnaCols, tiles: dnaTilesByCat.core },
-          { heading: 'SPECULATIVE & GENRE (8 DNAs · Dark & Light)', cols: Math.min(8, dnaCols), tiles: dnaTilesByCat.genre },
-          { heading: 'GROUNDED & LITERARY (8 DNAs · Dark & Light)', cols: Math.min(8, dnaCols), tiles: dnaTilesByCat.grounded },
+          {
+            heading: `CORE STUDIO (${dnaReg.categories.core.length} DNAs · Dark & Light)`,
+            cols: dnaCols,
+            tiles: dnaTilesByCat.core,
+          },
+          {
+            heading: `SPECULATIVE & GENRE (${dnaReg.categories.genre.length} DNAs · Dark & Light)`,
+            cols: Math.min(8, dnaCols),
+            tiles: dnaTilesByCat.genre,
+          },
+          {
+            heading: `GROUNDED & LITERARY (${dnaReg.categories.grounded.length} DNAs · Dark & Light)`,
+            cols: Math.min(8, dnaCols),
+            tiles: dnaTilesByCat.grounded,
+          },
         ],
-        outBase: join(CANVAS_DIR, '01-master-all-22-dnas'),
+        outBase: join(CANVAS_DIR, dnaCanvasName),
       });
-      recordCanvases('01-master-all-22-dnas', c1);
+      recordCanvases(dnaCanvasName, c1);
     }
 
     const packIssues = report.packs.reduce((n, p) => n + p.issues.length, 0);
@@ -951,13 +967,14 @@ async function main() {
           }
         }
       }
+      const bpCanvasName = `02-master-all-${selectedBpCount}-blueprints`;
       const c2 = await composeCanvasAtlas(browser, {
         title: `Canvas 02 — All ${selectedBpCount} Blueprints across ${packs.length} Packs (${THEMES.join(' + ')} · ${TIERS.join(' + ')})`,
         subtitle: `commit ${commit} · ${packTiles.length} live sheets · ${packIssues} DOM warnings · ${sampleMismatches.length} sampleProps mismatches`,
         sections,
-        outBase: join(CANVAS_DIR, '02-master-all-100-blueprints'),
+        outBase: join(CANVAS_DIR, bpCanvasName),
       });
-      recordCanvases('02-master-all-100-blueprints', c2);
+      recordCanvases(bpCanvasName, c2);
     }
 
     if (writerTiles.length) {

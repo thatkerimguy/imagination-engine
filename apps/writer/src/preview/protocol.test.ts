@@ -66,7 +66,7 @@ describe('OVERHAUL-03 live tier + Visual DNA', () => {
   it('defaults Chrome Tide to Noir Rain and other books to Editorial Minimal', () => {
     expect(previewDna({ id: 'vertical-slice' })).toBe('noir-rain');
     expect(previewDna({ id: 'my-book' })).toBe('editorial-minimal');
-    expect(previewDna({ id: 'vertical-slice', visualDna: 'celestial-ink' })).toBe('celestial-ink');
+    expect(previewDna({ id: 'vertical-slice', visualDna: 'xianxia-jade' })).toBe('xianxia-jade');
   });
 });
 

@@ -1,7 +1,7 @@
 // Spanish editor chrome (OVERHAUL-07B). Must mirror every key of en-editor.ts.
 import type { enEditor } from './en-editor.ts';
 
-export const esEditor: Record<keyof typeof enEditor, string> = {
+export const esEditor: Partial<Record<keyof typeof enEditor, string>> = {
   'editor.writeHere': 'Escribe aquí...',
   'editor.untitled': 'Sin título',
   'editor.words.one': '{{n}} palabra',

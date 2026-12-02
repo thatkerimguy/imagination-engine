@@ -73,7 +73,7 @@ describe('smoke-packs: local R2 download → verify → cache → FTS5', () => {
   it('fetches the published 8-pack manifest', async () => {
     const m = await fetchManifest(`${HOST}/manifest.json`, adapter);
     expect(m.packs).toHaveLength(8);
-    expect(m.packs.reduce((n, e) => n + e.count, 0)).toBe(100);
+    expect(m.packs.reduce((n, e) => n + e.count, 0)).toBe(34);
   });
 
   it('installs every signed pack, caches it, and FTS5 finds it immediately', async () => {
@@ -89,7 +89,7 @@ describe('smoke-packs: local R2 download → verify → cache → FTS5', () => {
     }
     const ms = performance.now() - t0;
     expect(cache.m.size).toBe(8);
-    expect((await repo.search({ limit: 1500 })).length).toBe(100);
+    expect((await repo.search({ limit: 1500 })).length).toBe(34);
     const fts = await ftsMirror(db);
     const baro = await fts({ text: 'barometer', limit: 10 });
     expect(baro.map((r) => r.title)).toContain('Aneroid Barometer');

@@ -2,17 +2,21 @@
 // ⋯ menu), the colour popover above the toolbar, and the comment sheet.
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { SaveStatus as SaveState } from '../store/autosave.ts';
 import { ActionButton } from '../ui/ActionButton.tsx';
+import { hitSlopFor } from '../ui/a11y.ts';
 import { Field } from '../ui/Field.tsx';
+import { Glyph } from '../ui/Glyph.tsx';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { PopoverMenu, type MenuItem } from '../ui/PopoverMenu.tsx';
+import { Press } from '../ui/Press.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { TopBar } from '../ui/TopBar.tsx';
 import { useLayoutClass } from '../ui/use-layout-class.ts';
 import { Txt } from '../ui/Txt.tsx';
-import { space } from '../ui/tokens.ts';
-import { makeStyles } from '../ui/theme.tsx';
+import { radius, space } from '../ui/tokens.ts';
+import { makeStyles, useTheme } from '../ui/theme.tsx';
 import { ColorSwatchRow } from './FormattingToolbar.tsx';
 import { WordPill } from './WordPill.tsx';
 
@@ -50,6 +54,8 @@ const useStyles = makeStyles((t) => ({
 
 export function EditorTopBar(p: EditorTopBarProps): ReactNode {
   const expanded = useLayoutClass() === 'expanded';
+  const { colors } = useTheme();
+  const { t } = useI18n();
   return (
     <TopBar
       scrolled={p.scrolled}
@@ -68,6 +74,7 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
         <View style={styles.actions}>
           <IconBtn
             icon="rotate-ccw"
+            box={38}
             accessibilityLabel="Undo"
             onPress={p.onUndo}
             disabled={!p.canUndo}
@@ -75,6 +82,7 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
           />
           <IconBtn
             icon="rotate-cw"
+            box={38}
             accessibilityLabel="Redo"
             onPress={p.onRedo}
             disabled={!p.canRedo}
@@ -83,6 +91,7 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
           {expanded ? (
             <IconBtn
               icon="sidebar"
+              box={38}
               accessibilityLabel={p.referenceOpen ? 'Close reference pane' : 'Open reference pane'}
               active={p.referenceOpen}
               onPress={p.onReference}
@@ -90,12 +99,22 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
             />
           ) : null}
           {p.onPreview ? (
-            <IconBtn
-              icon="play"
-              accessibilityLabel="Live preview"
+            <Press
+              accessibilityRole="button"
+              accessibilityLabel={t('nav.preview')}
               onPress={p.onPreview}
+              hitSlop={hitSlopFor(78, 32)}
               testID="preview-button"
-            />
+              style={[
+                styles.previewPill,
+                { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+              ]}
+            >
+              <Glyph name="play" size={14} color="accent" />
+              <Txt variant="label" color="accent" numberOfLines={1}>
+                {t('nav.preview')}
+              </Txt>
+            </Press>
           ) : null}
           <PopoverMenu items={p.menu} accessibilityLabel="More" testID="editor-menu" />
         </View>
@@ -105,7 +124,17 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', alignItems: 'center' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  previewPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 32,
+    paddingHorizontal: 10,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    marginHorizontal: 2,
+  },
 });
 
 type MenuAction =

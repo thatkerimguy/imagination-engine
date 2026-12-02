@@ -68,6 +68,16 @@ export const savedIds = (favorites: readonly string[], recent: readonly string[]
 export type HubTab = 'genres' | 'effects' | 'saved';
 export const HUB_TABS: readonly HubTab[] = ['genres', 'effects', 'saved'];
 
+/** Curated 6 essential blueprints surfaced in the Start Here shelf for first-time authors. */
+export const START_HERE_IDS = [
+  'cyberbrain-link',
+  'police-dossier',
+  'system-notification',
+  'dice-throw-3d',
+  'wax-seal-letter',
+  'editors-footnote',
+] as const;
+
 /** Every sub-page is one level deep, so Back always lands on the hub. */
 export const backRoute = (): CatalogRoute => HUB;
 

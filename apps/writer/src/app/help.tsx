@@ -1,6 +1,6 @@
 // Help & Legal: cue guide, formatting, backup, licenses, legal links. Fully offline except
 // the external legal links.
-import { Stack, useRouter } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 import { ShortcutsSheet } from '../editor/ShortcutsSheet.tsx';
@@ -16,7 +16,6 @@ import {
 } from '../help/help-content.ts';
 import { LicensesSheet } from '../help/LicensesSheet.tsx';
 import { loadPublishConfig } from '../publish/publish-settings.ts';
-import { routes } from '../routes.ts';
 import { useRepository } from '../store/context.tsx';
 import { CardGroup } from '../ui/CardGroup.tsx';
 import { ListRow, Page, SectionLabel } from '../ui/Page.tsx';
@@ -34,7 +33,6 @@ const LEGAL_ROWS: readonly { page: LegalPage; title: StringKey }[] = [
 export default function HelpScreen(): ReactNode {
   const repo = useRepository();
   const { t } = useI18n();
-  const router = useRouter();
   const [apiUrl, setApiUrl] = useState('');
   const [shortcuts, setShortcuts] = useState(false);
   const [licenses, setLicenses] = useState(false);
@@ -71,7 +69,7 @@ export default function HelpScreen(): ReactNode {
             {t(TERMS_KEY)}
           </Txt>
           <CardGroup>
-            {LEGAL_ROWS.map((r) => {
+            {LEGAL_ROWS.map((r, i) => {
               const url = legalUrl(apiUrl, r.page) || legalUrl(DEFAULT_LEGAL_BASE, r.page);
               return (
                 <ListRow
@@ -80,17 +78,11 @@ export default function HelpScreen(): ReactNode {
                   title={t(r.title)}
                   detail={url ? undefined : t('help.needsApiUrl')}
                   onPress={url ? () => void Linking.openURL(url) : undefined}
+                  last={i === LEGAL_ROWS.length - 1}
                   testID={`help-legal-${r.page}`}
                 />
               );
             })}
-            <ListRow
-              icon="activity"
-              title={t('help.doctor')}
-              onPress={() => router.push(routes.doctor)}
-              last
-              testID="help-open-doctor"
-            />
           </CardGroup>
         </View>
       </View>

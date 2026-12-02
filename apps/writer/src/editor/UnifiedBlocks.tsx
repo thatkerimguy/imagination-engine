@@ -73,6 +73,9 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
     [blocks, styles, includeCues],
   );
   const blank = real.length === 0;
+  const emptyChapter =
+    includeCues &&
+    (blank || (blocks.length === 1 && blocks[0]?.kind === 'prose' && blocks[0].text.trim() === ''));
   const segments = useMemo<EditorSegment[]>(
     () => (blank ? [blankRun(blankId)] : real),
     [blank, blankId, real],
@@ -112,6 +115,7 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
                 selectedId={selected}
                 autoFocus={blank || seg.blockIds.some((id) => id === p.focusId)}
                 bridging={bridging}
+                emptyChapter={emptyChapter}
                 samsungSafeIme={p.samsungSafeIme}
                 forcedBlockId={forcedBlockId}
                 forcedSel={forcedBlockId ? p.forcedSelection(forcedBlockId) : undefined}

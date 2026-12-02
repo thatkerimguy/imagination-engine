@@ -34,7 +34,7 @@ export function WordPill(p: WordPillProps): ReactNode {
         accessibilityState={toggles ? { expanded: !!p.ribbonOpen } : undefined}
         testID="stats-pill"
       >
-        <Txt variant="meta" color="inkMuted">
+        <Txt variant="meta" color="inkMuted" numberOfLines={1} style={styles.label}>
           {label}
         </Txt>
         {toggles ? (
@@ -49,7 +49,8 @@ export function WordPill(p: WordPillProps): ReactNode {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', flexShrink: 1 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, flexShrink: 1 },
+  label: { flexShrink: 1 },
   flip: { transform: [{ rotate: '180deg' }] },
 });

@@ -1,8 +1,8 @@
 // English strings for the Book Visual DNA Studio. Interpolation uses {{name}} placeholders.
 export const enDna = {
-  'dna.row': 'Visual DNA & Book Style',
+  'dna.row': 'Book Style',
   'dna.rowSub': 'Palette, type, and ornament',
-  'dna.title': 'Visual DNA',
+  'dna.title': 'Book Style',
   'dna.save': 'Save',
   'dna.reset': 'Reset to preset',
   'dna.saved': 'Book style saved',

@@ -64,6 +64,8 @@ export function EditorSheets(p: EditorSheetsProps): ReactNode {
           visible
           blocks={chapter.blocks}
           styles={draft.styles}
+          atmosphere={chapter.atmosphere}
+          onAtmosphere={(atmosphere) => draft.update((c) => ({ ...c, atmosphere }))}
           onJump={p.jump}
           onClose={close}
         />
@@ -104,7 +106,12 @@ export function EditorSheets(p: EditorSheetsProps): ReactNode {
         <CatalogSheet visible novelId={novelId} onPick={a.pickBlueprint} onClose={a.closePicker} />
       ) : null}
       {cueBlock ? (
-        <CueSheet block={cueBlock} update={draft.update} onDone={() => a.openSheet(null)} />
+        <CueSheet
+          block={cueBlock}
+          novelId={novelId}
+          update={draft.update}
+          onDone={() => a.openSheet(null)}
+        />
       ) : null}
     </>
   );

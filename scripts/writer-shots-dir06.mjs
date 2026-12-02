@@ -39,6 +39,15 @@ export async function dir06Pass(page, { WRITER, packAt, tid, ok, fail, editor })
   await tid('card-privacy').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
   const privacy = await page.screenshot();
+  if ((await tid('open-doctor').count()) === 1) {
+    await tid('open-doctor').click();
+    await tid('doctor-summary').waitFor({ timeout: 10000 });
+    ok('Settings opens Library Repair (Document Doctor)');
+    await page.goto(`${WRITER}settings`);
+    await tid('open-help').waitFor({ timeout: 15000 });
+  } else {
+    fail('Settings is missing open-doctor');
+  }
   await tid('open-help').click();
   await tid('help-screen').waitFor({ timeout: 15000 });
   // OVERHAUL-07B: the guide is a 3-line summary card; the full list lives in its modal.
@@ -48,8 +57,11 @@ export async function dir06Pass(page, { WRITER, packAt, tid, ok, fail, editor })
   await tid('sheet-close').last().click();
   if (modules === 28) ok('Gimmick Guide lists all 28 starter blueprints');
   else fail(`Gimmick Guide lists ${modules} modules`);
-  for (const id of ['help-open-shortcuts', 'help-licenses', 'help-open-doctor'])
+  for (const id of ['help-open-shortcuts', 'help-licenses'])
     if ((await tid(id).count()) !== 1) fail(`Help is missing ${id}`);
+  if ((await tid('help-open-doctor').count()) === 0)
+    ok('Help omits duplicate Library Repair row');
+  else fail('Help still renders duplicate help-open-doctor row');
   await page.waitForTimeout(300);
   const helpTop = await page.screenshot();
   await tid('help-licenses').evaluate((el) => el.scrollIntoView({ block: 'center' }));

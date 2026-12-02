@@ -16,6 +16,7 @@ import {
 } from './catalog-nav.ts';
 import { CatalogListPage, type CatalogListPageProps } from './CatalogListPage.tsx';
 import { HubRow } from './CatalogHubParts.tsx';
+import { StartHereShelf } from './StartHereShelf.tsx';
 import { EFFECT_FAMILIES, familyCounts } from './effect-families.ts';
 import type { CatalogState } from './use-catalog.ts';
 
@@ -86,6 +87,13 @@ function GenresTab(p: CatalogHubProps): ReactNode {
       keyboardShouldPersistTaps="handled"
       testID="catalog-section-genres"
     >
+      <StartHereShelf
+        cat={p.cat}
+        dna={p.list.dna}
+        look={p.list.look}
+        onInsert={p.list.onInsert}
+        onPreview={p.list.onPreview}
+      />
       <SegmentControl<GenreCategory>
         compact
         options={options}

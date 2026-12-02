@@ -21,10 +21,11 @@ export const enHelp = {
   'help.body.backup.web.title': 'Web publishing',
   'help.body.backup.web.body':
     'Publish a novel to a shareable link, and unpublish it whenever you like from the same screen.',
-  'help.body.new.1': 'Welcome tour and this Help & Legal guide, both fully offline.',
-  'help.body.new.2': 'Backups to an external folder, plus a 30-day Trash.',
-  'help.body.new.3': 'EPUB 3 export and web publishing with takedown tools.',
-  'help.body.new.4': 'Large-screen layouts, hardware keyboard shortcuts and Calm Mode.',
+  'help.body.new.1': 'Continuous prose editor with dialogue, scene breaks, and offline preview.',
+  'help.body.new.2':
+    'Three-layer story effects: 34 inline objects plus scene sound, particles, and lighting.',
+  'help.body.new.3': 'Twelve calibrated Book Style presets with dark and light paper stocks.',
+  'help.body.new.4': 'External folder backups, 30-day Trash, and clean EPUB 3 export.',
   'help.body.licensesTitle': 'Open-source licenses',
   'help.body.lic.fontsNotice': 'Copyright their respective authors, distributed via Google Fonts.',
   'help.body.lic.threeName': 'Three.js (web reader only)',

@@ -1,4 +1,6 @@
-// Layer 2 Scene Atmosphere preset options for the Writer (pure data, zero engine imports).
+// Layer 2 Scene Atmosphere preset options and pure helpers for the Writer (zero engine/RN imports).
+import type { AtmosphereMeta } from '@kn/core';
+
 export interface AtmospherePresetOption {
   readonly id: string;
   readonly label: string;
@@ -33,3 +35,43 @@ export const LIGHTING_PRESET_OPTIONS: readonly AtmospherePresetOption[] = [
   { id: 'sepia-memory', label: 'Sepia Memory' },
   { id: 'soft-spotlight', label: 'Soft Spotlight' },
 ];
+
+const OPTION_MAPS: Readonly<Record<keyof AtmosphereMeta, readonly AtmospherePresetOption[]>> = {
+  audioPreset: AUDIO_PRESET_OPTIONS,
+  particlePreset: PARTICLE_PRESET_OPTIONS,
+  lightingPreset: LIGHTING_PRESET_OPTIONS,
+};
+
+const AXIS_LABELS: Readonly<Record<keyof AtmosphereMeta, string>> = {
+  audioPreset: 'Sound',
+  particlePreset: 'Particles',
+  lightingPreset: 'Lighting',
+};
+
+export const atmosphereOptionLabel = (
+  key: keyof AtmosphereMeta,
+  id: string | undefined,
+): string => OPTION_MAPS[key].find((o) => o.id === id)?.label ?? 'None';
+
+/** Returns updated AtmosphereMeta (strips 'none' entries; returns undefined when all axes are off). */
+export function patchAtmosphere(
+  current: AtmosphereMeta | undefined,
+  key: keyof AtmosphereMeta,
+  presetId: string,
+): AtmosphereMeta | undefined {
+  const entries = Object.entries(current ?? {}).filter(([k]) => k !== key);
+  if (presetId && presetId !== 'none') entries.push([key, presetId]);
+  return entries.length > 0 ? (Object.fromEntries(entries) as AtmosphereMeta) : undefined;
+}
+
+/** Compact one-line summary of active presets (empty string when all three axes are off). */
+export function atmosphereSummary(atmo: AtmosphereMeta | undefined): string {
+  if (!atmo) return '';
+  const keys: readonly (keyof AtmosphereMeta)[] = ['audioPreset', 'particlePreset', 'lightingPreset'];
+  const parts: string[] = [];
+  for (const key of keys) {
+    const val = atmo[key];
+    if (val && val !== 'none') parts.push(`${AXIS_LABELS[key]}: ${atmosphereOptionLabel(key, val)}`);
+  }
+  return parts.join(' · ');
+}

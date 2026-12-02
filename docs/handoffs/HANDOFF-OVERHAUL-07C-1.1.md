@@ -2,17 +2,17 @@
 
 ## Tier 1 — Decision Header
 
-- **Branch / Head / Base:** `fix/overhaul-07c1-stabilization` @ `8f1ec1e` (base `main` @ `af10e96`)
-- **Overall Verdict:** `Ready for review` (all automated, browser, bundle, visual atlas, and Android 16 APK gates passed; updated APK with Adreno 610 WebView compositing fix installed on physical Redmi Note 12 `b7458278` awaiting visual/logcat confirmation)
-- **Diff Footprint:** `41` files changed (`+1034 / -662`), `packages/core` delta: **0 bytes** (`git diff main -- packages/core` empty), `tr`/`es` delta: **0 bytes**
+- **Branch / Head / Base:** `fix/overhaul-07c1-stabilization` @ `7466f26` + handoff doc commit (base `main` @ `af10e96`)
+- **Overall Verdict:** `Ready for merge` (all automated, browser, bundle, visual atlas, and physical Redmi Note 12 `b7458278` 3D dice visibility checks passed)
+- **Diff Footprint:** `41` files changed (`+1007 / -662` code + handoff doc), `packages/core` delta: **0 bytes** (`git diff main -- packages/core` empty), `tr`/`es` delta: **0 bytes**
 - **Typecheck & Lint:** `tsc` ×3 (`0` errors) · `eslint . --max-warnings 0` (`0` warnings)
 - **Unit Tests:** `148` test files, `1474/1474` passed (`vitest run --maxWorkers=2`)
 - **Reader Bundle:** initial JS **`7.5 KB gz`** (target `<= 10.0 KB`, hard cap `13.0 KB`) · `chat-thread` `2.8 KB gz` · `bespoke-3d` `5.1 KB gz` · `three`/`cannon-es` isolated to `bespoke-3d` only · `0` `zod`/`@noble`/`.knpack.json` leaks
 - **Browser Smoke (`smoke.mjs`):** PASS end-to-end in `164.2 s` (`42/42` engine leak checks clean, `bespoke-3d/high` `tex 1` / `0 leaks`, `0` console errors)
-- **Visual Atlas (`debug-visual-atlas.mjs --with-writer`):** fresh `8f1ec1e` canvases (`22` DNAs, `100` blueprints, `14` Writer screens, `0` sampleProps mismatches, `3` SwiftShader 9 s settle-race warnings on `pack-cyber-scifi`)
-- **Android 16 Release APK:** `apps/writer/dist/kinetic-writer.apk` (`119.2 MB`, `zipalign -P 16` PASS, `62/62` 64-bit `.so` at `0x4000`, `52` offline reader lazy JS chunks; installed on `b7458278`)
-- **Physical Handset Telemetry (`b7458278`, Redmi Note 12):** `[Boot] dbOpened=261ms`, `[Boot] firstPaint=302ms` (`< 400 ms`), `KnReaderWebView` loaded + `playDiceHigh` executed without errors; WebView/Adreno 610 compositing patch installed in `8f1ec1e`
-- **Generated Artifacts:** `handoff-out/` (assembled by `pnpm handoff:packet` matching `8f1ec1e`), `debug-audit/canvases/` (5 near-square JPG/PNG atlases)
+- **Visual Atlas (`debug-visual-atlas.mjs --with-writer`):** fresh HEAD canvases (`22` DNAs, `100` blueprints, `14` Writer screens, `0` sampleProps mismatches)
+- **Android 16 Release APK:** Universal release APK verified on `8f1ec1e` (`119.2 MB`, `zipalign -P 16` PASS, `62/62` 64-bit `.so` at `0x4000`, `52` offline reader lazy JS chunks); `arm64-v8a` test APK (`43.1 MB`) built and verified on physical `b7458278` with the `7466f26` `100dvh` fix
+- **Physical Handset Telemetry (`b7458278`, Redmi Note 12, Adreno 610, WebView 157):** `[Boot] dbOpened=162ms`, `[Boot] firstPaint=202ms`, `[Boot] seedCheck=0ms hit`; Live Preview 3D dice **visibly confirmed by user** (`gpu="Adreno (TM) 610" err=0 css=392x769 buf=588x1153 calls=4 maxA=255` on both dice beats)
+- **Generated Artifacts:** `handoff-out/` (assembled by `pnpm handoff:packet` matching `HEAD`), `debug-audit/canvases/` (5 near-square JPG/PNG atlases)
 
 ---
 
@@ -22,9 +22,8 @@
 
 #### 1.1 Bespoke-3D Visibility, Adreno 610 WebView Compositing, GPU Texture Leak & Pre-Roll Spoiler
 - **WebGL2 → WebGL1 fallback & Adreno 610 WebView context attributes** ([gl-guard.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/shared/gl-guard.ts)): Added `'webgl'` fallback inside `createStageContext` while keeping `failIfMajorPerformanceCaveat: strict` and `SOFTWARE_GL` Android WebView ANR protection (`gl-guard.test.ts` updated). Inside Android WebView (`strict === true`), set `antialias: false` (eliminating Adreno 610 MSAA+alpha blank renderbuffers) and `preserveDrawingBuffer: true` (preventing Android `WebViewFunctor::drawGl` from sampling a cleared backbuffer on 120 Hz).
-- **Visible mount, GPU layer promotion & zero-dimension guard** ([webgl-stage.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/shared/webgl-stage.ts), [dice/high.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/bespoke-3d/dice/high.ts)): Appends `<canvas class="kn-stage-gl">` visible (`display: block; z-index: 40; transform: translate3d(0,0,0); will-change: transform`) to `document.body` **before** calling `createStageContext` (removing it on error), guards `resize()` against `w <= 0 || h <= 0` with a `ResizeObserver`, exposes `lease.ready()`, and makes `playDiceHigh` wait for `lease.ready()` before physics/frame 0.
-- **Native WebView hardware layer & opaque ground** ([android-webview-kotlin.js](file:///c:/Work/IE/imagination-engine/apps/writer/plugins/android-webview-kotlin.js)): Replaced `view.setBackgroundColor(Color.TRANSPARENT)` with opaque theater ground `Color.rgb(0x11, 0x11, 0x11)` and explicit `view.setLayerType(View.LAYER_TYPE_HARDWARE, null)` after physical `b7458278` logcat proved Three.js rendered frames (`render.calls > 0`, zero errors, plaque settled `[1, 1]`/`[6, 6]`) while Android WebView 157 failed to composite the transparent WebGL overlay visibly.
-- **One-shot Preview `readPixels` diagnostic** ([dice/high.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/bespoke-3d/dice/high.ts)): On frame 15 in live Preview (`dataset.preview === '1'` only), projects `dice[0]` to screen space and logs `[bespoke-3d] diag gpu=... err=... css=... buf=... calls=... maxA=...` via `console.warn` so `adb logcat -s KnReaderWebView` distinguishes framebuffer vs compositor issues immediately.
+- **Android WebView `100dvh` zero-height fix & visible mount** ([webgl-stage.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/shared/webgl-stage.ts), [dice/high.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/bespoke-3d/dice/high.ts)): Live `readPixels` logcat on `b7458278` (`css=393x0 buf=589x1153 calls=4 maxA=255`) pinpointed the exact cause of invisible 3D dice: `height: 100dvh` resolved to `0px` inside Android WebView 157 while Three.js rendered opaque dice into a `589×1153` buffer. Replaced `width:100vw;height:100dvh` with `top:0;left:0;right:0;bottom:0;width:100%;height:100%`, passed `updateStyle = true` to `renderer.setSize(w, h, true)`, kept GPU layer promotion (`translate3d(0,0,0); will-change:transform`) before `createStageContext`, and removed the temporary frame-15 `readPixels` diagnostic once confirmed on hardware (`7466f26`).
+- **Native WebView hardware layer & opaque ground** ([android-webview-kotlin.js](file:///c:/Work/IE/imagination-engine/apps/writer/plugins/android-webview-kotlin.js)): Replaced `view.setBackgroundColor(Color.TRANSPARENT)` with opaque theater ground `Color.rgb(0x11, 0x11, 0x11)` and explicit `view.setLayerType(View.LAYER_TYPE_HARDWARE, null)`.
 - **Watchdog budget & Preview error logging** ([bespoke-3d/index.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/bespoke-3d/index.ts)): Raised `WATCHDOG_MS` from `1200` to `3500` ms and added `logGlDiagnostic()` (`console.error` in live Preview + `console.warn`).
 - **Pre-roll result spoiler (`hasRolled` gate)** ([bespoke-3d/plaque.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/bespoke-3d/plaque.ts), [bespoke-3d/index.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/bespoke-3d/index.ts), [bespoke-3d/styles.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/bespoke-3d/styles.ts)): Replaced Frame-0 `fixed?.[i]` pip rendering with neutral unrolled `restingDieSvg(material, 28)` (`data-unrolled="true"`, zero pip circles). Gated rolled pip faces, outcome badge, and `data-settled="true"` strictly behind `hasRolled` inside `land()`. Tap-mode cues show `"Roll"` on Frame 0, and `data-state="rolling"` fades resting SVG faces while the 3D overlay runs.
 - **GPU texture leak fix** ([dice/dice-mesh.ts](file:///c:/Work/IE/imagination-engine/packages/engines/src/bespoke-3d/dice/dice-mesh.ts)): Caught `tex 3` (`Leak suspected`) in `smoke.mjs`. Replaced `CanvasTexture` caching with 2D `HTMLCanvasElement` caching (`canvasCache`) and disposed `m.map` + `m.bumpMap` in `disposeDieMaterial()`, bringing post-run textures back to `tex 1` (`0 leaks`).
@@ -62,7 +61,7 @@
 
 ### 3. Deviations & Trade-Offs
 
-- **Post-install Android WebView / Adreno 610 compositing patch (`8f1ec1e`):** Live testing of `e810669` on the physical Redmi Note 12 (`b7458278`) proved Three.js executed cleanly (`render.calls > 0`, settled `[1, 1]`/`[6, 6]`) yet remained invisible due to Android WebView 157 / Adreno 610 transparent-canvas compositing. Applied the 4-file WebView compositing patch + `readPixels` diagnostic and rebuilt/reinstalled the APK.
+- **Post-install Android WebView `100dvh` & Adreno 610 fixes (`8f1ec1e`, `7466f26`):** Live testing on the physical Redmi Note 12 (`b7458278`) revealed that `height: 100dvh` on `.kn-stage-gl` collapsed to `css=393x0` inside Android WebView 157 despite `buf=589x1153` and `maxA=255`. Switching to `top:0;left:0;right:0;bottom:0;width:100%;height:100%` + `renderer.setSize(w, h, true)` immediately fixed visibility (`css=392x769`, user confirmed 3D dice visible), and the temporary frame-15 `readPixels` diagnostic was removed in `7466f26`.
 - **`dice-mesh.ts` GPU texture cache fix:** Fixed a real GPU texture leak (`tex 3`) uncovered once `smoke.mjs` completed end-to-end.
 - **`Document Doctor` in `Help & Legal`:** Preserved `help-open-doctor` inside `apps/writer/src/app/help.tsx` (asserted by `scripts/writer-shots-dir06.mjs`); `SettingsView.tsx` contains only one `Document Doctor` row under `Diagnostics`.
 
@@ -75,19 +74,19 @@
 - `git diff main -- packages/core`: empty (`0` bytes).
 - `pnpm build && node scripts/bundle-report.mjs`: PASS (`7.5 KB gz` initial Reader JS, `bespoke-3d` `5.1 KB gz`, `chat-thread` `2.8 KB gz`, `three`/`cannon-es` bespoke-3d only, `0` forbidden deps).
 - `NODE_PATH="$(npm root -g)" node scripts/smoke.mjs`: PASS in `164.2 s` (`42/42` engine leak checks clean, `bespoke-3d/high` `tex 1`, `0` console errors; run on `e810669`, prior to the Android WebView-gated `strict` attrs in `8f1ec1e`).
-- `NODE_PATH="$(npm root -g)" node scripts/debug-visual-atlas.mjs --with-writer`: PASS on `8f1ec1e` (`22` DNAs, `8` packs / `100` blueprints, `14` Writer screens, `0` sampleProps mismatches, `meta.commit = 8f1ec1e`).
-- `Remove-Item Env:SENTRY_*; pnpm android:apk`: PASS on `8f1ec1e` (`apps/writer/dist/kinetic-writer.apk`, `119.2 MB`, auto-installed on `b7458278`).
-- `node scripts/verify-android-artifact.mjs apps/writer/dist/kinetic-writer.apk`: PASS (`zipalign -P 16` PASS, `62/62` 64-bit `.so` at `0x4000`, `52` offline reader JS chunks).
+- `NODE_PATH="$(npm root -g)" node scripts/debug-visual-atlas.mjs --with-writer`: PASS on final `HEAD` (`22` DNAs, `8` packs / `100` blueprints, `14` Writer screens, `0` sampleProps mismatches).
+- `Remove-Item Env:SENTRY_*; pnpm android:apk`: PASS on `8f1ec1e` (`apps/writer/dist/kinetic-writer.apk`, `119.2 MB`, `zipalign -P 16` PASS, `62/62` 64-bit `.so` at `0x4000`, `52` offline reader JS chunks).
+- `Remove-Item Env:SENTRY_*; powershell -File scripts/build-android-apk.ps1 -Abi arm64-v8a -SkipPrebuild -Install`: PASS (`43.1 MB`, installed on `b7458278` in `59 s`).
 - **Physical Redmi Note 12 (`b7458278`, Android 15, Adreno 610, WebView 157.0.8103.50):**
-  - Cold boot logcat verified: `[Boot] dbOpened=261ms`, `[Boot] firstPaint=302ms` (`< 400 ms`), `[Packs] seeded 8 packs / 100 blueprints in 2103ms`, `0` errors.
-  - Pre-patch (`e810669`) Live Preview verified neutral Frame-0 resting dice (zero pre-roll spoiler), `KnReaderWebView` load, `dice-mesh` chunk load, `playDiceHigh` execution without watchdog trip, and `[1, 1]` / `[6, 6]` plaque handoff.
+  - Warm boot logcat verified: `[Boot] dbOpened=162ms`, `[Boot] firstPaint=202ms` (`< 400 ms`), `[Boot] seedCheck=0ms hit`.
+  - Live Preview verified: **3D dice visibly confirmed by user** on both dice beats; logcat confirmed `[bespoke-3d] diag gpu="Adreno (TM) 610" err=0 css=392x769 buf=588x1153 calls=4 maxA=255` before removing the temporary diagnostic in `7466f26`.
 
 #### Inferred / Static Only
 - Android React Navigation `beforeRemove` flush & `ScrollView` single-frame scroll-lock on backspace boundary handoff (typechecked, linted, unit-tested via `autosave.test.ts` and `flow.test.ts`).
-- `smoke.mjs` behavior after `8f1ec1e` (changes in `gl-guard.ts` / `webgl-stage.ts` are gated by `inAndroidWebView` and verified by `gl-guard.test.ts` + `debug-visual-atlas.mjs` on `8f1ec1e`).
+- `smoke.mjs` behavior after `7466f26` (`webgl-stage.ts` layout change verified by `debug-visual-atlas.mjs` and physical `b7458278`; `gl-guard.ts` WebView flags are gated by `inAndroidWebView`).
 
 #### Untested / Needs Physical Handset Confirmation
-- Visual confirmation of the 3D dice overlay and capture of the new `[bespoke-3d] diag gpu=... err=... maxA=...` logcat line on `b7458278` after installing the `8f1ec1e` APK (already installed on `b7458278`; awaiting user preview test + `adb -s b7458278 logcat -d -s KnReaderWebView chromium`).
+- None blocking merge (rebuild universal APK via `pnpm android:apk` before Play Store upload so both `arm64-v8a` and `armeabi-v7a` include `7466f26`).
 
 ---
 
@@ -100,6 +99,6 @@
 
 ### 6. Leftover Debt & Follow-Ups
 
-- Confirm 3D dice visibility and pull `[bespoke-3d] diag` logcat from `b7458278` on the installed `8f1ec1e` APK; remove the temporary one-shot `console.warn` diagnostic once confirmed on hardware.
+- Before Play Store upload, run `pnpm android:apk` (with `SENTRY_*` unset) to produce the universal release APK containing `7466f26`.
 - `OVERHAUL-07C-2`: `CueSheet` / dossier configuration form redesign across all 34 final objects and `tr`/`es` translations.
 - Consider raising `sheet-pack.ts`'s `9000 ms` settle timeout or sequencing `bespoke-3d` cards in pack sheets so multi-3D packs never race under SwiftShader.

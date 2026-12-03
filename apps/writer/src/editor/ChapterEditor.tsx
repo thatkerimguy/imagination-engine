@@ -3,6 +3,7 @@ import type { ChapterDocument } from '@kn/core';
 import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { TeaserSheet } from '../teaser/TeaserSheet.tsx';
+import { createBlock } from '../store/chapter-ops.ts';
 import { shareJson } from '../export/share-json';
 import type { ChapterDraft } from '../store/use-chapter-draft.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +21,7 @@ import { EditorSheets, type EditorSheet } from './EditorSheets.tsx';
 import { FindReplaceBar } from './FindReplaceBar.tsx';
 import { FormattingToolbar } from './FormattingToolbar.tsx';
 import { FOCUS_EXIT_CLEARANCE, FocusExitPill } from './LayoutPrefsSheet.tsx';
+import { insertBlockAt, previewStartId } from './line-above.ts';
 import { MetricsRibbon } from './MetricsRibbon.tsx';
 import { ReferencePane } from './ReferencePane.tsx';
 import { useBlockHandlers } from './use-block-handlers.ts';
@@ -57,7 +59,13 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
     hiddenTools: prefs.hiddenTools,
     defaultAlign: typo.defaultAlign,
   });
-  const preview = () => p.onPreview(a.selectedId);
+  const fromId = previewStartId(chapter.blocks, a.selectedId);
+  const preview = () => p.onPreview(fromId);
+  const insertProseAt = (index: number): void => {
+    const block = createBlock('prose');
+    draft.update((c) => insertBlockAt(c, index, block));
+    a.focusAfter(block.id, { start: 0, end: 0 });
+  };
   const [sheet, setSheet] = useState<EditorSheet>(null);
   const [findOpen, setFindOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
@@ -108,6 +116,8 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
           onUndo={draft.undo}
           onRedo={draft.redo}
           onPreview={preview}
+          onPreviewFromHere={fromId ? () => p.onPreview(fromId) : undefined}
+          onPreviewFromStart={() => p.onPreview(null)}
           referenceOpen={refOpen}
           onReference={() => setRefOpen((o) => !o)}
           menu={chapterMenu(setSheet, {
@@ -184,6 +194,7 @@ export function ChapterEditor(p: ChapterEditorProps): ReactNode {
               forcedSelection={f.forcedSelection}
               onSelectionChange={f.onSelectionChange}
               onRunChange={u.onRunChange}
+              onInsertProseAt={insertProseAt}
               tools={u.tools}
             />
             <ChapterFooter hidden={focusMode} onOutline={() => setSheet('outline')} />

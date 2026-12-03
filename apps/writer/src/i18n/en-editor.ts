@@ -49,4 +49,11 @@ export const enEditor = {
   'preview.custom': 'Custom reader',
   'preview.connecting': 'Connecting…',
   'preview.notConnected': 'Not connected',
+  'preview.fromHere': 'Preview from here',
+  'preview.fromStart': 'Preview from start',
+  'preview.options': 'Preview options',
+  'preview.fromSelected': 'Previewing from selected block',
+  'preview.restartFromStart': 'Restart from start',
+  'blocks.lineAbove': 'Line above',
+  'blocks.insertAbove': 'Start a new line above',
 } as const;

@@ -1,7 +1,7 @@
 // Folio icon button: 44dp box + hitSlop to a 48dp touch target, 20px Feather glyph, circular clipped tint on press, optional
 // active accent state. No fills, no pills.
 import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type Insets } from 'react-native';
 import { Glyph, type GlyphName } from './Glyph.tsx';
 import { hitSlopFor } from './a11y.ts';
 import { Press } from './Press.tsx';
@@ -25,6 +25,8 @@ export interface IconBtnProps {
   box?: number;
   disabled?: boolean;
   testID?: string;
+  /** Override touch slop (default grows `box` to 48dp); inline rows pass `inlineHitSlop`. */
+  hitSlop?: Insets;
 }
 
 export function IconBtn(p: IconBtnProps): ReactNode {
@@ -39,7 +41,7 @@ export function IconBtn(p: IconBtnProps): ReactNode {
       disabled={p.disabled}
       onPress={p.onPress}
       testID={p.testID}
-      hitSlop={hitSlopFor(box)}
+      hitSlop={p.hitSlop ?? hitSlopFor(box)}
       style={[
         styles.base,
         circleBox(box),

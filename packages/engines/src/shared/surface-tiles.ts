@@ -3,7 +3,7 @@
 // are no per-frame SVG filters (feTurbulence) and no bitmap downloads. Deterministic Mulberry32
 // noise seeded by the material name keeps tiles identical across sessions.
 import type { DnaTheme, SurfaceMaterial } from '@kn/core/dna';
-import { drawMaterialTile } from './surface-tiles-draw.ts';
+import { drawMaterialTile, WRAP9 } from './surface-tiles-draw.ts';
 
 const SIZE = 128;
 const cache = new Map<string, string>();
@@ -45,11 +45,15 @@ const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
     for (let i = 0; i < 6; i++) {
       const x = rnd() * SIZE;
       const y = rnd() * SIZE;
+      const ex = x + 10 + rnd() * 14;
+      const ey = y + 6 + rnd() * 10;
       g.strokeStyle = ink(0.05);
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(x + 10 + rnd() * 14, y + 6 + rnd() * 10);
-      g.stroke();
+      for (const [dx, dy] of WRAP9) {
+        g.beginPath();
+        g.moveTo(x + dx, y + dy);
+        g.lineTo(ex + dx, ey + dy);
+        g.stroke();
+      }
     }
   },
   parchment: (g, rnd, ink, k) => {
@@ -57,18 +61,12 @@ const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
       const x = rnd() * SIZE;
       const y = rnd() * SIZE;
       const r = 18 + rnd() * 34;
-      const grad = g.createRadialGradient(x, y, 0, x, y, r);
-      grad.addColorStop(0, ink(0.07 * k));
-      grad.addColorStop(1, ink(0));
-      g.fillStyle = grad;
-      // Draw the blot and its wrapped copies so the tile stays seamless.
-      for (const [dx, dy] of [
-        [0, 0],
-        [-SIZE, 0],
-        [SIZE, 0],
-        [0, -SIZE],
-        [0, SIZE],
-      ] as const) {
+      // Each wrapped copy gets its own gradient centred on it, so blots wrap seamlessly.
+      for (const [dx, dy] of WRAP9) {
+        const grad = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        grad.addColorStop(0, ink(0.07 * k));
+        grad.addColorStop(1, ink(0));
+        g.fillStyle = grad;
         g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
       }
     }
@@ -79,7 +77,7 @@ const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
       g.fillStyle = ink(0.08 * k);
       g.fillRect(0, y, SIZE, 1);
     }
-    for (let x = 0; x < SIZE; x += 3) {
+    for (let x = 0; x < SIZE; x += 4) {
       g.fillStyle = ink(0.025 * k);
       g.fillRect(x, 0, 1, SIZE);
     }
@@ -91,8 +89,10 @@ const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
       g.fillRect(0, y, SIZE, 1);
     }
     for (let i = 0; i < 4; i++) {
+      const y = Math.floor(rnd() * SIZE);
+      const h = 6 + Math.floor(rnd() * 10);
       g.fillStyle = ink(0.03 * k);
-      g.fillRect(0, Math.floor(rnd() * SIZE), SIZE, 6 + Math.floor(rnd() * 10));
+      for (const [dx, dy] of WRAP9) g.fillRect(dx, y + dy, SIZE, h);
     }
   },
   linen: (g, rnd, ink, k) => {
@@ -104,8 +104,10 @@ const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
     }
   },
   newsprint: (g, rnd, ink, k) => {
-    for (let y = 2; y < SIZE; y += 6) {
-      for (let x = (y / 6) % 2 ? 5 : 2; x < SIZE; x += 6) {
+    // 8 px pitch divides 128: 16 rows (even), so the half-step stagger also wraps cleanly.
+    for (let row = 0; row < SIZE / 8; row++) {
+      const y = 2 + row * 8;
+      for (let x = row % 2 ? 6 : 2; x < SIZE; x += 8) {
         g.fillStyle = ink((0.08 + rnd() * 0.1) * k);
         g.beginPath();
         g.arc(x, y, 0.8 + rnd() * 0.9, 0, Math.PI * 2);
@@ -114,6 +116,22 @@ const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
     }
   },
 };
+
+/** Paints one material into `g` (custom painter or the 9 shared ones); false when unhandled. */
+export function paintMaterialTile(
+  g: CanvasRenderingContext2D,
+  material: SurfaceMaterial,
+  dark: boolean,
+  rnd: () => number,
+  k: number,
+): boolean {
+  const rgb = dark ? '255,255,255' : '40,28,12';
+  const ink: Ink = (a) => `rgba(${rgb},${Math.min(1, a * (dark ? 1 : 0.8)).toFixed(3)})`;
+  const paint = PAINTERS[material];
+  if (!paint) return drawMaterialTile(g, material, dark, rnd, k);
+  paint(g, rnd, ink, k);
+  return true;
+}
 
 /**
  * Tile for a material as a CSS background value: `url(data:image/png;base64,…)`, or `'none'` for
@@ -131,13 +149,7 @@ export function surfaceTile(material: SurfaceMaterial, theme: DnaTheme, grain = 
     canvas.width = canvas.height = SIZE;
     const g = canvas.getContext('2d');
     if (g) {
-      const rgb = theme === 'dark' ? '255,255,255' : '40,28,12';
-      const boost = theme === 'dark' ? 1 : 0.8;
-      const ink: Ink = (a) => `rgba(${rgb},${Math.min(1, a * boost).toFixed(3)})`;
-      const rnd = mulberry32(seedOf(material));
-      const paint = PAINTERS[material];
-      if (paint) paint(g, rnd, ink, step / 2);
-      else drawMaterialTile(g, material, theme === 'dark', rnd, step / 2);
+      paintMaterialTile(g, material, theme === 'dark', mulberry32(seedOf(material)), step / 2);
       const data = canvas.toDataURL('image/png');
       if (data.startsWith('data:image/png')) url = `url(${data})`;
     }

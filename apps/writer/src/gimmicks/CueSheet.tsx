@@ -37,7 +37,8 @@ export function CueSheet(p: {
   const latest = useRef<Record<string, unknown> | null>(null);
   const [valid, setValid] = useState(true);
   const [beatStop, setBeatStop] = useState(!!p.block.beatStop);
-  const [previewOpen, setPreviewOpen] = useState(false);
+  // Snapshot of the edited props taken when the preview opens (null = closed).
+  const [previewProps, setPreviewProps] = useState<Readonly<Record<string, unknown>> | null>(null);
 
   const done = (): void => {
     const props = latest.current ?? p.block.props;
@@ -79,7 +80,7 @@ export function CueSheet(p: {
               variant="secondary"
               compact
               icon="eye"
-              onPress={() => setPreviewOpen(true)}
+              onPress={() => setPreviewProps(latest.current ?? p.block.props)}
               testID="cue-sheet-preview"
               style={styles.preview}
             />
@@ -98,10 +99,12 @@ export function CueSheet(p: {
         ) : null}
       </Sheet>
       <CuePreviewDrawer
-        blueprint={previewOpen ? bp : null}
+        blueprint={previewProps ? bp : null}
         dna={dna}
         look={look}
-        onClose={() => setPreviewOpen(false)}
+        props={previewProps}
+        theme={dark ? 'dark' : 'light'}
+        onClose={() => setPreviewProps(null)}
       />
     </>
   );

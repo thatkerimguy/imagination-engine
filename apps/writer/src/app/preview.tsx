@@ -17,6 +17,7 @@ import {
   type PreviewTier,
   type ReaderMessage,
 } from '../preview/protocol.ts';
+import { PreviewStartPill } from '../editor/PreviewSplit.tsx';
 import { RecordWrap } from '../preview/RecordStage.tsx';
 import { useForeground, useReduceMotion } from '../preview/use-host-signals.ts';
 import { useNativeShake } from '../preview/use-native-shake.ts';
@@ -81,6 +82,7 @@ function PreviewBody(): ReactNode {
   const [session, setSession] = useState(0);
   const [status, setStatus] = useState<Status>('connecting');
   const [detail, setDetail] = useState('');
+  const [pillHidden, setPillHidden] = useState(false);
   const recording = p.record === '9x16';
   const [chrome, setChrome] = useState(true);
   const showChrome = !recording || chrome;
@@ -129,6 +131,15 @@ function PreviewBody(): ReactNode {
     setDetail('');
     setSession((n) => n + 1);
     reload();
+  };
+
+  /** Restarts from block 0: the route param is dropped, so the payload is rebuilt without a start. */
+  const restartFromStart = (): void => {
+    position.current = undefined;
+    setPillHidden(true);
+    setDetail('');
+    setSession((n) => n + 1);
+    router.setParams({ block: '' });
   };
 
   const openAa = (): void => {
@@ -205,6 +216,9 @@ function PreviewBody(): ReactNode {
     <View style={[styles.screen, { paddingBottom: insets.bottom }]} testID="preview-screen">
       {header}
       <StatusBar style="light" hidden={!showChrome} />
+      {p.block && !pillHidden && !recording ? (
+        <PreviewStartPill onRestart={restartFromStart} onDismiss={() => setPillHidden(true)} />
+      ) : null}
       {banner ? (
         <PreviewBanner
           title={banner.title}

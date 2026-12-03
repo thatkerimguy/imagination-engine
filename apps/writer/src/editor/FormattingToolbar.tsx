@@ -7,15 +7,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { ToolId } from '../store/writer-prefs.ts';
 import { MIN_TOUCH } from '../ui/a11y.ts';
-import { Glyph, type GlyphName } from '../ui/Glyph.tsx';
-import { Txt } from '../ui/Txt.tsx';
+import type { GlyphName } from '../ui/Glyph.tsx';
 import { radius, space } from '../ui/tokens.ts';
 import { makeStyles } from '../ui/theme.tsx';
 import { InsertMenu } from './InsertBar.tsx';
+import { ToolbarFace } from './ToolbarFace.tsx';
 import { toolbarBottomPad } from './keyboard-offset.ts';
 import {
   ADD_TOOLS,
   FACES,
+  type Face,
   LABELS,
   nextHeadingTool,
   stripTools,
@@ -23,6 +24,16 @@ import {
 } from './toolbar-faces.ts';
 
 type Align = 'left' | 'center' | 'right';
+
+/** The single heading button shows the live level (H1/H2/H3) and a plain `H` while off. */
+const HEADING_FACES: Record<'h0' | 'h1' | 'h2' | 'h3', Face> = {
+  h0: { text: 'H', badge: true },
+  h1: FACES.h1,
+  h2: FACES.h2,
+  h3: FACES.h3,
+};
+const activeHeading = (a: Partial<Record<ToolId, boolean>>): 'h0' | 'h1' | 'h2' | 'h3' =>
+  a.h1 ? 'h1' : a.h2 ? 'h2' : a.h3 ? 'h3' : 'h0';
 
 export interface FormattingToolbarProps {
   order: ToolId[];
@@ -62,7 +73,6 @@ const useStyles = makeStyles((t) => ({
   },
   on: { backgroundColor: t.colors.surfaceTint },
   off: { opacity: 0.38 },
-  text: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
 }));
 
 function FormattingToolbarImpl(p: FormattingToolbarProps): ReactNode {
@@ -96,7 +106,7 @@ function FormattingToolbarImpl(p: FormattingToolbarProps): ReactNode {
               key={id}
               testID="tool-heading"
               label={t('editor.heading')}
-              face={{ text: 'H' }}
+              face={HEADING_FACES[activeHeading(p.active)]}
               on={headingOn}
               disabled={!!p.disabledText}
               onPress={() => p.onTool(nextHeadingTool(p.active))}
@@ -134,7 +144,7 @@ export const FormattingToolbar = memo(FormattingToolbarImpl);
 
 interface BtnProps {
   label: string;
-  face: { icon: GlyphName } | { text: string };
+  face: Face;
   on: boolean;
   disabled?: boolean;
   testID: string;
@@ -155,12 +165,7 @@ function Btn(p: BtnProps): ReactNode {
       testID={p.testID}
       style={({ pressed }) => [s.btn, (p.on || pressed) && s.on, p.disabled && s.off]}
     >
-      {'icon' in p.face ? <Glyph name={p.face.icon} size={18} color={color} /> : null}
-      {'text' in p.face ? (
-        <Txt style={s.text} color={color}>
-          {p.face.text}
-        </Txt>
-      ) : null}
+      <ToolbarFace face={p.face} color={color} />
     </Pressable>
   );
 }
@@ -169,8 +174,7 @@ function ToolButton(p: FormattingToolbarProps & { id: ToolId }): ReactNode {
   const s = useStyles();
   const { id } = p;
   const face = FACES[id];
-  const glyph: GlyphName | undefined =
-    id === 'align' ? `align-${p.align}` : 'icon' in face ? face.icon : undefined;
+  const shown: Face = id === 'align' ? { icon: `align-${p.align}` as GlyphName } : face;
   const on = !!p.active[id];
   const disabled = !!p.disabledText && TEXT_TOOLS.has(id);
   const color = on ? 'accent' : 'inkSecondary';
@@ -185,12 +189,7 @@ function ToolButton(p: FormattingToolbarProps & { id: ToolId }): ReactNode {
       testID={`tool-${id}`}
       style={({ pressed }) => [s.btn, (on || pressed) && s.on, disabled && s.off]}
     >
-      {glyph ? <Glyph name={glyph} size={18} color={color} /> : null}
-      {'text' in face ? (
-        <Txt style={s.text} color={color}>
-          {face.text}
-        </Txt>
-      ) : null}
+      <ToolbarFace face={shown} color={color} />
     </Pressable>
   );
 }

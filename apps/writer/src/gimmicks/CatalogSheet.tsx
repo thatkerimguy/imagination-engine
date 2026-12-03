@@ -2,7 +2,7 @@
 // field. Opens from Interactive Studio's Insert Cue; one tap on a card inserts the cue.
 import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import { resolveVisualDna } from '@kn/core/dna';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dnaFromNovel } from '../dna/dna-store.ts';
@@ -19,16 +19,13 @@ import {
   backAction,
   backRoute,
   canGoBack,
-  defaultCategory,
   headerTitleKey,
   recallRoute,
   rememberRoute,
   type CatalogRoute,
 } from './catalog-nav.ts';
-import { CatalogHub } from './CatalogHub.tsx';
+import { CatalogBody } from './CatalogBody.tsx';
 import { CuePreviewDrawer } from './CuePreviewDrawer.tsx';
-import { CatalogListPage } from './CatalogListPage.tsx';
-import { CatalogSearchView } from './CatalogSearchView.tsx';
 import { useCatalog } from './use-catalog.ts';
 import { PackManagerSheet } from '../packs/PackManagerSheet.tsx';
 
@@ -52,12 +49,14 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
   const dna = useMemo(() => dnaFromNovel(novel ?? { id: p.novelId }), [novel, p.novelId]);
   const look = useMemo(() => resolveVisualDna(dna, dark ? 'dark' : 'light'), [dna, dark]);
   const { pushRecent, toggleFavorite } = cat;
+  const onPickRef = useRef(p.onPick);
+  onPickRef.current = p.onPick;
   const insert = useCallback(
     (bp: GimmickBlueprint) => {
       pushRecent(bp.id);
-      p.onPick(bp);
+      onPickRef.current(bp);
     },
-    [pushRecent, p],
+    [pushRecent],
   );
   const [route, setRoute] = useState<CatalogRoute>(recallRoute);
   const [pageCount, setPageCount] = useState(0);
@@ -77,13 +76,16 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
     else p.onClose();
   }, [cat, route, go, p]);
   const showBack = searching || canGoBack(route);
-  const listProps = {
-    dna,
-    look,
-    onInsert: insert,
-    onToggleFavorite: toggleFavorite,
-    onPreview: setPreview,
-  };
+  const listProps = useMemo(
+    () => ({
+      dna,
+      look,
+      onInsert: insert,
+      onToggleFavorite: toggleFavorite,
+      onPreview: setPreview,
+    }),
+    [dna, look, insert, toggleFavorite],
+  );
   const atHub = route.page === 'hub' && !searching;
   const title = atHub
     ? `${t('picker.insertCue')} · ${tn('picker.cues', cat.total)}`
@@ -182,32 +184,15 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
               </View>
             ) : null}
           </View>
-          {!cat.ready ? (
-            <Txt color="inkSecondary" style={styles.pad}>
-              {t('catalog.loading')}
-            </Txt>
-          ) : searching ? (
-            <CatalogSearchView
-              results={cat.searchResults}
-              favorites={cat.favorites}
-              {...listProps}
-            />
-          ) : route.page === 'hub' ? (
-            <CatalogHub
-              cat={cat}
-              initialCategory={defaultCategory(novel?.visualDna)}
-              onGo={go}
-              list={listProps}
-            />
-          ) : (
-            <CatalogListPage
-              route={route}
-              cat={cat}
-              onRoute={go}
-              onCount={setPageCount}
-              {...listProps}
-            />
-          )}
+          <CatalogBody
+            cat={cat}
+            route={route}
+            searching={searching}
+            visualDna={novel?.visualDna}
+            onGo={go}
+            onCount={setPageCount}
+            list={listProps}
+          />
         </View>
       </KeyboardAvoidingView>
       <CuePreviewDrawer
@@ -241,7 +226,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingRight: space.xxs },
   title: { flex: 1, gap: 1 },
   titleFirst: { paddingLeft: space.lg },
-  pad: { paddingHorizontal: space.lg, gap: space.xs },
   search: { paddingHorizontal: space.lg, justifyContent: 'center' },
   packs: {
     flexDirection: 'row',

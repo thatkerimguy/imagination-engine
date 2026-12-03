@@ -2,25 +2,27 @@
 import type { ToolId } from '../store/writer-prefs.ts';
 import type { GlyphName } from '../ui/Glyph.tsx';
 
-export type Face = { icon: GlyphName } | { text: string };
+export type FaceMark = 'strike' | 'highlight' | 'fgColor' | 'quote';
+/** `mark` = drawn typographic face; `text` = plain letters (`badge` sets the compact H1/H2/H3 size). */
+export type Face = { icon: GlyphName } | { mark: FaceMark } | { text: string; badge?: boolean };
 
 export const FACES: Readonly<Record<ToolId, Face>> = {
   tab: { icon: 'chevrons-right' },
   bold: { icon: 'bold' },
   italic: { icon: 'italic' },
   underline: { icon: 'underline' },
-  strike: { text: 'S' },
-  highlight: { icon: 'edit-2' },
-  h1: { text: 'H' },
-  h2: { text: 'H' },
-  h3: { text: 'H' },
+  strike: { mark: 'strike' },
+  highlight: { mark: 'highlight' },
+  h1: { text: 'H1', badge: true },
+  h2: { text: 'H2', badge: true },
+  h3: { text: 'H3', badge: true },
   align: { icon: 'align-left' },
-  quote: { text: '“' },
+  quote: { mark: 'quote' },
   bullet: { icon: 'list' },
-  fgColor: { icon: 'type' },
+  fgColor: { mark: 'fgColor' },
   bgColor: { icon: 'droplet' },
   comment: { icon: 'message-circle' },
-  separator: { text: '—' },
+  separator: { icon: 'minus' },
   addProse: { icon: 'plus' },
   addDialogue: { icon: 'message-square' },
   addScene: { icon: 'more-horizontal' },

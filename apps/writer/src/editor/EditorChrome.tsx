@@ -2,22 +2,19 @@
 // ⋯ menu), the colour popover above the toolbar, and the comment sheet.
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { SaveStatus as SaveState } from '../store/autosave.ts';
 import { ActionButton } from '../ui/ActionButton.tsx';
-import { hitSlopFor } from '../ui/a11y.ts';
 import { Field } from '../ui/Field.tsx';
-import { Glyph } from '../ui/Glyph.tsx';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { PopoverMenu, type MenuItem } from '../ui/PopoverMenu.tsx';
-import { Press } from '../ui/Press.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { TopBar } from '../ui/TopBar.tsx';
 import { useLayoutClass } from '../ui/use-layout-class.ts';
 import { Txt } from '../ui/Txt.tsx';
-import { radius, space } from '../ui/tokens.ts';
-import { makeStyles, useTheme } from '../ui/theme.tsx';
+import { space } from '../ui/tokens.ts';
+import { makeStyles } from '../ui/theme.tsx';
 import { ColorSwatchRow } from './FormattingToolbar.tsx';
+import { PreviewSplit } from './PreviewSplit.tsx';
 import { WordPill } from './WordPill.tsx';
 
 export interface EditorTopBarProps {
@@ -36,6 +33,9 @@ export interface EditorTopBarProps {
   onRedo(): void;
   /** Live Preview; omitted (Classic Novel) hides the play button. */
   onPreview?(): void;
+  /** Preview from the selected block; omitted while nothing past block 0 is selected. */
+  onPreviewFromHere?(): void;
+  onPreviewFromStart?(): void;
   /** Toggles the split-pane reference drawer (button shown on Expanded windows only). */
   onReference(): void;
   referenceOpen: boolean;
@@ -54,8 +54,6 @@ const useStyles = makeStyles((t) => ({
 
 export function EditorTopBar(p: EditorTopBarProps): ReactNode {
   const expanded = useLayoutClass() === 'expanded';
-  const { colors } = useTheme();
-  const { t } = useI18n();
   return (
     <TopBar
       scrolled={p.scrolled}
@@ -99,22 +97,11 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
             />
           ) : null}
           {p.onPreview ? (
-            <Press
-              accessibilityRole="button"
-              accessibilityLabel={t('nav.preview')}
-              onPress={p.onPreview}
-              hitSlop={hitSlopFor(78, 32)}
-              testID="preview-button"
-              style={[
-                styles.previewPill,
-                { backgroundColor: colors.accentSoft, borderColor: colors.accent },
-              ]}
-            >
-              <Glyph name="play" size={14} color="accent" />
-              <Txt variant="label" color="accent" numberOfLines={1}>
-                {t('nav.preview')}
-              </Txt>
-            </Press>
+            <PreviewSplit
+              onPreview={p.onPreview}
+              onFromHere={p.onPreviewFromHere}
+              onFromStart={p.onPreviewFromStart ?? p.onPreview}
+            />
           ) : null}
           <PopoverMenu items={p.menu} accessibilityLabel="More" testID="editor-menu" />
         </View>
@@ -125,16 +112,6 @@ export function EditorTopBar(p: EditorTopBarProps): ReactNode {
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  previewPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    height: 32,
-    paddingHorizontal: 10,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    marginHorizontal: 2,
-  },
 });
 
 type MenuAction =

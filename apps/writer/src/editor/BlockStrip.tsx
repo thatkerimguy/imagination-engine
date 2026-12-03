@@ -1,7 +1,8 @@
 // Compact 34dp active-block strip: quiet monochrome glyphs shown only for the focused block —
 // style (prose) or accent (dialogue) cycle, Beat toggle, move up / down, delete.
 import type { Block } from '@kn/core';
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { StyleSheet, View } from 'react-native';
 import { Glyph } from '../ui/Glyph.tsx';
 import { toggleFeedback, tapFeedback } from '../ui/haptics.ts';
@@ -26,8 +27,11 @@ const STYLES: readonly { value: ProseStyle; label: string }[] = [
 
 const BOX = 34;
 
+/** Provided per card by UnifiedBlocks: inserts an empty prose line directly above that card. */
+export const LineAboveContext = createContext<(() => void) | null>(null);
+
 function Cycle(p: {
-  icon: 'type' | 'droplet';
+  icon: 'type' | 'droplet' | 'corner-left-up';
   label: string;
   hint: string;
   onPress(): void;
@@ -59,6 +63,8 @@ export function BlockStrip(
   p: { block: Block; onChange(block: Block): void } & BlockActionHandlers,
 ): ReactNode {
   const { block } = p;
+  const { t } = useI18n();
+  const lineAbove = useContext(LineAboveContext);
   const on = !!block.beatStop;
   const prose = block.kind === 'prose' ? block : null;
   const current = prose?.style ?? 'body';
@@ -84,6 +90,15 @@ export function BlockStrip(
           hint="Cycle accent colour"
           testID={`accent-${block.id}`}
           onPress={() => p.onChange(cycleAccent(block as DialogueBlock))}
+        />
+      ) : null}
+      {block.kind !== 'prose' && lineAbove ? (
+        <Cycle
+          icon="corner-left-up"
+          label={t('blocks.lineAbove')}
+          hint={t('blocks.insertAbove')}
+          testID={`line-above-${block.id}`}
+          onPress={lineAbove}
         />
       ) : null}
       <View style={styles.grow} />

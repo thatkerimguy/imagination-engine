@@ -50,6 +50,8 @@ export const enGimmicks = {
   'cue.notEnabled': 'Not enabled',
   'cue.beatStop': 'Beat stop',
   'cue.preview': 'Preview effect',
+  'cue.replay': 'Replay',
+  'cue.previewLoading': 'Loading preview',
   'form.tier.content': 'Content',
   'form.tier.style': 'Style & Behavior',
   'form.reset': 'Reset to sample',

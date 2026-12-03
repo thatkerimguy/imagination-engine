@@ -61,10 +61,7 @@ export async function readingView(v: ViewContext, route: ReadRoute): Promise<Cle
   );
 }
 
-function blueprintEngine(
-  block: CueBlock,
-  blueprints?: Record<string, unknown>,
-): string | null {
+function blueprintEngine(block: CueBlock, blueprints?: Record<string, unknown>): string | null {
   const bp = blueprints?.[block.blueprintId];
   if (bp && typeof bp === 'object' && 'engine' in bp && typeof bp.engine === 'string')
     return bp.engine;
@@ -168,6 +165,7 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
     tier,
     restoreIndex: restoreAt > 0 ? restoreAt : null,
     isInteractive: (block) => isInteractiveCue(block, chapter.blueprints),
+    engineOf: (block) => blueprintEngine(block, chapter.blueprints),
     createHost: (block: CueBlock, el, t) =>
       createBlockHost(block, el, t, {
         audio: v.audio,
@@ -197,10 +195,15 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
     ? import('../curtain.ts').then((m) =>
         disposed
           ? undefined
-          : m.showCurtain(document.body, chapter.title, `${novel.title} · ${season.title}`, (sound) => {
-              v.audio.unlock(sound && soundAllowed(getPrefs()));
-              preview?.onAudioUnlocked();
-            }),
+          : m.showCurtain(
+              document.body,
+              chapter.title,
+              `${novel.title} · ${season.title}`,
+              (sound) => {
+                v.audio.unlock(sound && soundAllowed(getPrefs()));
+                preview?.onAudioUnlocked();
+              },
+            ),
       )
     : Promise.resolve();
   void curtain.then(() => {

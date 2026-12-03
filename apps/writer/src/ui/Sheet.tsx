@@ -24,6 +24,8 @@ export interface SheetProps {
   subtitle?: string;
   /** Optional leading element in the header (e.g. a module glyph). */
   leading?: ReactNode;
+  /** Optional trailing header action, placed before the × close (e.g. Replay). */
+  headerAction?: ReactNode;
   onClose(): void;
   /** Docked actions under the scrolling body (e.g. Reset / Done). */
   footer?: ReactNode;
@@ -81,6 +83,7 @@ function SheetBody(p: SheetProps): ReactNode {
               </Txt>
             ) : null}
           </View>
+          {p.headerAction}
           <IconBtn
             icon="x"
             accessibilityLabel="Close sheet"

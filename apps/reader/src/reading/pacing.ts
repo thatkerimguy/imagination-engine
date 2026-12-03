@@ -4,10 +4,13 @@ import type { Block, CueBlock } from '@kn/core/guard';
 import type { QualityTier } from '@kn/core/renderer';
 import { h } from '../dom.ts';
 import type { BlockHost } from '../runtime/block-host.ts';
+import { classifyCue } from './cue-class.ts';
 import { segmentEnds, segmentOf } from './segments.ts';
 
-/** Longest one gated cue beat may hold the trigger queue (and its gate cue) before moving on. */
-const BEAT_CAP_MS = 12000;
+/** Longest one sequenced beat may hold the queue before the next beat plays. */
+export const BEAT_CAP_MS = 5000;
+/** Breathing pause between sequenced beats (0 ms in the reduced tier). */
+export const BREATHE_PAUSE_MS = 250;
 
 export interface PacerOptions {
   blocks: readonly Block[];
@@ -16,6 +19,8 @@ export interface PacerOptions {
   createHost(block: CueBlock, el: HTMLElement, tier: QualityTier): BlockHost;
   /** True for tap-to-reveal / interactive cues that must never stall passive scroll cues below. */
   isInteractive?(block: CueBlock): boolean;
+  /** Resolves a cue's engine id via the chapter blueprint map (falls back to `blueprintId`). */
+  engineOf?(block: CueBlock): string | null;
   /** Resume here: earlier segments are revealed and earlier spectacles shown in calm form. */
   restoreIndex: number | null;
   onPosition(blockId: string): void;
@@ -68,9 +73,7 @@ export class Pacer {
       const el = this.o.elements[restoreIndex];
       el?.scrollIntoView({ block: 'start' });
       // Calm replays of what the reader already saw, so ambience and context are restored.
-      const seen = blocks
-        .slice(0, restoreIndex)
-        .flatMap((b, i) => (b.kind === 'cue' ? [i] : []));
+      const seen = blocks.slice(0, restoreIndex).flatMap((b, i) => (b.kind === 'cue' ? [i] : []));
       seen.forEach((i) => this.triggered.add(i));
       for (let i = 0; i < restoreIndex; i++) this.o.elements[i]!.classList.add('is-in');
       // Create the replay hosts now, before the near-observer can mount them at full tier, and
@@ -126,9 +129,8 @@ export class Pacer {
   }
 
   /**
-   * Passive scroll cues (HUDs, audio, particles, lighting) fire immediately without stalling
-   * behind untapped interactive tap-to-reveal cards above. Beat-stop gates still wait on their
-   * own cue (capped at BEAT_CAP_MS) before showing the continue button.
+   * Three-class queue: passive cues fire on scroll entry, interactive cues arm independently,
+   * and sequenced cues (plus beat-stop gates) play one at a time on the beat queue.
    */
   private fire(j: number): void {
     for (let i = 0; i <= j; i++) {
@@ -136,29 +138,45 @@ export class Pacer {
       if (block?.kind !== 'cue' || this.o.elements[i]!.hidden || this.triggered.has(i)) continue;
       this.triggered.add(i);
       const isGate = this.ends[this.revealed] === i && this.revealed < this.ends.length - 1;
-      const interactive = this.o.isInteractive?.(block) ?? false;
-      if (isGate) {
-        this.enqueue(i);
-      } else if (interactive) {
-        // Arm tap-to-reveal independently so leaving it untapped never stalls passive cues below.
-        void this.hostFor(i, this.o.tier)?.trigger();
-      } else {
-        // Passive scroll cue: trigger immediately on intersection without waiting on interactive gates.
-        void this.hostFor(i, this.o.tier)?.trigger();
-      }
+      const cls = classifyCue(block, this.o.isInteractive, this.o.engineOf);
+      if (isGate || cls === 'sequenced') this.enqueue(i, isGate);
+      // Interactive and passive cues trigger now and never stall downstream beats.
+      else void this.hostFor(i, this.o.tier)?.trigger();
     }
   }
 
-  private enqueue(i: number): void {
-    const isGate = this.ends[this.revealed] === i && this.revealed < this.ends.length - 1;
+  /** Cancellable delay: resolves early (and clears its timer) on dispose. */
+  private wait(ms: number): Promise<void> {
+    const signal = this.abort.signal;
+    if (ms <= 0 || signal.aborted) return Promise.resolve();
+    return new Promise((r) => {
+      const t = window.setTimeout(r, ms);
+      signal.addEventListener('abort', () => (clearTimeout(t), r()), { once: true });
+    });
+  }
+
+  /** Races the beat against BEAT_CAP_MS and a tap on its card, then breathes before the next. */
+  private enqueue(i: number, isGate: boolean): void {
     this.queue = this.queue.then(async () => {
-      if (this.abort.signal.aborted) return;
+      const signal = this.abort.signal;
+      if (signal.aborted) return;
+      const el = this.o.elements[i]!;
       const done = this.hostFor(i, this.o.tier)?.trigger() ?? Promise.resolve();
       let timer = 0;
+      let advance = (): void => {};
       const cap = new Promise<void>((r) => (timer = window.setTimeout(r, BEAT_CAP_MS)));
-      await Promise.race([done, cap]);
+      const tap = new Promise<void>((r) => (advance = () => r()));
+      const opts = { once: true, signal } as const;
+      el.addEventListener('pointerdown', advance, opts);
+      el.addEventListener('click', advance, opts);
+      const aborted = new Promise<void>((r) => signal.addEventListener('abort', () => r(), opts));
+      await Promise.race([done, cap, tap, aborted]);
       clearTimeout(timer);
-      if (isGate) this.showCue(i);
+      el.removeEventListener('pointerdown', advance);
+      el.removeEventListener('click', advance);
+      if (signal.aborted) return;
+      await this.wait(this.o.tier === 'reduced' ? 0 : BREATHE_PAUSE_MS);
+      if (!signal.aborted && isGate) this.showCue(i);
     });
   }
 

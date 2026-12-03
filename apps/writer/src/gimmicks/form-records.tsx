@@ -1,76 +1,37 @@
-// List (string rows) and records (object rows) controls: add, remove and reorder.
+// List (string rows) and records (object rows) controls: add, remove and reorder with stable row keys.
 import type { BlueprintRecord, RecordColumn, BlueprintFieldSpec } from '@kn/core/gimmicks';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { ActionButton } from '../ui/ActionButton.tsx';
 import { Field } from '../ui/Field.tsx';
-import { IconBtn } from '../ui/IconBtn.tsx';
 import { SegmentControl } from '../ui/SegmentControl.tsx';
 import { Stepper } from '../ui/Stepper.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import { tapFeedback } from '../ui/haptics.ts';
-import {
-  blankRecord,
-  listOf,
-  moveAt,
-  numberOf,
-  recordsOf,
-  removeAt,
-  replaceAt,
-  setCell,
-  textOf,
-} from './form-model.ts';
 import { OptionGrid } from '../ui/controls/OptionGrid.tsx';
+import { blankRecord, listOf, numberOf, recordsOf, setCell, textOf } from './form-model.ts';
+import { RowHead } from './RowHead.tsx';
+import { addRow, editRow, keySource, moveRow, removeRow, syncKeys, type Keyed } from './row-ops.ts';
 
 type ListSpec = Extract<BlueprintFieldSpec, { type: 'list' }>;
 type RecordsSpec = Extract<BlueprintFieldSpec, { type: 'records' }>;
 
-function RowHead(p: {
-  item: string;
-  n: number;
-  count: number;
-  min: number;
-  onMove(d: 1 | -1): void;
-  onRemove(): void;
-}): ReactNode {
-  const { t } = useI18n();
-  const vars = { item: p.item, n: p.n + 1 };
-  return (
-    <View style={styles.head}>
-      <Txt
-        variant="overline"
-        color="inkMuted"
-        style={styles.grow}
-        numberOfLines={1}
-      >{`${p.item} ${p.n + 1}`}</Txt>
-      <IconBtn
-        icon="arrow-up"
-        box={32}
-        size={16}
-        accessibilityLabel={t('form.moveUp', vars)}
-        disabled={p.n === 0}
-        onPress={() => p.onMove(-1)}
-      />
-      <IconBtn
-        icon="arrow-down"
-        box={32}
-        size={16}
-        accessibilityLabel={t('form.moveDown', vars)}
-        disabled={p.n === p.count - 1}
-        onPress={() => p.onMove(1)}
-      />
-      <IconBtn
-        icon="x"
-        box={32}
-        size={16}
-        accessibilityLabel={t('form.remove', vars)}
-        disabled={p.count <= p.min}
-        onPress={p.onRemove}
-      />
-    </View>
-  );
+/** Keys follow rows through reorder/remove; an external length change appends or trims keys. */
+function useRowKeys<T>(rows: readonly T[]): {
+  s: Keyed<T>;
+  next(): string;
+  commit(n: Keyed<T>): T[];
+} {
+  const next = useRef(keySource()).current;
+  const keys = useRef<string[]>([]);
+  keys.current = syncKeys(keys.current, rows.length, next);
+  const commit = (n: Keyed<T>): T[] => {
+    keys.current = [...n.keys];
+    return [...n.rows];
+  };
+  return { s: { rows, keys: keys.current }, next, commit };
 }
 
 export function ListField(p: {
@@ -81,24 +42,25 @@ export function ListField(p: {
 }): ReactNode {
   const { t } = useI18n();
   const { field } = p;
-  const items = listOf(p.value);
+  const { s, next, commit } = useRowKeys(listOf(p.value));
+  const items = s.rows;
   const item = field.itemLabel ?? t('form.item');
   const min = field.minItems ?? 0;
-  const act = (fn: () => void) => (): void => {
-    tapFeedback();
-    fn();
-  };
+  const apply = (n: Keyed<string>): void => p.onChange(commit(n));
   return (
     <View style={styles.stack}>
       {items.map((text, i) => (
-        <View key={i} style={styles.stack}>
+        <View key={s.keys[i]} style={styles.stack}>
           <RowHead
             item={item}
             n={i}
             count={items.length}
             min={min}
-            onMove={(d) => p.onChange(moveAt(items, i, d))}
-            onRemove={act(() => p.onChange(removeAt(items, i)))}
+            onMove={(d) => apply(moveRow(s, i, d))}
+            onRemove={() => {
+              tapFeedback();
+              apply(removeRow(s, i));
+            }}
           />
           <Field
             dense
@@ -106,7 +68,7 @@ export function ListField(p: {
             testID={`field-${field.key}-${i}`}
             accessibilityLabel={`${item} ${i + 1}`}
             value={text}
-            onChangeText={(v) => p.onChange(replaceAt(items, i, v))}
+            onChangeText={(v) => apply(editRow(s, i, v))}
             error={p.invalid && text.trim() === '' ? ' ' : null}
           />
         </View>
@@ -118,7 +80,10 @@ export function ListField(p: {
         icon="plus"
         disabled={field.maxItems !== undefined && items.length >= field.maxItems}
         testID={`field-${field.key}-add`}
-        onPress={act(() => p.onChange([...items, '']))}
+        onPress={() => {
+          tapFeedback();
+          apply(addRow(s, '', next));
+        }}
         style={styles.self}
       />
     </View>
@@ -196,20 +161,22 @@ export function RecordsField(p: {
 }): ReactNode {
   const { t } = useI18n();
   const { field } = p;
-  const rows = recordsOf(p.value);
+  const { s, next, commit } = useRowKeys(recordsOf(p.value));
+  const rows = s.rows;
   const item = field.itemLabel ?? t('form.row');
   const min = field.minItems ?? 0;
+  const apply = (n: Keyed<BlueprintRecord>): void => p.onChange(commit(n));
   return (
     <View style={styles.stack}>
       {rows.map((row, i) => (
-        <View key={i} style={styles.stack}>
+        <View key={s.keys[i]} style={styles.stack}>
           <RowHead
             item={item}
             n={i}
             count={rows.length}
             min={min}
-            onMove={(d) => p.onChange(moveAt(rows, i, d))}
-            onRemove={() => p.onChange(removeAt(rows, i))}
+            onMove={(d) => apply(moveRow(s, i, d))}
+            onRemove={() => apply(removeRow(s, i))}
           />
           {field.columns.map((col) => (
             <Cell
@@ -218,7 +185,7 @@ export function RecordsField(p: {
               row={i}
               col={col}
               value={row[col.key]}
-              onChange={(v) => p.onChange(setCell(rows, i, col, v))}
+              onChange={(v) => apply({ rows: setCell(rows, i, col, v), keys: s.keys })}
             />
           ))}
         </View>
@@ -232,7 +199,7 @@ export function RecordsField(p: {
         testID={`field-${field.key}-add`}
         onPress={() => {
           tapFeedback();
-          p.onChange([...rows, blankRecord(field.columns)]);
+          apply(addRow(s, blankRecord(field.columns), next));
         }}
         style={styles.self}
       />
@@ -242,7 +209,5 @@ export function RecordsField(p: {
 
 const styles = StyleSheet.create({
   stack: { gap: space.xs },
-  head: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
-  grow: { flex: 1 },
   self: { alignSelf: 'flex-start' },
 });

@@ -3,11 +3,13 @@
 // scene-break and — in Interactive Studio — cue cards. Classic Novel hides cues without ever
 // dropping them (see prose-runs.ts). Rows are memoized with id-taking, ref-stable handlers.
 import type { Block } from '@kn/core';
-import { memo, useMemo, useRef, type ReactNode } from 'react';
+import { Fragment, memo, useMemo, useRef, type ReactNode } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import type { ChapterStyles } from '../store/chapter-styles.ts';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { newBlockId } from '../store/ids.ts';
-import { BlockStrip } from './BlockStrip.tsx';
+import { BlockStrip, LineAboveContext } from './BlockStrip.tsx';
+import { needsLineAbove } from './line-above.ts';
 import { BlockView, type BlockViewProps } from './BlockView.tsx';
 import type { ProseBlock } from './block-types.ts';
 import { isBridgingEmptyRun } from './flow.ts';
@@ -39,6 +41,8 @@ export interface UnifiedBlocksProps extends RowHandlers {
   forcedSelection(blockId: string): Selection | undefined;
   onLayout(id: string, y: number): void;
   onRunChange(run: RunSegment, markdown: string): void;
+  /** Inserts an empty prose block at this block index and focuses it (omitted: notes, no strip). */
+  onInsertProseAt?(index: number): void;
   onBackspaceAtStart?(run: RunSegment): void;
   tools: SurfaceTools;
 }
@@ -50,6 +54,8 @@ export function isStandaloneProse(b: ProseBlock, styles: ChapterStyles): boolean
   return !!s && Object.entries(s).some(([k, v]) => k !== 'raw' && v !== undefined);
 }
 
+const INSERT_STRIP = 20;
+
 const AtomicRow = memo(function AtomicRow({
   onLayout,
   ...p
@@ -60,6 +66,21 @@ const AtomicRow = memo(function AtomicRow({
     </View>
   );
 });
+
+/** Quiet borderless 20dp strip above a card with no prose line above it (44dp+ via hitSlop). */
+function InsertAbove(p: { blockId: string; onPress(): void }): ReactNode {
+  const { t } = useI18n();
+  return (
+    <Pressable
+      onPress={p.onPress}
+      hitSlop={{ top: 12, bottom: 12 }}
+      accessibilityRole="button"
+      accessibilityLabel={t('blocks.insertAbove')}
+      testID={`insert-above-${p.blockId}`}
+      style={{ height: INSERT_STRIP, backgroundColor: 'transparent' }}
+    />
+  );
+}
 
 export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
   const { blocks, styles, includeCues, tools } = p;
@@ -92,6 +113,11 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
     const lastBlockId = trailingRun.blockIds[trailingRun.blockIds.length - 1] ?? trailingRun.id;
     p.onSelect(lastBlockId);
     tools.focusBlock(lastBlockId);
+  };
+
+  const insertAbove = (id: string): void => {
+    const at = blocks.findIndex((x) => x.id === id);
+    if (at >= 0) p.onInsertProseAt?.(at);
   };
 
   return (
@@ -141,8 +167,12 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
         }
         const b = seg.block;
         return (
+          <Fragment key={seg.id}>
+            {p.onInsertProseAt && needsLineAbove(segments, idx) ? (
+              <InsertAbove blockId={b.id} onPress={() => insertAbove(b.id)} />
+            ) : null}
+            <LineAboveContext.Provider value={p.onInsertProseAt ? () => insertAbove(b.id) : null}>
           <AtomicRow
-            key={seg.id}
             block={b}
             selected={p.selectedId === b.id}
             autoFocus={p.focusId === b.id}
@@ -159,6 +189,8 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
             onDelete={p.onDelete}
             onSelectionChange={p.onSelectionChange}
           />
+            </LineAboveContext.Provider>
+          </Fragment>
         );
       })}
       {trailingRun ? (

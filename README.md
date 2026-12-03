@@ -2,8 +2,8 @@
 
 Linear kinetic novels (`Book → Season → Chapter → Block`) read in any browser, with lazy-loaded
 3D/VFX/audio spectacles in the open space around the prose. Read `CLAUDE.md` (the constitution)
-and the active directive brief (attached to the session; past briefs in `docs/directives/`,
-reports in `docs/handoffs/`) before changing anything. `PROJECT_PLAN.md` is a menu, not
+and the active directive brief (attached to the session; past briefs in `docs/archive/directives/`,
+active reports in `docs/handoffs/`, older reports in `docs/archive/handoffs/`) before changing anything. `PROJECT_PLAN.md` is a menu, not
 a to-do list.
 
 The previous engine (Studio, story graphs, rhythm, minigames…) is archived on the
@@ -77,8 +77,8 @@ apps/reader                   vanilla TS + Vite PWA reader, shared stage, audio 
 apps/writer                   Expo + Expo Router authoring app (SQLite store, schema forms, live preview)
 sample-novels/vertical-slice  the 12-block demo chapter
 scripts/                      bundle report, smoke test, writer QA shots
-docs/qa/                      one report per review pass
-docs/directives/              archived directives
+docs/handoffs/                active milestone handoff reports
+docs/archive/                 archived handoffs, QA passes, and past directives
 ```
 
 ## Adding a module

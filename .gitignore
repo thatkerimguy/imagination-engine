@@ -43,6 +43,8 @@ scripts/gimmick-factory/drafts/
 debug-audit/
 # Gen 2 handoff packet output (never committed).
 handoff-out/
+# Local 2-pane interactive agent task tracker (never committed).
+docs/ACTIVE-TASK.md
 # Machine-only Antigravity plugins (never committed).
 .agents/plugins/
 # Never commit private keys.

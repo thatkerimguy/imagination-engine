@@ -65,6 +65,8 @@ export function cuePreviewPacket(i: CuePreviewInput): CuePreviewPacket {
     visualDna: i.dna,
     blueprints: inline,
     startBlockId: block.id,
+    compact: true,
+    theme: i.theme,
   };
   return { load, dna: dnaMessage(i.dna), theme: i.theme };
 }

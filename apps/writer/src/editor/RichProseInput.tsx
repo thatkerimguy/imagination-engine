@@ -108,7 +108,13 @@ export function RichProseInput(p: RichProseInputProps): ReactNode {
       placeholderTextColor={colors.inkMuted}
       selectionColor={colors.accent}
       textAlignVertical="top"
-      style={[s.input, base, p.baseStyle, { color: p.blockStyle?.fgColor ?? colors.ink }]}
+      style={[
+        s.input,
+        base,
+        p.baseStyle,
+        { color: p.blockStyle?.fgColor ?? colors.ink },
+        p.blockStyle?.bgColor ? { backgroundColor: p.blockStyle.bgColor } : null,
+      ]}
     />
   );
 }

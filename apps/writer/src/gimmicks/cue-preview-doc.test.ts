@@ -47,6 +47,15 @@ describe('cuePreviewPacket', () => {
     expect(p.load.tier).toBe('lite');
   });
 
+  it('asks the reader for the compact layout in the Writer scheme', () => {
+    const dark = cuePreviewPacket({ blueprint: bp, dna, theme: 'dark' }).load;
+    expect(dark.compact).toBe(true);
+    expect(dark.theme).toBe('dark');
+    const light = cuePreviewPacket({ blueprint: bp, dna, theme: 'light' }).load;
+    expect(light.compact).toBe(true);
+    expect(light.theme).toBe('light');
+  });
+
   it('passes the core manifest and chapter schemas for every signed blueprint', () => {
     for (const b of SIGNED) {
       const { load } = cuePreviewPacket({ blueprint: b, dna, theme: 'light' });

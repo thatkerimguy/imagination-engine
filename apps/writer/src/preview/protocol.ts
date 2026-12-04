@@ -15,6 +15,10 @@ export interface PreviewLoadMessage {
   visualDna?: unknown;
   /** Inline v2 blueprints beside the chapter (the reader re-guards each one). */
   blueprints?: Record<string, unknown>;
+  /** Cue preview box: hide the chapter hero/end so the one cue sits at the top. */
+  compact?: boolean;
+  /** Host Writer scheme; the reader maps it onto its base palette. */
+  theme?: 'dark' | 'light';
 }
 
 /** Chrome Tide (the demo book) reads as Noir Rain; every other book defaults to Editorial Minimal. */

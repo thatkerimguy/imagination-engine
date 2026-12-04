@@ -1,5 +1,5 @@
 // Native rich surface over Software Mansion's EnrichedMarkdownTextInput: true WYSIWYG bold /
-// italic / underline / strike with native autocorrect, cross-paragraph selection and a caret
+// italic / underline / strike / highlight with native autocorrect, cross-paragraph selection and a caret
 // that lands where the finger taps. The input is uncontrolled, so external edits (undo, find &
 // replace, mention inserts) are pushed with setValue only when they differ from what it emitted.
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
@@ -9,6 +9,7 @@ import {
   type StyleState,
 } from 'react-native-enriched-markdown';
 import { useTheme } from '../ui/theme.tsx';
+import { withAlpha } from '../ui/tokens.ts';
 import type { Selection } from './inline-edit.ts';
 import { fromEnriched, plainToSource, sourceToPlain, toEnriched } from './markdown-bridge.ts';
 import type { RichSurfaceHandle, RichSurfaceProps } from './rich-surface-types.ts';
@@ -45,6 +46,7 @@ export function EnrichedSurface(p: RichSurfaceProps): ReactNode {
       toggleItalic: () => input.current?.toggleItalic(),
       toggleUnderline: () => input.current?.toggleUnderline(),
       toggleStrike: () => input.current?.toggleStrikethrough(),
+      toggleHighlight: () => input.current?.toggleSpoiler(),
       setHeading: (level) => input.current?.toggleHeading(level),
       toggleBulletList: () => input.current?.toggleUnorderedList(),
       insertText: (text) => input.current?.insertText(text),
@@ -63,6 +65,7 @@ export function EnrichedSurface(p: RichSurfaceProps): ReactNode {
       italic: s.italic.isActive,
       underline: s.underline.isActive,
       strike: s.strikethrough.isActive,
+      highlight: s.spoiler.isActive,
     });
 
   return (
@@ -79,6 +82,9 @@ export function EnrichedSurface(p: RichSurfaceProps): ReactNode {
       cursorColor={colors.accent}
       selectionColor={colors.accent}
       selectionMenuConfig={{ copyAsMarkdown: { enabled: false } }}
+      markdownStyle={{
+        spoiler: { color: colors.ink, backgroundColor: withAlpha(colors.warm, 0.3) },
+      }}
       formatMenuConfig={{ spoiler: { enabled: false }, link: { enabled: false } }}
       linkRegex={null}
       testID={p.testID}

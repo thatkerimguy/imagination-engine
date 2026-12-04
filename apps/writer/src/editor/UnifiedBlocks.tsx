@@ -3,13 +3,13 @@
 // scene-break and — in Interactive Studio — cue cards. Classic Novel hides cues without ever
 // dropping them (see prose-runs.ts). Rows are memoized with id-taking, ref-stable handlers.
 import type { Block } from '@kn/core';
-import { Fragment, memo, useMemo, useRef, type ReactNode } from 'react';
+import { memo, useMemo, useRef, type ReactNode } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import type { ChapterStyles } from '../store/chapter-styles.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { newBlockId } from '../store/ids.ts';
 import { BlockStrip, LineAboveContext } from './BlockStrip.tsx';
-import { needsLineAbove } from './line-above.ts';
+import { needsLineAbove, needsSpaceBelow } from './line-above.ts';
 import { BlockView, type BlockViewProps } from './BlockView.tsx';
 import type { ProseBlock } from './block-types.ts';
 import { isBridgingEmptyRun } from './flow.ts';
@@ -54,26 +54,20 @@ export function isStandaloneProse(b: ProseBlock, styles: ChapterStyles): boolean
   return !!s && Object.entries(s).some(([k, v]) => k !== 'raw' && v !== undefined);
 }
 
-const INSERT_STRIP = 20;
+const INSERT_STRIP = 6;
 
-const AtomicRow = memo(function AtomicRow({
-  onLayout,
-  ...p
-}: BlockViewProps & { onLayout(id: string, y: number): void }): ReactNode {
-  return (
-    <View onLayout={(e) => onLayout(p.block.id, e.nativeEvent.layout.y)}>
-      <BlockView {...p} />
-    </View>
-  );
+/** The segment wrapper owns `onLayout`, so y stays relative to the ScrollView. */
+const AtomicRow = memo(function AtomicRow(p: BlockViewProps): ReactNode {
+  return <BlockView {...p} />;
 });
 
-/** Quiet borderless 20dp strip above a card with no prose line above it (44dp+ via hitSlop). */
+/** Quiet borderless 6dp strip above a card with no prose line above it (hitSlop widens the tap). */
 function InsertAbove(p: { blockId: string; onPress(): void }): ReactNode {
   const { t } = useI18n();
   return (
     <Pressable
       onPress={p.onPress}
-      hitSlop={{ top: 12, bottom: 12 }}
+      hitSlop={{ top: 10, bottom: 6 }}
       accessibilityRole="button"
       accessibilityLabel={t('blocks.insertAbove')}
       testID={`insert-above-${p.blockId}`}
@@ -129,15 +123,18 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
             p.selectedId && seg.blockIds.includes(p.selectedId) ? p.selectedId : null;
           const block = selected ? blocks.find((b) => b.id === selected) : undefined;
           const bridging = isBridgingEmptyRun(segments, idx);
+          const singleBlock = seg.single
+            ? blocks.find((b): b is ProseBlock => b.id === seg.blockIds[0] && b.kind === 'prose')
+            : undefined;
           return (
             <View
               key={seg.id}
-              onLayout={(e) =>
-                seg.blockIds.forEach((id) => p.onLayout(id, e.nativeEvent.layout.y))
-              }
+              onLayout={(e) => seg.blockIds.forEach((id) => p.onLayout(id, e.nativeEvent.layout.y))}
             >
               <ProseRun
                 run={seg}
+                blockStyle={seg.single ? styles[seg.id] : undefined}
+                proseStyle={singleBlock?.style}
                 selectedId={selected}
                 autoFocus={blank || seg.blockIds.some((id) => id === p.focusId)}
                 bridging={bridging}
@@ -167,30 +164,37 @@ export function UnifiedBlocks(p: UnifiedBlocksProps): ReactNode {
         }
         const b = seg.block;
         return (
-          <Fragment key={seg.id}>
+          <View
+            key={seg.id}
+            onLayout={(e) => p.onLayout(b.id, e.nativeEvent.layout.y)}
+            style={
+              p.onInsertProseAt && needsSpaceBelow(segments, idx)
+                ? { paddingBottom: INSERT_STRIP }
+                : undefined
+            }
+          >
             {p.onInsertProseAt && needsLineAbove(segments, idx) ? (
               <InsertAbove blockId={b.id} onPress={() => insertAbove(b.id)} />
             ) : null}
             <LineAboveContext.Provider value={p.onInsertProseAt ? () => insertAbove(b.id) : null}>
-          <AtomicRow
-            block={b}
-            selected={p.selectedId === b.id}
-            autoFocus={p.focusId === b.id}
-            blockStyle={styles[b.id]}
-            samsungSafeIme={p.samsungSafeIme}
-            selection={p.forcedSelection(b.id)}
-            onLayout={p.onLayout}
-            onSelect={p.onSelect}
-            onChange={p.onChange}
-            onOpenGimmick={p.onOpenGimmick}
-            onExitDialogue={p.onExitDialogue}
-            onToggleBeat={p.onToggleBeat}
-            onMove={p.onMove}
-            onDelete={p.onDelete}
-            onSelectionChange={p.onSelectionChange}
-          />
+              <AtomicRow
+                block={b}
+                selected={p.selectedId === b.id}
+                autoFocus={p.focusId === b.id}
+                blockStyle={styles[b.id]}
+                samsungSafeIme={p.samsungSafeIme}
+                selection={p.forcedSelection(b.id)}
+                onSelect={p.onSelect}
+                onChange={p.onChange}
+                onOpenGimmick={p.onOpenGimmick}
+                onExitDialogue={p.onExitDialogue}
+                onToggleBeat={p.onToggleBeat}
+                onMove={p.onMove}
+                onDelete={p.onDelete}
+                onSelectionChange={p.onSelectionChange}
+              />
             </LineAboveContext.Provider>
-          </Fragment>
+          </View>
         );
       })}
       {trailingRun ? (

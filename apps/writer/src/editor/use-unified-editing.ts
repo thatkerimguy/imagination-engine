@@ -93,6 +93,8 @@ export function useEditorCore(i: {
     update: draft.update,
     updateStyles: draft.updateStyles,
     pick: a.pick,
+    // Next frame: the style split has re-rendered, so focus lands on (or queues for) the new run.
+    onStyleBlock: (id) => requestAnimationFrame(() => focusSurfaceRef.current(id)),
   });
   caretRef.current = f.selection;
   const u = useUnifiedEditing({

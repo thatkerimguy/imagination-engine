@@ -15,7 +15,7 @@ import { useTheme } from '../ui/theme.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import type { CuePreviewTheme } from './cue-preview-doc.ts';
-import { CueLivePreview } from './CueLivePreview.tsx';
+import { CueLivePreview } from './CueLivePreview';
 
 export interface CuePreviewDrawerProps {
   blueprint: GimmickBlueprint | null;

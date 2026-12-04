@@ -92,6 +92,18 @@ button {
 html[data-preview='1'] .kn-bar {
   display: none;
 }
+/* Cue preview box (Writer CuePreviewDrawer): the one cue sits at the top. */
+html[data-compact] .kn-hero,
+html[data-compact] .kn-chapter-end {
+  display: none;
+}
+html[data-compact] .kn-main {
+  padding-top: 0.75rem;
+  padding-bottom: 1rem;
+}
+html[data-compact] .kn-chapter {
+  padding-bottom: 1rem;
+}
 .kn-bar {
   position: sticky;
   top: 0;

@@ -3,7 +3,11 @@ import type { Block, ChapterDocument } from '@kn/core';
 import type { EditorSegment } from './prose-runs.ts';
 
 /** Inserts `block` at `index` (clamped); returns a new chapter. */
-export function insertBlockAt(chapter: ChapterDocument, index: number, block: Block): ChapterDocument {
+export function insertBlockAt(
+  chapter: ChapterDocument,
+  index: number,
+  block: Block,
+): ChapterDocument {
   const blocks = [...chapter.blocks];
   blocks.splice(Math.min(Math.max(0, index), blocks.length), 0, block);
   return { ...chapter, blocks };
@@ -15,6 +19,11 @@ export function needsLineAbove(segments: readonly EditorSegment[], idx: number):
   if (!seg || seg.kind === 'prose-run') return false;
   const prev = segments[idx - 1];
   return !prev || prev.kind !== 'prose-run';
+}
+
+/** True when a card with an above strip sits before prose (or EOF), so bottom padding matches top. */
+export function needsSpaceBelow(segments: readonly EditorSegment[], idx: number): boolean {
+  return needsLineAbove(segments, idx) && !needsLineAbove(segments, idx + 1);
 }
 
 /** Block to start Preview from: the selected block only when it is not the first block. */

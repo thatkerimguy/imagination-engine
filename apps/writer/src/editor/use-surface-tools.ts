@@ -11,6 +11,7 @@ const MARK_TOOLS: Partial<Record<ToolId, (h: RichSurfaceHandle) => void>> = {
   italic: (h) => h.toggleItalic(),
   underline: (h) => h.toggleUnderline(),
   strike: (h) => h.toggleStrike(),
+  highlight: (h) => h.toggleHighlight(),
 };
 
 export interface SurfaceTools {
@@ -32,6 +33,7 @@ export function useSurfaceTools(input: {
   const runs = useRef<readonly RunSegment[]>([]);
   const pendingFocus = useRef<string | null>(null);
   const [focusedRun, setFocusedRun] = useState<string | null>(null);
+  const focusedRef = useRef<string | null>(null);
   const [formats, setFormats] = useState<ActiveFormats>(NO_FORMATS);
 
   const tryFocusBlock = useCallback((blockId: string): boolean => {
@@ -69,7 +71,12 @@ export function useSurfaceTools(input: {
         handles.current.delete(runId);
       }
     }, []),
-    onFocusRun: useCallback((runId: string) => setFocusedRun(runId), []),
+    onFocusRun: useCallback((runId: string) => {
+      // A newly focused (often empty) run never inherits the previous run's active marks.
+      if (focusedRef.current !== runId) setFormats(NO_FORMATS);
+      focusedRef.current = runId;
+      setFocusedRun(runId);
+    }, []),
     onActiveFormats: useCallback((f: ActiveFormats) => setFormats(f), []),
     focusBlock,
     setRuns: useCallback((r: readonly RunSegment[]) => void (runs.current = r), []),

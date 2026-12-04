@@ -9,6 +9,7 @@ export interface ActiveFormats {
   italic: boolean;
   underline: boolean;
   strike: boolean;
+  highlight: boolean;
 }
 
 export const NO_FORMATS: ActiveFormats = {
@@ -16,6 +17,7 @@ export const NO_FORMATS: ActiveFormats = {
   italic: false,
   underline: false,
   strike: false,
+  highlight: false,
 };
 
 export interface RichSurfaceHandle {
@@ -26,6 +28,7 @@ export interface RichSurfaceHandle {
   toggleItalic(): void;
   toggleUnderline(): void;
   toggleStrike(): void;
+  toggleHighlight(): void;
   setHeading(level: 1 | 2 | 3): void;
   toggleBulletList(): void;
   insertText(text: string): void;
@@ -41,6 +44,8 @@ export interface RichSurfaceProps {
   samsungSafeIme?: boolean;
   textStyle: StyleProp<TextStyle>;
   minHeight: number;
+  /** Block styles the native editor cannot draw (align, italic voice): always use the plain input. */
+  plainOnly?: boolean;
   /** Rendered (WYSIWYG) text shown over the idle plain input; taps pass through to it. */
   rest?: ReactNode;
   testID?: string;

@@ -44,6 +44,8 @@ export interface FormatActionsInput {
   update: ChapterDraft['update'];
   updateStyles: ChapterDraft['updateStyles'];
   pick(choice: InsertChoice, afterId: string | null): void;
+  /** After a block style change: keeps focus on the block's (possibly newly split) surface. */
+  onStyleBlock?(blockId: string): void;
 }
 
 export function useFormatActions(p: FormatActionsInput) {
@@ -76,7 +78,9 @@ export function useFormatActions(p: FormatActionsInput) {
 
   const styleBlock = (patch: Partial<Record<keyof BlockStyle, BlockStyle[keyof BlockStyle]>>) => {
     const id = p.selectedId;
-    if (id) p.updateStyles((s) => setBlockStyle(s, id, patch));
+    if (!id) return;
+    p.updateStyles((s) => setBlockStyle(s, id, patch));
+    p.onStyleBlock?.(id);
   };
 
   const pickColor = (hex: string): void => {

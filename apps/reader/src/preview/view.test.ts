@@ -5,9 +5,13 @@ import { createAudioBus } from '../runtime/audio-bus.ts';
 import type { ViewContext } from '../views/shared.ts';
 import { startPreview } from './view.ts';
 
-const IDS = ['01M7WD7TG0SRH8FFJAF28FHTHC', '01M7WD7TG1R63M5MJ69NG6995F', '01M7WD7TG2E6A9YY5JE036YWV9'];
+const IDS = [
+  '01M7WD7TG0SRH8FFJAF28FHTHC',
+  '01M7WD7TG1R63M5MJ69NG6995F',
+  '01M7WD7TG2E6A9YY5JE036YWV9',
+];
 
-const load = (startBlockId?: string) => ({
+const load = (startBlockId?: string, extra: Record<string, unknown> = {}) => ({
   type: 'kn-preview-load',
   novel: {
     schemaVersion: 1,
@@ -27,7 +31,20 @@ const load = (startBlockId?: string) => ({
     blocks: IDS.map((id, i) => ({ id, kind: 'prose', text: `Paragraph ${i}.` })),
   },
   ...(startBlockId ? { startBlockId } : {}),
+  ...extra,
 });
+
+function setup(audio = createAudioBus()): HTMLElement {
+  const main = document.createElement('main');
+  document.body.append(main);
+  startPreview({
+    main,
+    audio,
+    link: () => document.createElement('a'),
+    setBar: () => undefined,
+  });
+  return main;
+}
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -72,5 +89,61 @@ describe('startPreview startBlockId', () => {
     window.dispatchEvent(new MessageEvent('message', { data: load() }));
     await new Promise((r) => setTimeout(r, 30));
     expect(scrolled).toHaveLength(0);
+  });
+});
+
+describe('startPreview compact cue box', () => {
+  it('applies compact + Writer theme, and drops compact on a plain load', async () => {
+    setup();
+    const root = document.documentElement;
+    window.dispatchEvent(
+      new MessageEvent('message', { data: load(undefined, { compact: true, theme: 'light' }) }),
+    );
+    await new Promise((r) => setTimeout(r, 30));
+    expect(root.dataset.compact).toBe('1');
+    expect(root.dataset.theme).toBe('warm');
+
+    window.dispatchEvent(new MessageEvent('message', { data: load() }));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(root.dataset.compact).toBeUndefined();
+  });
+});
+
+describe('startPreview audio curtain', () => {
+  const loud = (extra: Record<string, unknown> = {}) => {
+    const base = load(undefined, extra);
+    return {
+      ...base,
+      chapter: {
+        ...base.chapter,
+        blocks: [
+          {
+            id: IDS[0],
+            kind: 'cue',
+            blueprintId: 'rain-on-tin',
+            version: 1,
+            props: { scene: 'rain-tin' },
+          },
+        ],
+        blueprints: { 'rain-on-tin': { engine: 'audio-bed' } },
+      },
+    };
+  };
+
+  it('still shows the curtain on a full preview', async () => {
+    setup();
+    window.dispatchEvent(new MessageEvent('message', { data: loud() }));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.querySelector('.kn-curtain')).not.toBeNull();
+  });
+
+  it('skips the curtain in the compact cue box and unlocks with sound on', async () => {
+    const audio = createAudioBus();
+    const unlock = vi.spyOn(audio, 'unlock').mockImplementation(() => undefined);
+    setup(audio);
+    window.dispatchEvent(new MessageEvent('message', { data: loud({ compact: true }) }));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.querySelector('.kn-curtain')).toBeNull();
+    expect(unlock).toHaveBeenCalledWith(true);
   });
 });

@@ -1,6 +1,6 @@
 import type { Block, ChapterDocument } from '@kn/core';
 import { describe, expect, it } from 'vitest';
-import { insertBlockAt, needsLineAbove, previewStartId } from './line-above.ts';
+import { insertBlockAt, needsLineAbove, needsSpaceBelow, previewStartId } from './line-above.ts';
 import { blocksToSegments } from './prose-runs.ts';
 
 const P = (id: string, text = 'x'): Block => ({ id, kind: 'prose', text });
@@ -27,6 +27,20 @@ describe('needsLineAbove', () => {
   const segs = blocksToSegments([S('a'), S('b'), P('c'), S('d')], { includeCues: true });
   it('flags a leading card and cards after another card only', () => {
     expect(segs.map((_, i) => needsLineAbove(segs, i))).toEqual([true, true, false, false]);
+  });
+});
+
+describe('needsSpaceBelow', () => {
+  const D = (id: string): Block => ({ id, kind: 'dialogue', speaker: 'A', text: 'x' });
+  const below = (blocks: Block[]): boolean[] => {
+    const segs = blocksToSegments(blocks, { includeCues: true });
+    return segs.map((_, i) => needsSpaceBelow(segs, i));
+  };
+  it('pads the last stripped card before prose, never a stacked card above another card', () => {
+    expect(below([S('a'), P('b')])).toEqual([true, false]);
+    expect(below([P('a'), S('b'), P('c')])).toEqual([false, false, false]);
+    expect(below([S('a'), S('b'), P('c')])).toEqual([false, true, false]);
+    expect(below([P('a'), D('b'), S('c'), P('d')])).toEqual([false, false, true, false]);
   });
 });
 

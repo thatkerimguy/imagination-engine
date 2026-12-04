@@ -47,6 +47,7 @@ export function PlainSurface(p: RichSurfaceProps): ReactNode {
       toggleItalic: mark('italic'),
       toggleUnderline: mark('underline'),
       toggleStrike: mark('strike'),
+      toggleHighlight: mark('highlight'),
       // Headings and lists are block styles here; the toolbar applies them to the block.
       setHeading: () => undefined,
       toggleBulletList: () => undefined,

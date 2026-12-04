@@ -27,7 +27,7 @@ type Align = 'left' | 'center' | 'right';
 
 /** The single heading button shows the live level (H1/H2/H3) and a plain `H` while off. */
 const HEADING_FACES: Record<'h0' | 'h1' | 'h2' | 'h3', Face> = {
-  h0: { text: 'H', badge: true },
+  h0: { text: 'H' },
   h1: FACES.h1,
   h2: FACES.h2,
   h3: FACES.h3,
@@ -116,7 +116,7 @@ function FormattingToolbarImpl(p: FormattingToolbarProps): ReactNode {
               key={id}
               testID="tool-mention"
               label={t('editor.mention')}
-              face={{ text: '@' }}
+              face={{ icon: 'at-sign' }}
               on={false}
               onPress={() => p.onMention?.()}
             />

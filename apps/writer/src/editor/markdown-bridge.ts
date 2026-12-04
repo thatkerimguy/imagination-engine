@@ -1,34 +1,41 @@
 // Bridge between a prose run's writer source and react-native-enriched-markdown's input.
 // The library edits CommonMark: one plain-text line per paragraph, `**bold**`, `*italic*`,
 // `~~strike~~` and underline as `_x_` (Android) or `__x__`. Our source keeps paragraphs apart
-// with a blank line and underline as `++x++`. Only runs whose source the library can show
-// byte-for-byte are handed to it (`isEnrichedSafe`); everything else uses the plain surface, so
-// highlights, colours, comments, escapes and wikilinks are never rewritten. Pure.
+// with a blank line, underline as `++x++` and highlight as `==x==` (the library's `||x||` spoiler,
+// which its editable input paints as a plain background span). Only runs whose source the library
+// can show byte-for-byte are handed to it (`isEnrichedSafe`); everything else uses the plain
+// surface, so colours, comments, escapes and wikilinks are never rewritten. Pure.
 import { PARA } from './prose-runs.ts';
 
+const HIGHLIGHT_PAIR = /==([^=\n]+)==/g;
+const SPOILER_PAIR = /\|\|([^|\n]+)\|\|/g;
+
 /** Characters / tokens the native editor would reinterpret or cannot render. */
-const UNSAFE = /[{}[\]=\\_#>`|]|\+\+|^\s*(?:[-+*]|\d+[.)])\s/m;
+const UNSAFE = /[{}[\]\\_#>`|]|\+\+|^\s*(?:[-+*]|\d+[.)])\s/m;
 
-/** True when the native rich editor round-trips this run's source exactly. */
-export const isEnrichedSafe = (source: string): boolean => !UNSAFE.test(source);
+/** True when the native rich editor round-trips this run's source exactly (`=` only in pairs). */
+export const isEnrichedSafe = (source: string): boolean =>
+  !UNSAFE.test(source) && !source.replace(HIGHLIGHT_PAIR, '').includes('=');
 
-/** Run source → value for the native editor (safe sources are already CommonMark). */
-export const toEnriched = (source: string): string => source;
+/** Run source → value for the native editor: `==highlight==` rides as the `||spoiler||` span. */
+export const toEnriched = (source: string): string => source.replace(HIGHLIGHT_PAIR, '||$1||');
 
 const UNDERLINE = /(^|[^\w_])(__?)(?=\S)([^_\n]+?)(?<=\S)\2(?![\w_])/g;
 
-/** Native editor Markdown → run source: blank-line paragraphs, `++underline++`. */
+/** Native editor Markdown → run source: blank-line paragraphs, `++underline++`, `==highlight==`. */
 export function fromEnriched(markdown: string): string {
   return markdown
     .replace(/\r\n?/g, '\n')
     .split(/\n+/)
     .map((line) =>
-      line.replace(UNDERLINE, (_m, pre: string, _d: string, body: string) => `${pre}++${body}++`),
+      line
+        .replace(UNDERLINE, (_m, pre: string, _d: string, body: string) => `${pre}++${body}++`)
+        .replace(SPOILER_PAIR, '==$1=='),
     )
     .join(PARA);
 }
 
-const DELIMS = ['**', '~~', '++', '*'] as const;
+const DELIMS = ['**', '~~', '++', '==', '*'] as const;
 
 /**
  * For each plain-text offset (0…plain length), the matching offset in `source`. Delimiters are

@@ -16,6 +16,10 @@ export interface PreviewLoad {
   chapter: ChapterDocument;
   startBlockId: string | null;
   tier: TierPreference;
+  /** Cue preview box: hide the chapter hero/end so the one cue sits at the top. */
+  compact?: boolean;
+  /** Host Writer scheme; mapped onto the reader's base palette (light → warm). */
+  theme?: 'dark' | 'light';
 }
 
 export type HostMessage =
@@ -95,5 +99,10 @@ export function parsePreviewLoad(raw: unknown): ParsedLoad {
     bp && typeof bp === 'object' && !Array.isArray(bp)
       ? { ...chapter.value, blueprints: { ...(bp as Record<string, unknown>), ...chapter.value.blueprints } }
       : chapter.value;
-  return { ok: true, load: { novel: n, season: season.value, chapter: c, startBlockId, tier } };
+  const compact = msg.compact === true ? true : undefined;
+  const theme = msg.theme === 'dark' || msg.theme === 'light' ? msg.theme : undefined;
+  const load: PreviewLoad = { novel: n, season: season.value, chapter: c, startBlockId, tier };
+  if (compact) load.compact = compact;
+  if (theme) load.theme = theme;
+  return { ok: true, load };
 }

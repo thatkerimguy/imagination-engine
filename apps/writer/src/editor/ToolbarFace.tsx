@@ -1,4 +1,4 @@
-// One 20dp face box for every bar button: Feather glyphs and typographic marks share the same
+// One 24×22dp face box for every bar button: Feather glyphs and typographic marks share the same
 // 2px-ish stroke weight, centre line and colour roles so the strip reads as a single family.
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -8,36 +8,60 @@ import { Txt } from '../ui/Txt.tsx';
 import { makeStyles, useTheme } from '../ui/theme.tsx';
 import type { Face } from './toolbar-faces.ts';
 
-export const FACE_SIZE = 20;
+export const FACE_SIZE = 22;
+/** Feather glyph size; typographic marks are sized to match its optical cap-height. */
+const ICON_SIZE = 18;
 
 const useStyles = makeStyles((t) => ({
-  box: { width: FACE_SIZE + 4, height: FACE_SIZE, alignItems: 'center', justifyContent: 'center' },
+  box: { minWidth: 24, height: FACE_SIZE, alignItems: 'center', justifyContent: 'center' },
   letter: {
-    fontSize: 16,
-    lineHeight: FACE_SIZE,
+    fontSize: 19,
+    lineHeight: 22,
     fontWeight: '700',
     textAlign: 'center',
     includeFontPadding: false,
   },
-  quote: { fontSize: 26, lineHeight: FACE_SIZE + 8, fontWeight: '700', textAlign: 'center' },
-  badge: { fontSize: 13, lineHeight: FACE_SIZE, fontWeight: '700', letterSpacing: -0.2 },
+  quote: {
+    fontSize: 22,
+    lineHeight: 24,
+    marginTop: 4,
+    fontWeight: '700',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  badge: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+    includeFontPadding: false,
+  },
   pill: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 3,
-    bottom: 3,
-    borderRadius: 4,
+    left: 1,
+    right: 1,
+    top: 1,
+    bottom: 1,
+    borderRadius: 5,
     backgroundColor: t.colors.warm,
     opacity: 0.55,
   },
   strike: {
     position: 'absolute',
-    left: 1,
-    right: 1,
-    top: FACE_SIZE / 2 - 0.5,
-    height: 1.75,
+    left: 3,
+    right: 3,
+    top: 10.5,
+    height: 1.8,
     borderRadius: 1,
+  },
+  // fgColor `A` sits above the 2.5px accent bar so the two never collide.
+  colorLetter: {
+    fontSize: 18,
+    lineHeight: 20,
+    marginBottom: 2,
+    fontWeight: '700',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   bar: {
     position: 'absolute',
@@ -57,7 +81,7 @@ export function ToolbarFace(p: { face: Face; color: InkRole }): ReactNode {
   if ('icon' in face) {
     return (
       <View style={s.box}>
-        <Glyph name={face.icon} size={FACE_SIZE - 2} color={color} />
+        <Glyph name={face.icon} size={ICON_SIZE} color={color} />
       </View>
     );
   }
@@ -66,12 +90,13 @@ export function ToolbarFace(p: { face: Face; color: InkRole }): ReactNode {
     return (
       <View style={s.box}>
         {mark === 'highlight' ? <View style={s.pill} /> : null}
-        <Txt style={mark === 'quote' ? s.quote : s.letter} color={color}>
+        <Txt
+          style={mark === 'quote' ? s.quote : mark === 'fgColor' ? s.colorLetter : s.letter}
+          color={color}
+        >
           {mark === 'quote' ? '“' : mark === 'strike' ? 'S' : 'A'}
         </Txt>
-        {mark === 'strike' ? (
-          <View style={[s.strike, { backgroundColor: colors[color] }]} />
-        ) : null}
+        {mark === 'strike' ? <View style={[s.strike, { backgroundColor: colors[color] }]} /> : null}
         {mark === 'fgColor' ? <View style={s.bar} /> : null}
       </View>
     );

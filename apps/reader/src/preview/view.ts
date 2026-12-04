@@ -1,7 +1,8 @@
 // `?preview=1`: the writer's embedded live preview. Waits for a draft over postMessage (from a
 // React Native WebView or a parent <iframe> host), validates it, and mounts the real reading view.
 import { h } from '../dom.ts';
-import { mountChapter } from '../views/reading.ts';
+import { getPrefs, soundAllowed } from '../prefs.ts';
+import { chapterHasAudio, mountChapter } from '../views/reading.ts';
 import type { Cleanup, ViewContext } from '../views/shared.ts';
 import { dispatchLifecycle } from '../runtime/lifecycle.ts';
 import { dispatchTierChange } from '../runtime/tier-bus.ts';
@@ -48,8 +49,15 @@ export function startPreview(v: ViewContext): void {
     cleanup = null;
     v.main.removeAttribute('style');
     scrollTo(0, 0);
+    applyHostLook(load);
     const { novel, season, chapter, tier } = load;
     v.setBar(chapter.title, null);
+    // Compact cue box has no curtain: the host WebView allows playback without a gesture, so
+    // unlock straight away with the Reader's sound prefs (sound on unless muted / Calm).
+    if (load.compact && !audioUnlocked && chapterHasAudio(chapter)) {
+      v.audio.unlock(soundAllowed(getPrefs()));
+      audioUnlocked = true;
+    }
     cleanup = mountChapter(
       v,
       { novel, season, chapter },
@@ -59,7 +67,7 @@ export function startPreview(v: ViewContext): void {
         reducedMotion: reducedMotion || calm,
         footerLink: h('span', { class: 'kn-card-sub' }, 'End of chapter'),
         preview: {
-          curtain: !audioUnlocked,
+          curtain: !load.compact && !audioUnlocked,
           onAudioUnlocked: () => (audioUnlocked = true),
           onPosition(blockId) {
             lastBlockId = blockId;
@@ -122,6 +130,14 @@ export function startPreview(v: ViewContext): void {
   });
 
   postToHost({ type: 'kn-preview-ready' });
+}
+
+/** Cue preview box: compact layout + the Writer's scheme (data-theme-pref stays untouched). */
+function applyHostLook(load: PreviewLoad): void {
+  const root = document.documentElement;
+  if (load.compact) root.dataset.compact = '1';
+  else delete root.dataset.compact;
+  if (load.theme) root.dataset.theme = load.theme === 'light' ? 'warm' : 'dark';
 }
 
 const RECORD_CSS =

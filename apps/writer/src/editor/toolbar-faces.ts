@@ -76,7 +76,6 @@ export const TEXT_TOOLS: ReadonlySet<ToolId> = new Set<ToolId>([
   'fgColor',
   'bgColor',
   'comment',
-  'separator',
 ]);
 
 const HEADINGS: readonly ToolId[] = ['h1', 'h2', 'h3'];

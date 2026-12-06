@@ -2,6 +2,8 @@
 // (copy Royal Road HTML, print) beneath it.
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useBilling } from '../billing/BillingProvider.tsx';
+import { isExportUnlocked } from '../billing/entitlement.ts';
 import type { ExportFormat } from '../export/book-model.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { StringKey } from '../i18n/i18n.ts';
@@ -78,6 +80,9 @@ export function ExportGrid(p: {
 }): ReactNode {
   const { colors } = useTheme();
   const { t } = useI18n();
+  const { unlocked } = useBilling();
+  const lock = (f: ExportFormat): ReactNode =>
+    isExportUnlocked(f, unlocked) ? undefined : <Glyph name="lock" size={15} color="inkMuted" />;
   const printOff = p.busy !== null || p.disabled?.includes('print') === true;
   return (
     <>
@@ -85,6 +90,7 @@ export function ExportGrid(p: {
         {TILES.map((tile, i) => {
           const off = p.busy !== null || p.disabled?.includes(tile.format) === true;
           const label = tile.format === 'pdf' ? t('compile.fmt.pdfLabel') : tile.label;
+          const locked = !isExportUnlocked(tile.format, unlocked);
           return (
             <Press
               key={tile.format}
@@ -102,9 +108,12 @@ export function ExportGrid(p: {
             >
               <Glyph name={p.busy === tile.format ? 'loader' : tile.icon} size={20} color="ink" />
               <View style={styles.text}>
-                <Txt variant="bodyStrong" numberOfLines={1}>
-                  {label}
-                </Txt>
+                <View style={styles.labelRow}>
+                  <Txt variant="bodyStrong" numberOfLines={1} style={styles.shrink}>
+                    {label}
+                  </Txt>
+                  {locked ? <Glyph name="lock" size={12} color="inkMuted" /> : null}
+                </View>
                 <Txt variant="caption" color="inkMuted">
                   {p.busy === tile.format ? t('compile.preparing') : t(tile.hintKey)}
                 </Txt>
@@ -120,6 +129,7 @@ export function ExportGrid(p: {
             title={t('compile.copyRoyalRoad')}
             subtitle={t('compile.copyRoyalRoadSub')}
             icon="copy"
+            trailing={lock('royalroad')}
             last
             onPress={() => (p.busy === null ? p.onCopyRoyalRoad?.() : undefined)}
             testID="export-royalroad-copy"
@@ -129,6 +139,7 @@ export function ExportGrid(p: {
           title={t('compile.print')}
           subtitle={t('compile.printSub')}
           icon="printer"
+          trailing={lock('print')}
           last
           onPress={() => (printOff ? undefined : p.onExport('print'))}
           testID="export-print"
@@ -152,4 +163,6 @@ const styles = StyleSheet.create({
   },
   ruled: { borderRightWidth: 1 },
   text: { flex: 1, gap: 2 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  shrink: { flexShrink: 1 },
 });

@@ -4,6 +4,7 @@
 // WebViewAssetLoader sees it; a miss is logged with the exact asset path and that path is forwarded
 // in the kn-native-load-error event so a 404 is diagnosable instead of a blind "HTTP 404".
 // OVERHAUL-07B: WebChromeClient console bridge (Log.e / Log.w + kn-native-console-error).
+// OVERHAUL-08A: non-appassets requests answer an empty HTTP 403 (no external network fetches).
 const managerKt = (pkg) => `package ${pkg}
 
 import android.annotation.SuppressLint
@@ -19,6 +20,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
+import java.io.ByteArrayInputStream
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.WritableMap
@@ -62,7 +64,9 @@ class KnReaderWebViewManager : SimpleViewManager<WebView>() {
     }
     view.webViewClient = object : WebViewClient() {
       override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse? {
-        if (request.url.host != DOMAIN) return null
+        // OVERHAUL-08A: offline only. Any non-appassets request gets an empty 403, never the network.
+        if (request.url.host != DOMAIN)
+          return WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0)))
         val url = normalize(request.url)
         val res = loader.shouldInterceptRequest(url)
         // AssetsPathHandler answers a missing asset with a null-data response (= HTTP 404).

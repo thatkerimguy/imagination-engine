@@ -17,6 +17,7 @@
 //  8. Offline split reader via WebViewAssetLoader (OVERHAUL-03): see android-webview-assets.js.
 //  9. KnVibration test pulse + status (OVERHAUL-07B): see android-vibration.js.
 // 10. Windows MAX_PATH-safe CMake dirs (OVERHAUL-07B, knShortCxx v4): see android-short-cxx.js.
+// 11. Play Billing Library 9.1.0 Studio Unlock (OVERHAUL-08A): see android-play-billing.js.
 const fs = require('fs');
 const path = require('path');
 const {
@@ -31,6 +32,7 @@ const withAndroidWidget = require('./android-widget');
 const withWebviewAssets = require('./android-webview-assets');
 const withAndroidVibration = require('./android-vibration');
 const withShortCxx = require('./android-short-cxx');
+const withAndroidPlayBilling = require('./android-play-billing');
 
 const MARK = '// kn-android-release';
 const DEBUG_ONLY = ['android.permission.SYSTEM_ALERT_WINDOW'];
@@ -110,7 +112,7 @@ function withReleaseOverlay(config) {
 }
 
 module.exports = function withAndroidRelease(config) {
-  return withShortCxx(withAndroidVibration(withReleaseChain(config)));
+  return withShortCxx(withAndroidPlayBilling(withAndroidVibration(withReleaseChain(config))));
 };
 
 function withReleaseChain(config) {

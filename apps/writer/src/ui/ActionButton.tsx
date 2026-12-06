@@ -1,7 +1,7 @@
 // Folio action button: primary (solid accent), secondary (surface + hairline), ghost (text only)
 // and danger. 44dp tall, 10px radius, optional leading Feather glyph.
 import type { ReactNode } from 'react';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Glyph, type GlyphName } from './Glyph.tsx';
 import { Press } from './Press.tsx';
 import { Txt, type InkRole } from './Txt.tsx';
@@ -22,6 +22,8 @@ export interface ActionButtonProps {
   /** Ghost only: ink text instead of accent. */
   quiet?: boolean;
   disabled?: boolean;
+  /** Shows a spinner in place of the glyph and blocks presses. */
+  loading?: boolean;
   accessibilityLabel?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
@@ -49,12 +51,13 @@ export function ActionButton(p: ActionButtonProps): ReactNode {
           ? { backgroundColor: colors.dangerSoft }
           : {};
   const height = p.compact ? 36 : TOUCH;
+  const off = !!p.disabled || !!p.loading;
   return (
     <Press
       accessibilityRole="button"
       accessibilityLabel={p.accessibilityLabel ?? p.label}
-      accessibilityState={{ disabled: !!p.disabled }}
-      disabled={p.disabled}
+      accessibilityState={{ disabled: off, busy: !!p.loading }}
+      disabled={off}
       onPress={p.onPress}
       testID={p.testID}
       hitSlop={p.compact ? hitSlopFor(MIN_TOUCH, height) : undefined}
@@ -66,7 +69,11 @@ export function ActionButton(p: ActionButtonProps): ReactNode {
         p.style,
       ]}
     >
-      {p.icon ? <Glyph name={p.icon} size={16} color={fg} /> : null}
+      {p.loading ? (
+        <ActivityIndicator size="small" color={colors[fg]} />
+      ) : p.icon ? (
+        <Glyph name={p.icon} size={16} color={fg} />
+      ) : null}
       <Txt variant="label" color={fg} style={styles.label} numberOfLines={1}>
         {p.label}
       </Txt>

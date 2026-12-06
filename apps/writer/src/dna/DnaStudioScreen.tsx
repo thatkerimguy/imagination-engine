@@ -3,6 +3,8 @@
 import { DNA_ARCHETYPES, type BookVisualDna, type DnaCategory } from '@kn/core/dna';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { isDnaTuningUnlocked, isDnaUnlocked } from '../billing/entitlement.ts';
+import { useBilling } from '../billing/BillingProvider.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { StringKey } from '../i18n/i18n.ts';
 import { useAutosave } from '../library/use-autosave.ts';
@@ -22,6 +24,7 @@ import { useTimedFlag } from './use-timed-flag.ts';
 export function DnaStudioScreen({ novelId }: { novelId: string }): ReactNode {
   const { t } = useI18n();
   const { colors } = useTheme();
+  const { unlocked, openUpgrade } = useBilling();
   const book = useBookDna(novelId);
   const [draft, setDraft] = useState<BookVisualDna | null>(null);
   const [category, setCategory] = useState<DnaCategory | null>(null);
@@ -54,12 +57,22 @@ export function DnaStudioScreen({ novelId }: { novelId: string }): ReactNode {
               key={id}
               id={id}
               selected={archetype === id}
-              onPick={() => edit(cloneDna(DNA_ARCHETYPES[id]))}
+              locked={!isDnaUnlocked(id, unlocked)}
+              onPick={() =>
+                isDnaUnlocked(id, unlocked)
+                  ? edit(cloneDna(DNA_ARCHETYPES[id]))
+                  : openUpgrade('dna')
+              }
             />
           ))}
         </View>
-        <SectionLabel>{t('dna.tuning')}</SectionLabel>
-        <DnaAxes dna={draft} onChange={edit} />
+        <SectionLabel trailing={unlocked ? undefined : <Glyph name="lock" size={12} color="inkMuted" />}>
+          {t('dna.tuning')}
+        </SectionLabel>
+        <DnaAxes
+          dna={draft}
+          onChange={(next) => (isDnaTuningUnlocked(unlocked) ? edit(next) : openUpgrade('dna-tuning'))}
+        />
       </Page>
       {saved ? (
         <View

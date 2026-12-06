@@ -18,7 +18,7 @@ const SOURCES = [
   join(READER, 'offline-preview'),
   join(READER, 'vite.preview.config.ts'),
   join(ROOT, 'packages/core/src'),
-  join(ROOT, 'packages/modules'),
+  join(ROOT, 'packages/engines/src'),
 ];
 
 function newestMtime(path) {

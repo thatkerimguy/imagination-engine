@@ -14,6 +14,8 @@ import {
 } from '../gimmicks/atmosphere-presets.ts';
 
 export { atmosphereSummary, patchAtmosphere };
+import { useBilling } from '../billing/BillingProvider.tsx';
+import { isAtmosphereChangeUnlocked } from '../billing/entitlement.ts';
 import { Glyph, type GlyphName } from '../ui/Glyph.tsx';
 import { PopoverMenu } from '../ui/PopoverMenu.tsx';
 import { Press } from '../ui/Press.tsx';
@@ -54,10 +56,14 @@ export interface AtmosphereControlsProps {
   value: AtmosphereMeta | undefined;
   onChange(next: AtmosphereMeta | undefined): void;
   prefix: string;
+  /** Runs before the upgrade sheet opens (e.g. close a host sheet: no stacked Android modals). */
+  onBeforeUpgrade?: () => void;
 }
 
-export function AtmosphereControls({ value, onChange, prefix }: AtmosphereControlsProps): ReactNode {
+export function AtmosphereControls(p: AtmosphereControlsProps): ReactNode {
+  const { value, onChange, prefix } = p;
   const { colors } = useTheme();
+  const { unlocked, openUpgrade } = useBilling();
   return (
     <View style={styles.row} testID={prefix}>
       {AXES.map((ax) => {
@@ -68,12 +74,19 @@ export function AtmosphereControls({ value, onChange, prefix }: AtmosphereContro
           <PopoverMenu
             key={ax.key}
             accessibilityLabel={`${ax.label}: ${currentLabel}`}
-            items={ax.options.map((opt) => ({
-              label: opt.label,
-              icon: cur === opt.id ? 'check' : undefined,
-              onPress: () => onChange(patchAtmosphere(value, ax.key, opt.id)),
-              testID: `${prefix}-${ax.slug}-${opt.id}`,
-            }))}
+            items={ax.options.map((opt) => {
+              const locked = !isAtmosphereChangeUnlocked(opt.id, unlocked);
+              return {
+                label: opt.label,
+                icon: cur === opt.id ? 'check' : locked ? 'lock' : undefined,
+                onPress: () => {
+                  if (!locked) return onChange(patchAtmosphere(value, ax.key, opt.id));
+                  p.onBeforeUpgrade?.();
+                  openUpgrade('atmosphere');
+                },
+                testID: `${prefix}-${ax.slug}-${opt.id}`,
+              };
+            })}
             renderTrigger={(open) => (
               <Press
                 accessibilityRole="button"
@@ -98,6 +111,7 @@ export function AtmosphereControls({ value, onChange, prefix }: AtmosphereContro
                 >
                   {active ? `${ax.label}: ${currentLabel}` : ax.label}
                 </Txt>
+                {!unlocked && !active ? <Glyph name="lock" size={11} color="inkMuted" /> : null}
               </Press>
             )}
           />

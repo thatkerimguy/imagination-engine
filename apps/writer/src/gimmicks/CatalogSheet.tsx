@@ -5,6 +5,8 @@ import { resolveVisualDna } from '@kn/core/dna';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBilling } from '../billing/BillingProvider.tsx';
+import { isBlueprintUnlocked } from '../billing/entitlement.ts';
 import { dnaFromNovel } from '../dna/dna-store.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { useRepoQuery } from '../store/context.tsx';
@@ -49,14 +51,21 @@ export function CatalogSheet(p: CatalogSheetProps): ReactNode {
   const dna = useMemo(() => dnaFromNovel(novel ?? { id: p.novelId }), [novel, p.novelId]);
   const look = useMemo(() => resolveVisualDna(dna, dark ? 'dark' : 'light'), [dna, dark]);
   const { pushRecent, toggleFavorite } = cat;
-  const onPickRef = useRef(p.onPick);
-  onPickRef.current = p.onPick;
+  const { unlocked, openUpgrade } = useBilling();
+  const onPickRef = useRef(p);
+  onPickRef.current = p;
+  // Locked cue: close preview + picker first (no stacked Android modals), then offer the unlock.
   const insert = useCallback(
     (bp: GimmickBlueprint) => {
+      if (!isBlueprintUnlocked(bp.id, unlocked)) {
+        setPreview(null);
+        onPickRef.current.onClose();
+        return openUpgrade('blueprint');
+      }
       pushRecent(bp.id);
-      onPickRef.current(bp);
+      onPickRef.current.onPick(bp);
     },
-    [pushRecent],
+    [pushRecent, unlocked, openUpgrade],
   );
   const [route, setRoute] = useState<CatalogRoute>(recallRoute);
   const [pageCount, setPageCount] = useState(0);

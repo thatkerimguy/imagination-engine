@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { StringKey } from '../i18n/i18n.ts';
+import { Glyph } from '../ui/Glyph.tsx';
 import { tapFeedback } from '../ui/haptics.ts';
 import { Press } from '../ui/Press.tsx';
 import { Txt } from '../ui/Txt.tsx';
@@ -60,6 +61,7 @@ export function CategoryBar(p: { value: DnaCategory; onPick(c: DnaCategory): voi
 export function PresetCard(p: {
   id: DnaArchetypeId;
   selected: boolean;
+  locked?: boolean;
   onPick(): void;
 }): ReactNode {
   const { t } = useI18n();
@@ -71,7 +73,7 @@ export function PresetCard(p: {
   return (
     <Press
       accessibilityRole="radio"
-      accessibilityLabel={`${name}. ${sub}`}
+      accessibilityLabel={`${name}. ${sub}${p.locked ? `, ${t('billing.lockedBadge')}` : ''}`}
       accessibilityState={{ selected: p.selected, checked: p.selected }}
       testID={`dna-archetype-${p.id}`}
       onPress={p.onPick}
@@ -92,6 +94,11 @@ export function PresetCard(p: {
             style={[styles.swatch, { backgroundColor: c[k], borderColor: c['--dna-border'] }]}
           />
         ))}
+        {p.locked ? (
+          <View style={styles.lock} testID={`dna-lock-${p.id}`}>
+            <Glyph name="lock" size={13} color={c['--dna-ink'] as `#${string}`} />
+          </View>
+        ) : null}
       </View>
       <Txt
         color={c['--dna-ink'] as `#${string}`}
@@ -132,6 +139,7 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: radius.md,
   },
-  swatchRow: { flexDirection: 'row', gap: 4 },
+  swatchRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  lock: { marginLeft: 'auto', opacity: 0.75 },
   swatch: { width: 18, height: 18, borderRadius: 9, borderWidth: 1 },
 });

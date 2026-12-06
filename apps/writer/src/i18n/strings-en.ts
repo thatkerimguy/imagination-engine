@@ -1,5 +1,6 @@
 // Canonical English dictionary, composed from per-domain parts (each file stays under 250 lines).
 // Every other language must provide every key (type-checked); {{name}} placeholders must match.
+import { enBilling } from './en-billing.ts';
 import { enContent } from './en-content.ts';
 import { enCore } from './en-core.ts';
 import { enDna } from './en-dna.ts';
@@ -26,6 +27,7 @@ export const en = {
   ...enPicker,
   ...enMetrics,
   ...enEditor,
+  ...enBilling,
 } as const;
 
 export type StringKey = keyof typeof en;

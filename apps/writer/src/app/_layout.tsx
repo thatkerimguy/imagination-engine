@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { BillingProvider } from '../billing/BillingProvider.tsx';
 import { FolioNavRail } from '../components/FolioNavRail.tsx';
 import { FolioTabBar } from '../components/FolioTabBar.tsx';
 import { ensureCatalogSeeded } from '../gimmicks/catalog-seed.ts';
@@ -53,7 +54,9 @@ export default function RootLayout(): ReactNode {
             <ThemeProvider>
               <ConfirmProvider>
                 <LockGate>
-                  <ThemedStack />
+                  <BillingProvider>
+                    <ThemedStack />
+                  </BillingProvider>
                 </LockGate>
               </ConfirmProvider>
             </ThemeProvider>

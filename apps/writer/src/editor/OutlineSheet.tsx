@@ -65,6 +65,7 @@ export function OutlineSheet(p: OutlineSheetProps): ReactNode {
             value={p.atmosphere}
             onChange={p.onAtmosphere}
             prefix="chapter-atmo"
+            onBeforeUpgrade={p.onClose}
           />
         </View>
       ) : null}

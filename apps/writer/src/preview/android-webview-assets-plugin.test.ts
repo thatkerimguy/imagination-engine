@@ -40,6 +40,14 @@ describe('android-webview-assets plugin', () => {
     expect(kt).not.toMatch(/uses-permission|System\.loadLibrary/);
   });
 
+  it('OVERHAUL-08A: blocks every non-appassets request with an empty offline 403', () => {
+    expect(kt).toContain('import java.io.ByteArrayInputStream');
+    expect(kt).toMatch(
+      /if \(request\.url\.host != DOMAIN\)\s*return WebResourceResponse\("text\/plain", "utf-8", 403, "Forbidden", emptyMap\(\), ByteArrayInputStream\(ByteArray\(0\)\)\)/,
+    );
+    expect(kt).not.toContain('if (request.url.host != DOMAIN) return null');
+  });
+
   it('survives renderer death, reports load errors and fixes module MIME types', () => {
     expect(kt).toMatch(/onRenderProcessGone[\s\S]*?return true/);
     expect(kt).toContain('kn-native-load-error');

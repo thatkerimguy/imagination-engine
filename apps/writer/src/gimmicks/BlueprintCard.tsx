@@ -23,6 +23,8 @@ export interface BlueprintCardProps {
   dna: BookVisualDna;
   look: ResolvedVisualDna;
   favorite: boolean;
+  /** Studio Unlock required to insert (preview stays open). */
+  locked?: boolean;
   onInsert(bp: GimmickBlueprint): void;
   onToggleFavorite(id: string): void;
   /** Opens the 1-tap preview drawer for this cue. */
@@ -37,7 +39,9 @@ function BlueprintCardImpl(p: BlueprintCardProps): ReactNode {
     <View style={[styles.row, { borderColor: colors.hairline }]}>
       <Press
         accessibilityRole="button"
-        accessibilityLabel={t('catalog.insertA11y', { name: bp.name, tagline: bp.tagline })}
+        accessibilityLabel={`${t('catalog.insertA11y', { name: bp.name, tagline: bp.tagline })}${
+          p.locked ? `, ${t('billing.lockedBadge')}` : ''
+        }`}
         testID={`blueprint-card-${bp.id}`}
         onPress={() => p.onInsert(bp)}
         style={styles.main}
@@ -59,6 +63,7 @@ function BlueprintCardImpl(p: BlueprintCardProps): ReactNode {
             <Txt variant="caption" color="inkMuted" numberOfLines={1} style={styles.engine}>
               {t(`engine.${bp.engine}` as StringKey)}
             </Txt>
+            {p.locked ? <Glyph name="lock" size={12} color="inkMuted" /> : null}
           </View>
         </View>
       </Press>

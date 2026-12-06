@@ -4,6 +4,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { DevBillingRow, StudioUnlockRow } from '../billing/SettingsBillingRows.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { LanguageRow } from '../i18n/LanguageRow.tsx';
 import { applyCrashReporting } from '../observability/reporter.ts';
@@ -70,6 +71,7 @@ export function SettingsView(): ReactNode {
 
         <SectionLabel>{t('settings.section.display')}</SectionLabel>
         <CardGroup testID="card-appearance">
+          <StudioUnlockRow />
           <ListRow
             icon="type"
             title={t('settings.appearanceRow')}
@@ -172,6 +174,7 @@ export function SettingsView(): ReactNode {
             testID="open-help"
             onPress={() => router.push(routes.help)}
           />
+          <DevBillingRow />
           <ListRow
             icon="rotate-ccw"
             title={t('settings.resetDemo')}

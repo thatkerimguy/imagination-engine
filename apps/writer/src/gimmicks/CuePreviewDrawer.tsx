@@ -6,6 +6,8 @@ import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import type { BookVisualDna, ResolvedVisualDna } from '@kn/core/dna';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useBilling } from '../billing/BillingProvider.tsx';
+import { isBlueprintUnlocked } from '../billing/entitlement.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { StringKey } from '../i18n/i18n.ts';
 import { ActionButton } from '../ui/ActionButton.tsx';
@@ -33,7 +35,9 @@ export function CuePreviewDrawer(p: CuePreviewDrawerProps): ReactNode {
   const { t } = useI18n();
   const { dark } = useTheme();
   const [replayKey, setReplayKey] = useState(0);
+  const { unlocked } = useBilling();
   const bp = p.blueprint;
+  const locked = bp !== null && !isBlueprintUnlocked(bp.id, unlocked);
   return (
     <Sheet
       visible={bp !== null}
@@ -52,8 +56,8 @@ export function CuePreviewDrawer(p: CuePreviewDrawerProps): ReactNode {
       footer={
         p.onInsert ? (
           <ActionButton
-            label={t('picker.insert')}
-            icon="plus"
+            label={locked ? t('billing.unlockToInsert') : t('picker.insert')}
+            icon={locked ? 'lock' : 'plus'}
             onPress={() => bp && p.onInsert?.(bp)}
             testID="cue-preview-insert"
             style={styles.insert}

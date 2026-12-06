@@ -3,6 +3,8 @@ import type { GimmickBlueprint } from '@kn/core/gimmicks';
 import type { BookVisualDna, ResolvedVisualDna } from '@kn/core/dna';
 import { useCallback, type ReactNode } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
+import { useBilling } from '../billing/BillingProvider.tsx';
+import { isBlueprintUnlocked } from '../billing/entitlement.ts';
 import type { CatalogEntry } from '../db/catalog-repo.ts';
 import { space } from '../ui/tokens.ts';
 import { BlueprintCard, CARD_HEIGHT } from './BlueprintCard.tsx';
@@ -23,6 +25,7 @@ const keyOf = (e: CatalogEntry): string => e.row.id;
 
 export function CatalogRows(p: CatalogRowsProps): ReactNode {
   const { dna, look, favorites, onInsert, onToggleFavorite, onPreview } = p;
+  const { unlocked } = useBilling();
   const render = useCallback(
     ({ item }: { item: CatalogEntry }) =>
       item.blueprint ? (
@@ -31,12 +34,13 @@ export function CatalogRows(p: CatalogRowsProps): ReactNode {
           dna={dna}
           look={look}
           favorite={favorites.has(item.row.id)}
+          locked={!isBlueprintUnlocked(item.row.id, unlocked)}
           onInsert={onInsert}
           onToggleFavorite={onToggleFavorite}
           onPreview={onPreview}
         />
       ) : null,
-    [dna, look, favorites, onInsert, onToggleFavorite, onPreview],
+    [dna, look, favorites, unlocked, onInsert, onToggleFavorite, onPreview],
   );
   return (
     <FlatList

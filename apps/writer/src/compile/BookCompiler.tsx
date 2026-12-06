@@ -2,6 +2,8 @@
 // One screen for both a novel and a Notes folder (see CompileSource).
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useBilling } from '../billing/BillingProvider.tsx';
+import { isExportUnlocked } from '../billing/entitlement.ts';
 import type { GimmickMode } from '../export/book-model.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { StringKey } from '../i18n/i18n.ts';
@@ -23,6 +25,7 @@ const hintKey = (m: GimmickMode): StringKey => `compile.modeHint.${m}`;
 
 export function BookCompiler({ source }: { source: CompileSource }): ReactNode {
   const { t } = useI18n();
+  const { unlocked, openUpgrade } = useBilling();
   const showCues = source.kind === 'novel';
   const gimmickOptions = GIMMICK_VALUES.map((value) => ({ value, label: t(modeKey(value)) }));
   const { state, toggleRow, moveRow, setOpt, changeCover, run, copyRoyalRoad } =
@@ -95,8 +98,10 @@ export function BookCompiler({ source }: { source: CompileSource }): ReactNode {
       <ExportGrid
         busy={state.busy}
         disabled={source.kind === 'folder' ? ['knbook'] : []}
-        onExport={(f) => void run(f)}
-        onCopyRoyalRoad={() => void copyRoyalRoad()}
+        onExport={(f) => (isExportUnlocked(f, unlocked) ? void run(f) : openUpgrade('export'))}
+        onCopyRoyalRoad={() =>
+          isExportUnlocked('royalroad', unlocked) ? void copyRoyalRoad() : openUpgrade('export')
+        }
       />
       {state.notice ? (
         <Txt

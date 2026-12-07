@@ -62,7 +62,7 @@ const BUNDLED_ORDER = [
   'pack-romance-cozy',
 ];
 const STAMP_FILE = join(ROOT, 'apps/writer/src/packs/bundled-stamp.ts');
-const STAMP_LINE = /(BUNDLED_PACK_STAMP =\n\s*)'[^']*';/;
+const STAMP_LINE = /(BUNDLED_PACK_STAMP =\r?\n\s*)'[^']*';/;
 
 /** Rewrites the writer's import-light seed stamp (same format as seedStamp in catalog-seed-install.ts). */
 function writeStamp(byId) {

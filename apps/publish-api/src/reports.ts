@@ -63,9 +63,17 @@ function parseReport(raw: Record<string, unknown>): Parsed {
   };
 }
 
-async function hashIp(ip: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
-  return [...new Uint8Array(digest)]
+async function hashIp(ip: string, secret: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(ip));
+  return [...new Uint8Array(sig)]
     .slice(0, 8)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
@@ -113,11 +121,12 @@ export async function handleReport(
   const ip = clientKey(request);
   const now = (config.now ?? (() => new Date()))();
   const id = crypto.randomUUID();
+  const ipSecret = config.ipHashSecret ?? config.moderationToken ?? config.token ?? 'kn-ip-hmac';
   const record: ReportRecord = {
     id,
     ...parsed.value,
     createdAt: now.toISOString(),
-    ...(ip === 'anon' ? {} : { ipHash: await hashIp(ip) }),
+    ...(ip === 'anon' ? {} : { ipHash: await hashIp(ip, ipSecret) }),
   };
   const stamp = record.createdAt.replace(/[:.]/g, '-');
   await config.store.put(

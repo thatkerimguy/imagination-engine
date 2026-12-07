@@ -106,4 +106,12 @@ describe('checkElfAlignment', () => {
       minAlign: 0x1000,
     });
   });
+
+  it('fails a 64-bit image whose PT_LOAD p_offset and p_vaddr are incongruent mod 16 KB', () => {
+    const elf = makeElf({ segments: [{ type: 1, align: PAGE_16K }] });
+    new DataView(elf.buffer).setBigUint64(0x40 + 0x08, 0x1000n, true);
+    const verdict = checkElfAlignment(elf);
+    expect(verdict.status).toBe('fail');
+    expect(verdict.reason).toContain('incongruent');
+  });
 });

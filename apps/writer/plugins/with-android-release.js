@@ -41,6 +41,8 @@ const RELEASE_REMOVED = [
   'android.permission.MANAGE_EXTERNAL_STORAGE',
   'android.permission.CAMERA',
   'android.permission.RECORD_AUDIO',
+  'android.permission.ACTIVITY_RECOGNITION',
+  'android.permission.READ_MEDIA_IMAGES',
 ];
 
 const DEBUG_SYMBOLS = `

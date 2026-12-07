@@ -12,9 +12,11 @@ const { withDangerousMod, withMainActivity, withMainApplication } = require('exp
 const MARK = '// kn-android-polish';
 
 const REFRESH_RATE = `
-    ${MARK}: ask for the highest refresh-rate mode (120Hz panels; MIUI caps sideloads at 60Hz).
+    ${MARK}: ask for the highest refresh-rate mode at the native physical resolution (120Hz panels; MIUI caps sideloads at 60Hz).
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+      val active = display?.mode
       display?.supportedModes
+        ?.filter { active == null || (it.physicalWidth == active.physicalWidth && it.physicalHeight == active.physicalHeight) }
         ?.maxByOrNull { it.refreshRate }
         ?.let { mode ->
           window.attributes = window.attributes.apply {
@@ -151,6 +153,14 @@ class SaveFileModule(private val ctx: ReactApplicationContext) :
   }
 
   override fun onNewIntent(intent: Intent) {}
+
+  override fun invalidate() {
+    ctx.removeActivityEventListener(this)
+    val promise = pendingPromise
+    clearPending()
+    promise?.resolve("cancelled")
+    super.invalidate()
+  }
 
   private fun clearPending() {
     pendingPromise = null

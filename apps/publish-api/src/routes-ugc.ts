@@ -38,8 +38,10 @@ export async function routeUgc(
   if (!legal && !og && !share && !isLinks) return null;
   if (!isRead(method)) return fail('Method not allowed', 405);
 
-  if (legal) return legalPage(legal[1] ?? '', new URL(request.url));
-  if (og) return ogImageResponse(og[1] ?? '', config);
-  if (share) return shareResponse(share[1] ?? '', request, config);
-  return assetLinksResponse(config);
+  let res: Response;
+  if (legal) res = legalPage(legal[1] ?? '', new URL(request.url));
+  else if (og) res = await ogImageResponse(og[1] ?? '', config);
+  else if (share) res = await shareResponse(share[1] ?? '', request, config);
+  else res = assetLinksResponse(config);
+  return method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res;
 }

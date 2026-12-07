@@ -11,6 +11,13 @@ export interface StoredObject {
 export interface ObjectStore {
   get(key: string): Promise<StoredObject | null>;
   put(key: string, body: Uint8Array, contentType: string): Promise<void>;
+  /** Conditional put matching `etag` (or absent when `null`); returns false on ETag conflict. */
+  putIfMatch?(
+    key: string,
+    body: Uint8Array,
+    contentType: string,
+    etag: string | null,
+  ): Promise<boolean>;
   delete(key: string): Promise<void>;
   /** Every key starting with `prefix` (all pages), sorted. */
   list(prefix: string): Promise<string[]>;
@@ -35,7 +42,10 @@ export interface R2BucketLike {
   put(
     key: string,
     value: ArrayBuffer | Uint8Array,
-    options?: { httpMetadata?: { contentType?: string } },
+    options?: {
+      httpMetadata?: { contentType?: string };
+      onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string };
+    },
   ): Promise<unknown>;
   delete(keys: string | string[]): Promise<void>;
   list(options?: { prefix?: string; cursor?: string; limit?: number }): Promise<R2ListResultLike>;
@@ -56,6 +66,11 @@ export function createR2Store(bucket: R2BucketLike): ObjectStore {
     },
     async put(key, body, contentType) {
       await bucket.put(key, body, { httpMetadata: { contentType } });
+    },
+    async putIfMatch(key, body, contentType, etag) {
+      const onlyIf = etag === null ? { etagDoesNotMatch: '*' } : { etagMatches: etag };
+      const res = await bucket.put(key, body, { httpMetadata: { contentType }, onlyIf });
+      return res !== null;
     },
     async delete(key) {
       await bucket.delete(key);
@@ -85,6 +100,13 @@ export function createMemoryStore(): ObjectStore {
     },
     async put(key, body, contentType) {
       objects.set(key, { body: body.slice(), contentType, version: ++version });
+    },
+    async putIfMatch(key, body, contentType, etag) {
+      const cur = objects.get(key);
+      const curTag = cur ? `"v${cur.version}"` : null;
+      if (curTag !== etag) return false;
+      objects.set(key, { body: body.slice(), contentType, version: ++version });
+      return true;
     },
     async delete(key) {
       objects.delete(key);

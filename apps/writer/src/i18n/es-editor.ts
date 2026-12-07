@@ -1,8 +1,10 @@
 // Spanish editor chrome (OVERHAUL-07B). Must mirror every key of en-editor.ts.
 import type { enEditor } from './en-editor.ts';
 
-export const esEditor: Partial<Record<keyof typeof enEditor, string>> = {
+export const esEditor: Record<keyof typeof enEditor, string> = {
   'editor.writeHere': 'Escribe aquí...',
+  'editor.emptyChapterHint':
+    'Empieza a escribir… toca + Insertar en cualquier momento para añadir diálogos o efectos de historia.',
   'editor.untitled': 'Sin título',
   'editor.words.one': '{{n}} palabra',
   'editor.words.other': '{{n}} palabras',
@@ -47,4 +49,12 @@ export const esEditor: Partial<Record<keyof typeof enEditor, string>> = {
   'preview.custom': 'Lector personalizado',
   'preview.connecting': 'Conectando…',
   'preview.notConnected': 'Sin conexión',
+  'picker.startHere': 'Comenzar aquí',
+  'preview.fromHere': 'Previsualizar desde aquí',
+  'preview.fromStart': 'Previsualizar desde el inicio',
+  'preview.options': 'Opciones de vista previa',
+  'preview.fromSelected': 'Vista previa desde el bloque seleccionado',
+  'preview.restartFromStart': 'Reiniciar desde el inicio',
+  'blocks.lineAbove': 'Línea anterior',
+  'blocks.insertAbove': 'Insertar una nueva línea arriba',
 };

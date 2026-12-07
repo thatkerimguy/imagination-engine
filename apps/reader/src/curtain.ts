@@ -12,8 +12,9 @@ export function showCurtain(
   return new Promise((resolve) => {
     const preferSound = getPrefs().sound;
     const choose = (sound: boolean) => (): void => {
-      onChoose(sound);
+      // Persist preference BEFORE notifying caller so reading.ts sees the newly chosen state.
       setPrefs({ sound });
+      onChoose(sound);
       curtain.classList.add('is-leaving');
       setTimeout(() => curtain.remove(), 260);
       resolve();

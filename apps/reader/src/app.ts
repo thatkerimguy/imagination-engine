@@ -1,13 +1,13 @@
 import { h } from './dom.ts';
 import { parseRoute, routeHref, type Route } from './router.ts';
-import { createAudioBus } from './runtime/audio-bus.ts';
+import { createLazyAudioBus } from './runtime/lazy-audio-bus.ts';
 import { errorView, type Cleanup, type ViewContext } from './views/shared.ts';
 import { shelfView } from './views/shelf.ts';
 
 export function startApp(): void {
   const back = h('span', { class: 'kn-back-slot' });
   const title = h('span', { class: 'kn-bar-title' });
-  const audio = createAudioBus();
+  const audio = createLazyAudioBus();
   const bar = h(
     'header',
     { class: 'kn-bar' },

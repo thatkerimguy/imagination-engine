@@ -2,7 +2,7 @@
 // screens, workspace modes, Trash rows, Document Doctor, Teaser picker and Help headings.
 import type { enContent } from './en-content.ts';
 
-export const esContent: Partial<Record<keyof typeof enContent, string>> = {
+export const esContent: Record<keyof typeof enContent, string> = {
   // Node kinds
   'kind.book': 'Libro',
   'kind.season': 'Temporada',
@@ -25,9 +25,12 @@ export const esContent: Partial<Record<keyof typeof enContent, string>> = {
   'recent.expand': 'Expandir recientes',
   'recent.resume': 'Continuar {{title}}',
 
-  // Library cards (new section.Part / count.Part.* fall back to en until 08B)
+  // Library cards
+  'section.Part': 'Parte',
   'section.Volume': 'Volumen',
   'section.Arc': 'Arco',
+  'count.Part.one': '{{n}} parte',
+  'count.Part.other': '{{n}} partes',
   'count.Volume.one': '{{n}} volumen',
   'count.Volume.other': '{{n}} volúmenes',
   'count.Arc.one': '{{n}} arco',
@@ -68,30 +71,21 @@ export const esContent: Partial<Record<keyof typeof enContent, string>> = {
   'menu.trash': 'Mover a la papelera',
   'menu.trashTitle': '¿Mover “{{title}}” a la papelera?',
   'menu.trashFolder': 'Todo lo que hay dentro de la carpeta se va con ella.',
-  'trash.hint': 'Puedes restaurarlo durante 30 días en Ajustes › Datos y copias › Papelera.',
+  'trash.hint': 'Puedes restaurarlo durante 30 días en Ajustes › Papelera.',
 
-  // New novel, Novel settings, workspace modes
+  // New book and book settings
   'novel.title': 'Título',
   'novel.subtitle': 'Subtítulo',
   'novel.subtitleOptional': 'Subtítulo (opcional)',
   'novel.author': 'Autor',
   'novel.sectionsCalled': 'Las secciones se llaman',
   'novel.sectionName': 'Nombre de sección',
-  'novel.workspace': 'Espacio de trabajo',
-  'novel.createError': 'No se pudo crear la novela.',
-  'novel.settingsTitle': 'Estudio del libro',
+  'novel.createError': 'No se pudo crear el libro.',
+  'novel.settingsTitle': 'Estilo del libro',
   'novel.details': 'Detalles',
   'novel.readingTheme': 'Tema de lectura',
-  'novel.workspaceMode': 'Modo de trabajo',
-  'novel.modules': 'Módulos de efectos',
-  'novel.modulesHint':
-    'Los módulos interactivos viven en Estudio interactivo. Cambia cuando quieras: no perderás ni una palabra.',
   'novel.insights': 'Estadísticas',
   'novel.growth': 'Progreso',
-  'mode.prose': 'Estándar',
-  'mode.proseHint': 'Prosa limpia. Se exporta a cualquier parte.',
-  'mode.interactive': 'Interactivo',
-  'mode.interactiveHint': 'Efectos cinéticos, vista previa en vivo y teasers 9:16.',
 
   // Trash rows
   'trash.restore': 'Restaurar',
@@ -158,4 +152,7 @@ export const esContent: Partial<Record<keyof typeof enContent, string>> = {
   'studio.tabsA11y': 'Secciones del Estudio del libro',
   'notes.new': 'Nueva nota',
   'notes.filter.folders': 'Carpetas',
+  'notes.filter.allBooks': 'Todos los libros',
+  'notes.filter.general': 'General',
+  'preview.settings': 'Ajustes de lectura',
 };

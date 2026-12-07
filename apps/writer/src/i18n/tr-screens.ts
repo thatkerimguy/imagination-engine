@@ -1,14 +1,16 @@
 // Turkish screen dictionary, part 1: Settings hubs, Live Preview, Backup, Publishing, Compiler.
 import type { enScreens } from './en-screens.ts';
 
-export const trScreens: Partial<Record<keyof typeof enScreens, string>> = {
+export const trScreens: Record<keyof typeof enScreens, string> = {
   // Settings hubs
   'settings.hub.writing': 'Yazım ve ekran',
   'settings.hub.data': 'Veri ve yedek',
   'settings.hub.publishing': 'Yayın ve web',
   'settings.hub.privacy': 'Gizlilik ve hakkında',
-  'settings.defaultWorkspace': 'Varsayılan çalışma alanı',
-  'settings.defaultWorkspaceSub': 'Yeni kitaplar için varsayılan',
+  'settings.section.display': 'Görünüm',
+  'settings.section.writing': 'Titreşim ve geri bildirim',
+  'settings.section.backups': 'Yedekler ve Veriler',
+  'settings.section.diagnostics': 'Tanılama',
   'settings.backupRow': 'Yedekler ve harici klasör',
   'settings.backupRowSub': 'Elle yedek, geri yükleme ve otomatik eşitleme',
   'settings.trashRow.one': 'Çöp kutusu · {{n}} öğe',

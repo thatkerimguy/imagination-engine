@@ -1,7 +1,7 @@
 // Turkish strings for the Gimmick Catalog browser, the blueprint cue form and cue summaries.
 import type { enGimmicks } from './en-gimmicks.ts';
 
-export const trGimmicks: Partial<Record<keyof typeof enGimmicks, string>> = {
+export const trGimmicks: Record<keyof typeof enGimmicks, string> = {
   // Catalog browser
   'catalog.title': 'Efekt ekle',
   'catalog.count': '{{n}} efekt',
@@ -16,7 +16,6 @@ export const trGimmicks: Partial<Record<keyof typeof enGimmicks, string>> = {
   'catalog.genre.thriller': 'Gerilim',
   'catalog.genre.fantasy': 'Fantastik',
   'catalog.genre.mystery': 'Gizem',
-  'catalog.genre.sci-fi': 'Bilimkurgu',
   'catalog.genre.horror': 'Korku',
   'catalog.genre.core': 'Temel',
   'catalog.chipA11y': '{{label}}, {{n}} efekt',
@@ -50,6 +49,11 @@ export const trGimmicks: Partial<Record<keyof typeof enGimmicks, string>> = {
   'cue.missing': 'Bu işaretin efekti bu cihazdaki katalogda yok.',
   'cue.notEnabled': 'Etkin değil',
   'cue.beatStop': 'Vurgu durağı',
+  'cue.preview': 'Efekti önizle',
+  'cue.replay': 'Tekrar oynat',
+  'cue.previewLoading': 'Önizleme yükleniyor',
+  'form.tier.content': 'İçerik',
+  'form.tier.style': 'Stil ve Davranış',
   'form.reset': 'Örneğe sıfırla',
   'form.done': 'Bitti',
   'form.invalid': 'Bazı alanlar düzeltilmeli.',

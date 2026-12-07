@@ -18,6 +18,7 @@ interface WantedBed { key: string; urls: readonly string[]; build: AmbientBuilde
 export interface AudioBus extends AudioBusAccess {
   unlock(sound: boolean): void;
   readonly unlocked: boolean;
+  preload?(): Promise<void>;
   setSound(on: boolean): void;
   setCalm(on: boolean): void;
   setAmbientSample(key: string, urls: readonly string[], fallback: AmbientBuilder, options: AmbientOptions): void;

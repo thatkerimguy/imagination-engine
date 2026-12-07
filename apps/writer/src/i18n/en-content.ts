@@ -70,30 +70,21 @@ export const enContent = {
   'menu.trash': 'Move to Trash',
   'menu.trashTitle': 'Move “{{title}}” to Trash?',
   'menu.trashFolder': 'Everything inside the folder goes with it.',
-  'trash.hint': 'You can restore it from Settings › Data & Backup › Trash for 30 days.',
+  'trash.hint': 'You can restore it from Settings › Trash for 30 days.',
 
-  // New novel, Novel settings, workspace modes
+  // New book and book settings
   'novel.title': 'Title',
   'novel.subtitle': 'Subtitle',
   'novel.subtitleOptional': 'Subtitle (optional)',
   'novel.author': 'Author',
   'novel.sectionsCalled': 'Sections are called',
   'novel.sectionName': 'Section name',
-  'novel.workspace': 'Workspace',
-  'novel.createError': 'Could not create the novel.',
+  'novel.createError': 'Could not create the book.',
   'novel.settingsTitle': 'Book Style',
   'novel.details': 'Details',
   'novel.readingTheme': 'Reading theme',
-  'novel.workspaceMode': 'Workspace mode',
-  'novel.modules': 'Cue modules',
-  'novel.modulesHint':
-    'Interactive modules live in Interactive Studio. Switch anytime — you won’t lose a word.',
   'novel.insights': 'Insights',
   'novel.growth': 'Growth',
-  'mode.prose': 'Standard',
-  'mode.proseHint': 'Clean prose. Exports anywhere.',
-  'mode.interactive': 'Interactive',
-  'mode.interactiveHint': 'Kinetic cues, Live Preview and 9:16 teasers.',
 
   // Trash rows
   'trash.restore': 'Restore',

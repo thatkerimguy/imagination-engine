@@ -27,8 +27,12 @@ export class MemoryStore {
     gimmickBlueprints: [],
   };
 
+  /** Native SQLite searches via FTS5 directly and passes `indexFts = false` to skip JS FTS work. */
+  constructor(private readonly indexFts = true) {}
+
   /** Mirrors FTS triggers: active nodes are indexed by title + body text, trashed ones are not. */
   syncFts(id: string): void {
+    if (!this.indexFts) return;
     const n = this.nodes.get(id);
     if (!n || n.deletedAt) this.fts.remove(id);
     else this.fts.put(id, n.title, this.bodies.get(id)?.plainText ?? '');
@@ -54,7 +58,7 @@ export class MemoryStore {
       gimmickPacks: t.gimmickPacks.map(copy),
       gimmickBlueprints: t.gimmickBlueprints.map(copy),
     };
-    for (const id of this.nodes.keys()) this.syncFts(id);
+    if (this.indexFts) for (const id of this.nodes.keys()) this.syncFts(id);
   }
 
   clear(): void {

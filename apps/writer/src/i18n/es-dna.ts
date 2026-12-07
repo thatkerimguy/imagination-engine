@@ -52,7 +52,6 @@ export const esDna: Record<keyof typeof enDna, string> = {
   'dna.arch.antique-parchment': 'Pergamino',
   'dna.arch.classified-dossier': 'Expediente',
   'dna.arch.editorial-minimal': 'Impresión limpia',
-  'dna.arch.celestial-ink': 'Folio nocturno',
   'dna.font.serif-editorial': 'Serif editorial',
   'dna.font.serif-antique': 'Serif antigua',
   'dna.font.sans-clean': 'Sans limpia',

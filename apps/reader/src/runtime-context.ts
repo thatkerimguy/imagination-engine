@@ -55,7 +55,7 @@ export function createEngineRuntimeContext(opts: RuntimeOptions): RuntimeHandle 
   const dnaCbs = new Set<(d: ResolvedVisualDna) => void>();
   let dna = opts.dna;
   const stingers = new Set<StingerHandle>();
-  const graphs = new Set<{ out: GainNode; closed: boolean }>();
+  const graphs = new Set<{ out: GainNode; closed: boolean; cancelTimer?: () => void }>();
   let counted = 0;
   const recount = (): void => {
     const n = sched.size + stingers.size + graphs.size;
@@ -84,6 +84,8 @@ export function createEngineRuntimeContext(opts: RuntimeOptions): RuntimeHandle 
   const closeGraphs = (): void => {
     for (const g of graphs) {
       g.closed = true;
+      g.cancelTimer?.();
+      g.cancelTimer = undefined;
       try {
         const t = g.out.context.currentTime;
         g.out.gain.cancelScheduledValues(t);
@@ -117,12 +119,27 @@ export function createEngineRuntimeContext(opts: RuntimeOptions): RuntimeHandle 
       const b = bus();
       const dest = kind === 'bed' ? (b?.ambience ?? b?.sfx) : b?.sfx;
       if (still() || signal.aborted || !b?.context || !dest) return null;
+      if (kind === 'oneshot') b.duck(0.35, 0.7);
       const out = b.context.createGain();
       out.gain.value = dna.sonic.gain > 0 ? 1 : 0;
       out.connect(dest);
-      const g = { out, closed: false };
+      const g: { out: GainNode; closed: boolean; cancelTimer?: () => void } = {
+        out,
+        closed: false,
+      };
       graphs.add(g);
       recount();
+      if (kind === 'oneshot') {
+        // Evict one-shot graph after foley finishes so repeated taps never accumulate GainNodes.
+        g.cancelTimer = sched.timeout(() => {
+          if (g.closed) return;
+          g.closed = true;
+          g.cancelTimer = undefined;
+          out.disconnect();
+          graphs.delete(g);
+          recount();
+        }, 1200);
+      }
       return {
         context: b.context,
         out,

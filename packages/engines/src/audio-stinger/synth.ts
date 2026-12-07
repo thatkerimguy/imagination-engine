@@ -19,6 +19,17 @@ export const FOLEYS: readonly Foley[] = [
 ];
 export const MAX_S = 0.9;
 
+const noiseCache = new WeakMap<BaseAudioContext, AudioBuffer>();
+function whiteNoise(ac: BaseAudioContext): AudioBuffer {
+  const hit = noiseCache.get(ac);
+  if (hit) return hit;
+  const buf = ac.createBuffer(1, Math.round(ac.sampleRate * 1), ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  noiseCache.set(ac, buf);
+  return buf;
+}
+
 export interface Shot {
   sweep(): void;
 }
@@ -48,8 +59,9 @@ export function play(
   };
   const env = (at: number, dur: number, peak: number): GainNode => {
     const g = ac.createGain();
+    const target = Math.max(0.0001, peak * gain);
     g.gain.setValueAtTime(0.0001, t0 + at);
-    g.gain.linearRampToValueAtTime(peak * gain, t0 + at + 0.008);
+    g.gain.linearRampToValueAtTime(target, t0 + at + 0.002);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
     g.connect(out);
     return g;
@@ -97,15 +109,14 @@ export function play(
     q = 1,
   ): void => {
     const s = ac.createBufferSource();
-    const buf = ac.createBuffer(1, Math.round(ac.sampleRate * dur), ac.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    s.buffer = buf;
+    s.buffer = whiteNoise(ac);
+    s.loop = true;
     const f = ac.createBiquadFilter();
     f.type = type;
     f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t0 + at);
-    f.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur);
+    const clampHz = (hz: number): number => Math.max(40, Math.min(ac.sampleRate * 0.45, hz * pr));
+    f.frequency.setValueAtTime(clampHz(f0), t0 + at);
+    f.frequency.exponentialRampToValueAtTime(clampHz(f1), t0 + at + dur);
     const g = env(at, dur, peak);
     s.connect(f);
     f.connect(g);

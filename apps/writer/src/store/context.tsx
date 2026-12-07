@@ -9,10 +9,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { maybeAutoBackup } from '../backup/auto-backup.ts';
 import { openDatabase } from '../db/sqlite-driver';
 import { deleteCoverFiles } from '../media/cover-files';
 import { mediaRoot } from '../media/media-root';
+import { runAfterInteractions } from '../ui/after-interactions.ts';
 import { syncHapticsPref } from '../ui/haptics.ts';
 import { seedOnFirstLaunch } from './demo.ts';
 import { NovelRepository } from './repository.ts';
@@ -22,24 +24,63 @@ const RepoContext = createContext<NovelRepository | null>(null);
 
 export function RepositoryProvider({ children }: { children: ReactNode }): ReactNode {
   const [repo, setRepo] = useState<NovelRepository | null>(null);
+  const [openErr, setOpenErr] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
-    void openDatabase().then((db) => {
-      const r = new NovelRepository(db, Date.now, mediaRoot());
-      seedOnFirstLaunch(r)
-        .catch((err: unknown) => console.warn('[writer] demo seed failed', err))
-        .finally(() => {
-          if (live) setRepo(r);
-          // Web QA hook (scripts/lib/writer-v2.mjs): only once seeded, and only when the web
-          // driver exposed its engine (`kn-writer-v2:qa`).
-          if ('__knWriterDb' in globalThis) Object.assign(globalThis, { __knWriterRepo: r });
-          onOpened(r);
-        });
-    });
+    let deferred: { cancel(): void } | null = null;
+    setOpenErr(null);
+    void openDatabase()
+      .then((db) => {
+        const r = new NovelRepository(db, Date.now, mediaRoot());
+        seedOnFirstLaunch(r)
+          .catch((err: unknown) => console.warn('[writer] demo seed failed', err))
+          .finally(() => {
+            if (!live) return;
+            setRepo(r);
+            // Web QA hook (scripts/lib/writer-v2.mjs): only once seeded, and only when the web
+            // driver exposed its engine (`kn-writer-v2:qa`).
+            if ('__knWriterDb' in globalThis) Object.assign(globalThis, { __knWriterRepo: r });
+            // Defer auto-backup + trash purge until after first paint settles (OVERHAUL-08B).
+            deferred = runAfterInteractions(() => onOpened(r));
+          });
+      })
+      .catch((err: unknown) => {
+        if (!live) return;
+        console.error('[writer] database open failed', err);
+        setOpenErr(err instanceof Error ? err.message : 'Could not open library database.');
+      });
     return () => {
       live = false;
+      deferred?.cancel();
     };
-  }, []);
+  }, [attempt]);
+  if (openErr) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 24,
+          backgroundColor: '#16171a',
+          gap: 12,
+        }}
+      >
+        <Text style={{ color: '#e8e6e3', fontSize: 16, fontWeight: '600' }}>
+          Could not open library
+        </Text>
+        <Text style={{ color: '#9a9fa6', fontSize: 13, textAlign: 'center' }}>{openErr}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setAttempt((n) => n + 1)}
+          style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 8, backgroundColor: '#2d7a72' }}
+        >
+          <Text style={{ color: '#ffffff', fontWeight: '600' }}>Try again</Text>
+        </Pressable>
+      </View>
+    );
+  }
   return repo ? <RepoContext.Provider value={repo}>{children}</RepoContext.Provider> : null;
 }
 

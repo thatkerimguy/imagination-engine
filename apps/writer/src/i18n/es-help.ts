@@ -8,12 +8,12 @@ export const esHelp: Record<keyof typeof enHelp, string> = {
   'help.body.fmt.strike': 'Tachado',
   'help.body.fmt.highlight': 'Resaltado',
   'help.body.markupNote':
-    'Los diálogos y las pausas de escena son bloques propios: añádelos desde el menú Añadir bloque del Editor de capítulos.',
+    'Los diálogos y las pausas de escena son bloques propios: añádelos desde el menú + Insertar del Editor de capítulos.',
   'help.body.shortcuts': 'Atajos de teclado',
   'help.body.replayTour': 'Repetir el recorrido de bienvenida',
   'help.body.backup.folder.title': 'Carpeta de copia externa',
   'help.body.backup.folder.body':
-    'En Android, vincula una carpeta en Ajustes › Copia y restauración. Tus novelas se replican allí y sobreviven a un cambio de teléfono.',
+    'En Android, vincula una carpeta en Ajustes › Copias y carpeta externa. Tus libros se replican allí y sobreviven a un cambio de teléfono.',
   'help.body.backup.trash.title': 'Papelera de 30 días',
   'help.body.backup.trash.body':
     'Lo eliminado descansa en la Papelera 30 días. Puedes restaurarlo en cualquier momento antes de que termine.',
@@ -23,10 +23,13 @@ export const esHelp: Record<keyof typeof enHelp, string> = {
   'help.body.backup.web.title': 'Publicación web',
   'help.body.backup.web.body':
     'Publica una novela en un enlace para compartir y retírala cuando quieras desde la misma pantalla.',
-  'help.body.new.1': 'Recorrido de bienvenida y esta guía de Ayuda y legal, ambos sin conexión.',
-  'help.body.new.2': 'Copias en una carpeta externa y una Papelera de 30 días.',
-  'help.body.new.3': 'Exportación a EPUB 3 y publicación web con herramientas de retirada.',
-  'help.body.new.4': 'Diseños para pantallas grandes, atajos de teclado físico y Modo calma.',
+  'help.body.new.1':
+    'Editor de prosa continuo con diálogos, pausas de escena y vista previa sin conexión.',
+  'help.body.new.2':
+    'Efectos de historia en tres capas: 34 objetos en línea más sonido, partículas e iluminación de escena.',
+  'help.body.new.3':
+    'Doce estilos de libro calibrados con texturas de papel oscuras y claras.',
+  'help.body.new.4': 'Copias en carpeta externa, Papelera de 30 días y exportación limpia a EPUB 3.',
   'help.body.licensesTitle': 'Licencias de código abierto',
   'help.body.lic.fontsNotice':
     'Copyright de sus respectivos autores, distribuidas a través de Google Fonts.',

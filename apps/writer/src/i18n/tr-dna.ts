@@ -52,7 +52,6 @@ export const trDna: Record<keyof typeof enDna, string> = {
   'dna.arch.antique-parchment': 'Parşömen',
   'dna.arch.classified-dossier': 'Dava Dosyası',
   'dna.arch.editorial-minimal': 'Sade Baskı',
-  'dna.arch.celestial-ink': 'Gece Folyosu',
   'dna.font.serif-editorial': 'Dergi serifi',
   'dna.font.serif-antique': 'Antik serif',
   'dna.font.sans-clean': 'Sade sans',

@@ -1,8 +1,10 @@
 // Turkish editor chrome (OVERHAUL-07B). Must mirror every key of en-editor.ts.
 import type { enEditor } from './en-editor.ts';
 
-export const trEditor: Partial<Record<keyof typeof enEditor, string>> = {
+export const trEditor: Record<keyof typeof enEditor, string> = {
   'editor.writeHere': 'Buraya yazın...',
+  'editor.emptyChapterHint':
+    'Yazmaya başla… Diyalog veya hikâye efekti eklemek için istediğin zaman + Ekle’ye dokun.',
   'editor.untitled': 'Başlıksız',
   'editor.words.one': '{{n}} kelime',
   'editor.words.other': '{{n}} kelime',
@@ -47,4 +49,12 @@ export const trEditor: Partial<Record<keyof typeof enEditor, string>> = {
   'preview.custom': 'Özel okuyucu',
   'preview.connecting': 'Bağlanıyor…',
   'preview.notConnected': 'Bağlı değil',
+  'picker.startHere': 'Buradan Başla',
+  'preview.fromHere': 'Buradan önizle',
+  'preview.fromStart': 'Baştan önizle',
+  'preview.options': 'Önizleme seçenekleri',
+  'preview.fromSelected': 'Seçilen blokta önizleniyor',
+  'preview.restartFromStart': 'Baştan başlat',
+  'blocks.lineAbove': 'Üst satır',
+  'blocks.insertAbove': 'Üste yeni bir satır ekle',
 };

@@ -4,7 +4,7 @@ import { en, type StringKey } from './strings-en.ts';
 import { es } from './strings-es.ts';
 import { tr } from './strings-tr.ts';
 
-const dicts: Readonly<Record<Exclude<Locale, 'en'>, Partial<Record<StringKey, string>>>> = {
+const dicts: Readonly<Record<Exclude<Locale, 'en'>, Record<StringKey, string>>> = {
   tr,
   es,
 };
@@ -12,21 +12,23 @@ const keys = Object.keys(en) as StringKey[];
 const tokens = (s: string): string[] =>
   [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1] ?? '').sort();
 
-// tr/es are frozen until 08B's dedicated localization pass: missing keys cleanly fall back to `en`.
-describe.each(['tr', 'es'] as const)('%s dictionary (English fallback allowed until 08B)', (loc) => {
+// Strict 1:1 parity across en, tr, and es (unfrozen in OVERHAUL-08B).
+describe.each(['tr', 'es'] as const)('%s dictionary (strict 1:1 parity with English)', (loc) => {
   const d = dicts[loc];
-  const present = keys.filter((k) => d[k] !== undefined);
 
-  it('keeps the same {{placeholders}} as English on translated keys', () => {
-    for (const k of present) expect(tokens(d[k]!), k).toEqual(tokens(en[k]));
+  it('provides every English key with zero missing or extra keys', () => {
+    const missing = keys.filter((k) => d[k] === undefined);
+    const extra = Object.keys(d).filter((k) => !(k in en));
+    expect(missing).toEqual([]);
+    expect(extra).toEqual([]);
   });
 
-  it('has no empty strings on translated keys', () => {
-    for (const k of present) expect(d[k]!.trim().length, k).toBeGreaterThan(0);
+  it('keeps the same {{placeholders}} as English on every key', () => {
+    for (const k of keys) expect(tokens(d[k]), k).toEqual(tokens(en[k]));
   });
 
-  it('falls back cleanly to English when a key is omitted', () => {
-    expect(t('section.Part', undefined, loc)).toBe(en['section.Part']);
+  it('has no empty strings', () => {
+    for (const k of keys) expect(d[k].trim().length, k).toBeGreaterThan(0);
   });
 });
 

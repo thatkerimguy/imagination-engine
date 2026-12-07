@@ -9,12 +9,15 @@ export interface LockConfigState {
   reload(): Promise<LockConfig | null>;
 }
 
+const sameLock = (a: LockConfig | null | undefined, b: LockConfig | null): boolean =>
+  a === b || (a !== undefined && JSON.stringify(a) === JSON.stringify(b));
+
 export function useLockConfig(): LockConfigState {
   const repo = useRepository();
   const [config, setConfig] = useState<LockConfig | null | undefined>(undefined);
   const reload = useCallback(async () => {
     const c = await loadLockConfig(repo.docs);
-    setConfig(c);
+    setConfig((prev) => (sameLock(prev, c) ? prev : c));
     return c;
   }, [repo]);
   useEffect(() => {

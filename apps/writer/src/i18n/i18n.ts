@@ -13,7 +13,7 @@ export type { StringKey };
 export type TParams = Readonly<Record<string, string | number>>;
 export type Translate = (key: StringKey, params?: TParams) => string;
 
-const DICTS: Readonly<Record<Locale, Readonly<Partial<Record<StringKey, string>>>>> = {
+const DICTS: Readonly<Record<Locale, Readonly<Record<StringKey, string>>>> = {
   en,
   tr,
   es,

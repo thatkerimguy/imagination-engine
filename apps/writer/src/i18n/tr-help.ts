@@ -8,12 +8,12 @@ export const trHelp: Record<keyof typeof enHelp, string> = {
   'help.body.fmt.strike': 'Üstü çizili',
   'help.body.fmt.highlight': 'Vurgu',
   'help.body.markupNote':
-    'Diyalog ve sahne araları ayrı bloklardır: Bölüm Düzenleyici’deki Blok ekle menüsünden ekleyin.',
+    'Diyalog ve sahne araları ayrı bloklardır: Bölüm Düzenleyici’deki + Ekle menüsünden ekleyin.',
   'help.body.shortcuts': 'Klavye kısayolları',
   'help.body.replayTour': 'Karşılama turunu yeniden oynat',
   'help.body.backup.folder.title': 'Harici yedek klasörü',
   'help.body.backup.folder.body':
-    'Android’de Ayarlar › Yedekleme ve Geri Yükleme bölümünden bir klasör bağlayın. Romanlarınız oraya yansıtılır, telefon değiştirseniz de kaybolmaz.',
+    'Android’de Ayarlar › Yedekler ve harici klasör bölümünden bir klasör bağlayın. Kitaplarınız oraya yansıtılır, telefon değiştirseniz de kaybolmaz.',
   'help.body.backup.trash.title': '30 günlük Çöp Kutusu',
   'help.body.backup.trash.body':
     'Silinen öğeler 30 gün boyunca Çöp Kutusu’nda bekler. Bu süre dolmadan istediğiniz zaman geri yükleyebilirsiniz.',
@@ -23,10 +23,11 @@ export const trHelp: Record<keyof typeof enHelp, string> = {
   'help.body.backup.web.title': 'Web’de yayımlama',
   'help.body.backup.web.body':
     'Romanı paylaşılabilir bir bağlantıda yayımlayın; aynı ekrandan istediğiniz an yayından kaldırın.',
-  'help.body.new.1': 'Karşılama turu ve bu Yardım ve Yasal rehberi, ikisi de tamamen çevrimdışı.',
-  'help.body.new.2': 'Harici klasöre yedekleme ve 30 günlük Çöp Kutusu.',
-  'help.body.new.3': 'EPUB 3 dışa aktarma ve kaldırma araçlarıyla web’de yayımlama.',
-  'help.body.new.4': 'Geniş ekran düzenleri, donanım klavyesi kısayolları ve Sakin Mod.',
+  'help.body.new.1': 'Diyalog, sahne arası ve çevrimdışı önizlemeli kesintisiz metin düzenleyici.',
+  'help.body.new.2':
+    'Üç katmanlı hikâye efektleri: 34 satır içi nesne ile sahne sesi, parçacıklar ve aydınlatma.',
+  'help.body.new.3': 'Koyu ve açık kâğıt dokularına sahip 12 kalibreli Kitap Stili ön ayarı.',
+  'help.body.new.4': 'Harici klasör yedekleri, 30 günlük Çöp Kutusu ve temiz EPUB 3 dışa aktarımı.',
   'help.body.licensesTitle': 'Açık kaynak lisansları',
   'help.body.lic.fontsNotice':
     'Telif hakkı ilgili yazarlarına aittir, Google Fonts üzerinden dağıtılır.',

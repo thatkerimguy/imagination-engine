@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatDate, formatNumber, resolveLocale, t, translator } from './i18n.ts';
-import { en } from './strings-en.ts';
 import { es } from './strings-es.ts';
 
 describe('t', () => {
@@ -30,10 +29,14 @@ describe('t', () => {
     expect(translator('es')('tab.search')).toBe('Buscar');
   });
 
-  it('keeps Spanish tab labels short and falls back cleanly on new keys', () => {
-    expect(t('section.Part', undefined, 'es')).toBe(en['section.Part']);
-    for (const k of ['tab.library', 'tab.notes', 'tab.search'] as const)
-      expect(t(k, undefined, 'es').length).toBeLessThanOrEqual(10);
+  it('keeps Spanish and Turkish tab labels short and translates all keys', () => {
+    expect(t('section.Part', undefined, 'es')).toBe('Parte');
+    expect(t('section.Part', undefined, 'tr')).toBe('Kısım');
+    expect(t('billing.sheetTitle', undefined, 'tr')).toBe('Stüdyo Kilidi');
+    expect(t('billing.sheetTitle', undefined, 'es')).toBe('Desbloqueo Studio');
+    for (const loc of ['es', 'tr'] as const)
+      for (const k of ['tab.library', 'tab.notes', 'tab.search', 'tab.settings'] as const)
+        expect(t(k, undefined, loc).length).toBeLessThanOrEqual(10);
   });
 });
 

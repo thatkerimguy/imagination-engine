@@ -15,7 +15,6 @@ export const enGimmicks = {
   'catalog.genre.thriller': 'Thriller',
   'catalog.genre.fantasy': 'Fantasy',
   'catalog.genre.mystery': 'Mystery',
-  'catalog.genre.sci-fi': 'Sci-Fi',
   'catalog.genre.horror': 'Horror',
   'catalog.genre.core': 'Core',
   'catalog.chipA11y': '{{label}}, {{n}} effects',

@@ -3,6 +3,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AppState, BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { routes } from '../routes.ts';
 import { useRepository } from '../store/context.tsx';
 import { loadItemMeta } from '../store/item-meta.ts';
@@ -25,6 +26,7 @@ const useMasterUnlocked = (): boolean =>
 /** Root-layout gate (inside RepositoryProvider + ThemeProvider). */
 export function LockGate({ children }: { children: ReactNode }): ReactNode {
   const { colors } = useTheme();
+  const { t } = useI18n();
   const { config, reload } = useLockConfig();
   const unlocked = useMasterUnlocked();
   const repo = useRepository();
@@ -80,7 +82,7 @@ export function LockGate({ children }: { children: ReactNode }): ReactNode {
           {config ? (
             <LockPrompt
               config={config}
-              title="Enter PIN"
+              title={t('lock.enterPin')}
               autoBiometric
               onUnlocked={() => unlockSession.setMasterUnlocked(true)}
             />
@@ -94,6 +96,7 @@ export function LockGate({ children }: { children: ReactNode }): ReactNode {
 /** Wraps a locked item's body: shows the PIN pad until it is unlocked this session. */
 export function ItemLockGate(p: { itemId: string; title: string; children: ReactNode }): ReactNode {
   const repo = useRepository();
+  const { t } = useI18n();
   const { config } = useLockConfig();
   const [locked, setLocked] = useState<boolean | null>(null);
   const itemUnlocked = useSyncExternalStore(unlockSession.subscribe, () =>
@@ -111,7 +114,7 @@ export function ItemLockGate(p: { itemId: string; title: string; children: React
     };
   }, [repo, p.itemId]);
 
-  if (locked === null && config === undefined) return null;
+  if (locked === null || (locked && config === undefined)) return null;
   if (!locked || itemUnlocked) return p.children;
   return (
     <View style={[styles.fill, styles.overlay, styles.gap]} testID="item-lock-gate">
@@ -119,20 +122,20 @@ export function ItemLockGate(p: { itemId: string; title: string; children: React
       {config ? (
         <LockPrompt
           config={config}
-          title="Enter PIN"
-          caption={`“${p.title}” is locked`}
+          title={t('lock.enterPin')}
+          caption={t('lock.itemLocked', { title: p.title })}
           autoBiometric
           onUnlocked={() => unlockSession.unlockItem(p.itemId)}
         />
       ) : (
         <>
           <Txt variant="title" style={styles.center}>
-            “{p.title}” is locked
+            {t('lock.itemLocked', { title: p.title })}
           </Txt>
           <Txt variant="body" color="inkSecondary" style={styles.center}>
-            Set a PIN in Settings → Master Lock to open locked items.
+            {t('lock.itemNeedsPin')}
           </Txt>
-          <ActionButton label="Set up PIN" onPress={() => router.push(routes.lock)} />
+          <ActionButton label={t('lock.setupPin')} onPress={() => router.push(routes.lock)} />
         </>
       )}
     </View>

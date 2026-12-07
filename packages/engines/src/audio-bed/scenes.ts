@@ -1,7 +1,14 @@
 // Procedural ambience for audio-bed: cached noise buffers -> filter (slow LFO) -> level gain.
 // No audio files. Every node is tracked so `stop()` can halt and disconnect all of them.
 export type SceneId =
-  'rain-tin' | 'barroom-hum' | 'starship-bridge' | 'ocean-surf' | 'forest-wind' | 'vinyl-crackle';
+  | 'rain-tin'
+  | 'library-rain'
+  | 'barroom-hum'
+  | 'starship-bridge'
+  | 'ocean-surf'
+  | 'forest-wind'
+  | 'dungeon-seep'
+  | 'vinyl-crackle';
 type Buf = 'white' | 'pink' | 'pops';
 
 interface Scene {
@@ -27,6 +34,17 @@ export const SCENES: Record<SceneId, Scene> = {
     swell: 0.18,
     drone: 0,
     level: 0.55,
+  },
+  'library-rain': {
+    buf: 'pink',
+    type: 'lowpass',
+    freq: 1150,
+    q: 0.45,
+    lfo: 0.08,
+    depth: 240,
+    swell: 0.14,
+    drone: 0,
+    level: 0.85,
   },
   'barroom-hum': {
     buf: 'pink',
@@ -72,6 +90,17 @@ export const SCENES: Record<SceneId, Scene> = {
     drone: 0,
     level: 1,
   },
+  'dungeon-seep': {
+    buf: 'pink',
+    type: 'bandpass',
+    freq: 290,
+    q: 1.6,
+    lfo: 0.06,
+    depth: 80,
+    swell: 0.3,
+    drone: 44,
+    level: 1.15,
+  },
   'vinyl-crackle': {
     buf: 'pops',
     type: 'highpass',
@@ -89,7 +118,9 @@ export const SCENE_IDS = Object.keys(SCENES) as SceneId[];
 const cache = new WeakMap<BaseAudioContext, Partial<Record<Buf, AudioBuffer>>>();
 
 function makeBuffer(ac: BaseAudioContext, kind: Buf): AudioBuffer {
-  const buf = ac.createBuffer(1, Math.round(ac.sampleRate * 2), ac.sampleRate);
+  const len = Math.round(ac.sampleRate * 4);
+  const wrap = Math.min(Math.round(ac.sampleRate * 0.1), Math.floor(len / 4));
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
   const d = buf.getChannelData(0);
   let b0 = 0;
   let b1 = 0;
@@ -103,6 +134,12 @@ function makeBuffer(ac: BaseAudioContext, kind: Buf): AudioBuffer {
       b2 = 0.57 * b2 + w * 1.0526913;
       d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
     } else d[i] = Math.random() < 0.0002 ? w * 0.9 : w * 0.03;
+  }
+  // 100 ms linear crossfade wrap so seamless loops never click at the seam.
+  for (let i = 0; i < wrap; i++) {
+    const t = i / wrap;
+    const tail = len - wrap + i;
+    d[tail] = (d[tail] ?? 0) * (1 - t) + (d[i] ?? 0) * t;
   }
   return buf;
 }
@@ -124,7 +161,7 @@ export function ramp(ac: BaseAudioContext, p: AudioParam, to: number, ms: number
 export interface BuiltBed {
   /** Level gain (starts at 0); ramp this. */
   level: GainNode;
-  stop(): void;
+  stop(atTime?: number): void;
 }
 
 export function buildBed(ac: BaseAudioContext, out: AudioNode, s: Scene): BuiltBed {
@@ -134,7 +171,9 @@ export function buildBed(ac: BaseAudioContext, out: AudioNode, s: Scene): BuiltB
   const level = add(ac.createGain());
   level.gain.value = 0;
   const wob = add(ac.createGain());
-  wob.gain.value = 1 - s.swell;
+  // Keep gain centered within [1 - swell, 1] so high-swell scenes (ocean-surf) never invert < 0.
+  const halfSwell = Math.min(0.95, Math.max(0, s.swell)) * 0.5;
+  wob.gain.value = 1 - halfSwell;
   const flt = add(ac.createBiquadFilter());
   flt.type = s.type;
   flt.frequency.value = s.freq;
@@ -157,9 +196,9 @@ export function buildBed(ac: BaseAudioContext, out: AudioNode, s: Scene): BuiltB
   toFreq.gain.value = s.depth;
   lfo.connect(toFreq);
   toFreq.connect(flt.frequency);
-  if (s.swell > 0) {
+  if (halfSwell > 0) {
     const toGain = add(ac.createGain());
-    toGain.gain.value = s.swell;
+    toGain.gain.value = halfSwell;
     lfo.connect(toGain);
     toGain.connect(wob.gain);
   }
@@ -179,17 +218,26 @@ export function buildBed(ac: BaseAudioContext, out: AudioNode, s: Scene): BuiltB
     }
   }
   sources.forEach((n) => n.start());
+  let stopped = false;
+  const disconnectAll = (): void => {
+    for (const n of nodes) n.disconnect();
+  };
   return {
     level,
-    stop(): void {
+    stop(atTime?: number): void {
+      if (stopped) return;
+      stopped = true;
+      const deferred = atTime !== undefined && atTime > ac.currentTime;
+      if (deferred) src.onended = disconnectAll;
       for (const n of sources) {
         try {
-          n.stop();
+          if (deferred) n.stop(atTime);
+          else n.stop();
         } catch {
           /* already stopped */
         }
       }
-      for (const n of nodes) n.disconnect();
+      if (!deferred) disconnectAll();
     },
   };
 }

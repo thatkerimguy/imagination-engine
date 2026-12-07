@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useI18n } from '../i18n/I18nProvider.tsx';
 import { useKeyboardLift } from './use-keyboard-lift.ts';
 import { IconBtn } from './IconBtn.tsx';
 import { Txt } from './Txt.tsx';
@@ -47,6 +48,7 @@ export function Sheet(p: SheetProps): ReactNode {
 function SheetBody(p: SheetProps): ReactNode {
   const insets = useSafeAreaInsets();
   const { colors, dark } = useTheme();
+  const { t } = useI18n();
   const s = useStyles();
   // Edge-to-edge: pad above the gesture / 3-button nav bar, but not while the keyboard covers it.
   // Android lifts by whatever the (possibly non-resizing) window did not absorb; iOS uses padding.
@@ -66,7 +68,7 @@ function SheetBody(p: SheetProps): ReactNode {
         ]}
         onPress={p.onClose}
         accessibilityRole="button"
-        accessibilityLabel="Dismiss sheet"
+        accessibilityLabel={t('sheet.dismiss')}
         focusable={false}
       />
       <View style={[s.sheet, { paddingBottom: bottom }]} testID={p.testID}>
@@ -86,7 +88,7 @@ function SheetBody(p: SheetProps): ReactNode {
           {p.headerAction}
           <IconBtn
             icon="x"
-            accessibilityLabel="Close sheet"
+            accessibilityLabel={t('sheet.close')}
             onPress={p.onClose}
             testID="sheet-close"
           />

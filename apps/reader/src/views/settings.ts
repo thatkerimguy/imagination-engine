@@ -60,6 +60,7 @@ function chips<T extends string>(
 }
 
 export function openSettings(audio: AudioBus): void {
+  void audio.preload?.();
   document.querySelector('.kn-sheet')?.remove();
   const sheet = h('div', { class: 'kn-sheet', role: 'dialog', 'aria-label': 'Reading settings' });
   const close = (): void => {

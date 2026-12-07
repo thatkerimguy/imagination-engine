@@ -102,7 +102,7 @@ export function mountSceneAtmosphere(opts: SceneAtmosphereOptions): SceneAtmosph
         (c, out) => {
           const built = buildBed(c, out, def);
           built.level.gain.setValueAtTime(def.level * 0.6, c.currentTime);
-          return { stop: () => built.stop() };
+          return { stop: (atTime) => built.stop(atTime) };
         },
         { volume: spec.volume, fadeSeconds: spec.fadeSeconds },
       );

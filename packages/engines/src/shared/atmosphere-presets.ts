@@ -78,14 +78,14 @@ export const AUDIO_PRESETS: readonly AudioPresetSpec[] = [
   {
     id: 'quiet-library-rain',
     label: 'Library Rain',
-    scene: 'rain-tin',
+    scene: 'library-rain',
     volume: 0.35,
     fadeSeconds: 4,
   },
   { id: 'harbor-wind', label: 'Harbor Wind', scene: 'ocean-surf', volume: 0.45, fadeSeconds: 4 },
   { id: 'barroom-hum', label: 'Barroom Hum', scene: 'barroom-hum', volume: 0.45, fadeSeconds: 3 },
   { id: 'lo-fi-vinyl', label: 'Vinyl Crackle', scene: 'vinyl-crackle', volume: 0.4, fadeSeconds: 3 },
-  { id: 'dungeon-seep', label: 'Dungeon Seep', scene: 'forest-wind', volume: 0.4, fadeSeconds: 4 },
+  { id: 'dungeon-seep', label: 'Dungeon Seep', scene: 'dungeon-seep', volume: 0.4, fadeSeconds: 4 },
 ];
 
 export const PARTICLE_PRESETS: readonly ParticlePresetSpec[] = [

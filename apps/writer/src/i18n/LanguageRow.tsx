@@ -21,7 +21,6 @@ export function LanguageRow({ bare = false }: { bare?: boolean } = {}): ReactNod
       <ListRow
         icon="globe"
         title={t('settings.language')}
-        subtitle={t('settings.languageSub')}
         last
         testID="settings-language"
       />

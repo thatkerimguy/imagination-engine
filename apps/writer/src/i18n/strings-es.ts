@@ -1,4 +1,5 @@
-// Spanish dictionary (frozen on English fallback for new 07C-1 keys until 08B localization pass).
+// Spanish dictionary: strict 1:1 parity with strings-en.ts (OVERHAUL-08B).
+import { esBilling } from './es-billing.ts';
 import { esContent } from './es-content.ts';
 import { esCore } from './es-core.ts';
 import { esDna } from './es-dna.ts';
@@ -13,7 +14,7 @@ import { esPicker } from './es-picker.ts';
 import { esScreens } from './es-screens.ts';
 import type { StringKey } from './strings-en.ts';
 
-export const es: Partial<Record<StringKey, string>> = {
+export const es: Record<StringKey, string> = {
   ...esCore,
   ...esScreens,
   ...esContent,
@@ -26,4 +27,5 @@ export const es: Partial<Record<StringKey, string>> = {
   ...esPicker,
   ...esMetrics,
   ...esEditor,
+  ...esBilling,
 };

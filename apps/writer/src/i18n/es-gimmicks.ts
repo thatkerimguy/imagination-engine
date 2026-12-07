@@ -1,7 +1,7 @@
 // Spanish strings for the Gimmick Catalog browser, the blueprint cue form and cue summaries.
 import type { enGimmicks } from './en-gimmicks.ts';
 
-export const esGimmicks: Partial<Record<keyof typeof enGimmicks, string>> = {
+export const esGimmicks: Record<keyof typeof enGimmicks, string> = {
   // Catalog browser
   'catalog.title': 'Insertar señal',
   'catalog.count': '{{n}} efectos',
@@ -16,7 +16,6 @@ export const esGimmicks: Partial<Record<keyof typeof enGimmicks, string>> = {
   'catalog.genre.thriller': 'Thriller',
   'catalog.genre.fantasy': 'Fantasía',
   'catalog.genre.mystery': 'Misterio',
-  'catalog.genre.sci-fi': 'Ciencia ficción',
   'catalog.genre.horror': 'Terror',
   'catalog.genre.core': 'Básicos',
   'catalog.chipA11y': '{{label}}, {{n}} efectos',
@@ -50,6 +49,11 @@ export const esGimmicks: Partial<Record<keyof typeof enGimmicks, string>> = {
   'cue.missing': 'El efecto de esta señal no está en el catálogo de este dispositivo.',
   'cue.notEnabled': 'No activado',
   'cue.beatStop': 'Pausa de ritmo',
+  'cue.preview': 'Previsualizar efecto',
+  'cue.replay': 'Repetir',
+  'cue.previewLoading': 'Cargando vista previa',
+  'form.tier.content': 'Contenido',
+  'form.tier.style': 'Estilo y comportamiento',
   'form.reset': 'Restablecer al ejemplo',
   'form.done': 'Listo',
   'form.invalid': 'Algunos campos necesitan atención.',

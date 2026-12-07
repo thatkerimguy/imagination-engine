@@ -6,12 +6,12 @@ export const enHelp = {
   'help.body.fmt.strike': 'Strikethrough',
   'help.body.fmt.highlight': 'Highlight',
   'help.body.markupNote':
-    'Dialogue and scene breaks are their own blocks: add them from the Add block menu in the Chapter Editor.',
+    'Dialogue and scene breaks are their own blocks: add them from the + Insert menu in the Chapter Editor.',
   'help.body.shortcuts': 'Keyboard shortcuts',
   'help.body.replayTour': 'Replay welcome tour',
   'help.body.backup.folder.title': 'External backup folder',
   'help.body.backup.folder.body':
-    'On Android, link a folder in Settings › Backup & Restore. Your novels are mirrored there so they survive a phone change.',
+    'On Android, link a folder in Settings › Backups & External Folder. Your books are mirrored there so they survive a phone change.',
   'help.body.backup.trash.title': '30-day Trash',
   'help.body.backup.trash.body':
     'Deleted items rest in Trash for 30 days. Restore them any time before then.',

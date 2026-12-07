@@ -35,6 +35,7 @@ function postToHost(msg: HostMessage): void {
 export function startPreview(v: ViewContext): void {
   let cleanup: Cleanup | null = null;
   let audioUnlocked = false;
+  void v.audio.preload?.();
   v.setBar('Preview', null);
   document.documentElement.dataset.preview = '1';
   v.main.replaceChildren(h('p', { class: 'kn-empty' }, 'Waiting for the writer…'));

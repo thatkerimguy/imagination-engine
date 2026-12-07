@@ -42,12 +42,19 @@ async function migrate(db: Db): Promise<void> {
   });
 }
 
-async function readAll(db: Tx): Promise<DatabaseTables> {
+const BOOT_TABLES = T.TABLE_ORDER.filter(([k]) => k !== 'gimmickBlueprints');
+
+async function readTables(
+  db: Tx,
+  specs: readonly (typeof T.TABLE_ORDER)[number][],
+): Promise<DatabaseTables> {
   const out = emptyTables();
-  for (const [key, spec] of T.TABLE_ORDER) {
-    const rows = await db.getAllAsync<T.Row>(`SELECT ${spec.cols.join(', ')} FROM ${spec.table}`);
-    (out[key] as object[]) = rows.map((r) => spec.read(r));
-  }
+  await Promise.all(
+    specs.map(async ([key, spec]) => {
+      const rows = await db.getAllAsync<T.Row>(`SELECT ${spec.cols.join(', ')} FROM ${spec.table}`);
+      (out[key] as object[]) = rows.map((r) => spec.read(r));
+    }),
+  );
   return out;
 }
 
@@ -80,7 +87,16 @@ class SqliteDatabase implements DatabasePort {
   listMediaAssets = () => this.mirror.listMediaAssets();
   getSetting = (key: string) => this.mirror.getSetting(key);
   listSettingKeys = (prefix: string) => this.mirror.listSettingKeys(prefix);
-  exportTables = () => this.mirror.exportTables();
+
+  async exportTables(): Promise<DatabaseTables> {
+    const tables = await this.mirror.exportTables();
+    // gimmickBlueprints are skipped during cold boot; read fresh from SQLite for backups/exports.
+    const rows = await this.db.getAllAsync<T.Row>(
+      `SELECT ${T.BLUEPRINTS.cols.join(', ')} FROM ${T.BLUEPRINTS.table}`,
+    );
+    tables.gimmickBlueprints = rows.map((r) => T.BLUEPRINTS.read(r));
+    return tables;
+  }
 
   async putNodes(writes: readonly NodeWrite[]): Promise<void> {
     this.mirror.checkNodeWrites(writes);
@@ -154,11 +170,12 @@ class SqliteDatabase implements DatabasePort {
     packs: Parameters<DatabasePort['putGimmicks']>[0],
     blueprints: Parameters<DatabasePort['putGimmicks']>[1],
   ): Promise<void> {
-    await this.mirror.putGimmicks(packs, blueprints); // validates the pack foreign keys first
+    this.mirror.checkGimmicks(packs, blueprints); // validate pack FKs before writing SQLite
     await this.tx(async (tx) => {
       await upsert(tx, T.PACKS, packs);
       await upsert(tx, T.BLUEPRINTS, blueprints);
     });
+    await this.mirror.putGimmicks(packs, []);
   }
 
   searchGimmicks: DatabasePort['searchGimmicks'] = (q) => searchCatalogSql(this.db, q);
@@ -166,11 +183,11 @@ class SqliteDatabase implements DatabasePort {
   listGimmickPacks = () => this.mirror.listGimmickPacks();
 
   async deleteGimmickPack(id: string): Promise<void> {
-    await this.mirror.deleteGimmickPack(id);
     await this.tx(async (tx) => {
       await tx.runAsync('DELETE FROM gimmick_blueprints WHERE pack_id = ?', id);
       await tx.runAsync('DELETE FROM gimmick_packs WHERE id = ?', id);
     });
+    await this.mirror.deleteGimmickPack(id);
   }
 
   async search(query: string, opts: { limit?: number } = {}) {
@@ -211,7 +228,7 @@ class SqliteDatabase implements DatabasePort {
   }
 
   async replaceAll(tables: DatabaseTables): Promise<void> {
-    const staged = new MemoryDatabase('memory', tables); // validates foreign keys first
+    const staged = new MemoryDatabase('memory', tables, { indexFts: false }); // validates FKs first
     const clean = await staged.exportTables();
     await this.tx(async (tx) => {
       await tx.execAsync(`PRAGMA defer_foreign_keys = ON; ${WIPE_ALL}`);
@@ -220,7 +237,7 @@ class SqliteDatabase implements DatabasePort {
       await tx.execAsync(REBUILD_FTS);
       await tx.execAsync(REBUILD_CATALOG_FTS);
     });
-    await this.mirror.replaceAll(clean);
+    await this.mirror.replaceAll({ ...clean, gimmickBlueprints: [] });
   }
 }
 
@@ -228,10 +245,16 @@ let opening: Promise<DatabasePort> | null = null;
 
 /** Opens (once) `kinetic-writer-v2.db`, applies the v2 schema and hydrates the read mirror. */
 export function openDatabase(): Promise<DatabasePort> {
-  opening ??= SQLite.openDatabaseAsync(DATABASE_NAME).then(async (db) => {
-    await migrate(db);
-    const mirror = new MemoryDatabase('memory', await readAll(db));
-    return new SqliteDatabase(db, mirror);
-  });
+  opening ??= SQLite.openDatabaseAsync(DATABASE_NAME)
+    .then(async (db) => {
+      await migrate(db);
+      const tables = await readTables(db, BOOT_TABLES);
+      const mirror = new MemoryDatabase('memory', tables, { indexFts: false });
+      return new SqliteDatabase(db, mirror);
+    })
+    .catch((err: unknown) => {
+      opening = null;
+      throw err;
+    });
   return opening;
 }

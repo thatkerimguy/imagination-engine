@@ -10,8 +10,8 @@ export async function corePass(page, { WRITER, tid, shot, ok, fail, editor, clos
   await page.goto(WRITER);
   await tid('novel-card-vertical-slice').waitFor({ timeout: 20000 });
   await seedKv(page, [['growth/chapter:ch01', GROWTH_SEED]]);
-  if (await page.getByRole('button', { name: /^New novel$/ }).count())
-    ok('library has a quiet New novel action');
+  if (await page.getByRole('button', { name: /^New (book|novel)$/ }).count())
+    ok('library has a quiet New book action');
   await page.waitForTimeout(300);
   await shot('01-folio-library-dark');
 

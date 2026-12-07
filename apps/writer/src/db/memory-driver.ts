@@ -38,13 +38,18 @@ const matches = <T>(row: T, q: Partial<T>): boolean =>
 export class MemoryDatabase implements DatabasePort {
   readonly driver: DatabasePort['driver'];
   readonly schemaVersion = SCHEMA_USER_VERSION;
-  private readonly s = new MemoryStore();
+  private readonly s: MemoryStore;
   private readonly catalog = new CatalogIndex();
   /** Called after every committed write with the tables it touched (web persistence). */
   onCommit: ((tables: ReadonlySet<Table>) => void) | null = null;
 
-  constructor(driver: DatabasePort['driver'] = 'memory', seed?: DatabaseTables) {
+  constructor(
+    driver: DatabasePort['driver'] = 'memory',
+    seed?: DatabaseTables,
+    opts?: { indexFts?: boolean },
+  ) {
     this.driver = driver;
+    this.s = new MemoryStore(opts?.indexFts ?? true);
     if (seed) this.s.load(seed);
   }
 
@@ -195,6 +200,14 @@ export class MemoryDatabase implements DatabasePort {
 
   async integrity() {
     return this.s.integrity();
+  }
+
+  /** Validates gimmick foreign keys without mutating the in-memory store. */
+  checkGimmicks(
+    packs: readonly GimmickPackRow[],
+    blueprints: readonly GimmickBlueprintRow[],
+  ): void {
+    mergeCatalog(this.s.gimmicks, packs, blueprints);
   }
 
   async putGimmicks(

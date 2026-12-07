@@ -156,6 +156,7 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
   const tier: QualityTier = resolveTier(tierPref, deviceHints(calm));
   document.documentElement.dataset.tier = tier;
   seedTier(tier, calm);
+  v.audio.setCalm(calm || tier === 'reduced');
   // The GL stage keeps full 2x sharpness only for an explicit High choice (webgl-stage.ts).
   document.documentElement.dataset.tierPref = tierPref;
 
@@ -190,9 +191,10 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
     hasAtmo(chapter.atmosphere) ||
     blocks.some((b) => b.kind === 'scene-break' && hasAtmo(b.atmosphere));
   const needsCurtain =
-    chapterHasAudio(chapter) && !v.audio.unlocked && !(preview && !preview.curtain);
+    !calm && chapterHasAudio(chapter) && !v.audio.unlocked && !(preview && !preview.curtain);
+  if (chapterHasAudio(chapter) && !needsCurtain) void v.audio.preload?.();
   const curtain = needsCurtain
-    ? import('../curtain.ts').then((m) =>
+    ? Promise.all([import('../curtain.ts'), v.audio.preload?.()]).then(([m]) =>
         disposed
           ? undefined
           : m.showCurtain(
@@ -200,7 +202,7 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
               chapter.title,
               `${novel.title} · ${season.title}`,
               (sound) => {
-                v.audio.unlock(sound && soundAllowed(getPrefs()));
+                v.audio.unlock(sound && !calm && soundAllowed(getPrefs()));
                 preview?.onAudioUnlocked();
               },
             ),

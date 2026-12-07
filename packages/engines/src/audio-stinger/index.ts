@@ -71,24 +71,29 @@ export const audioStingerEngine: GimmickEngine = {
     ctx.onPause(silence);
     ctx.signal.addEventListener('abort', silence, { once: true });
 
-    return {
-      trigger(): Promise<void> {
-        if (destroyed || isStill(ctx) || !ctx.audio.enabled || ctx.paused) return Promise.resolve();
-        silence();
+    const fire = (): Promise<void> => {
+      if (destroyed || isStill(ctx) || ctx.paused) return Promise.resolve();
+      silence();
+      if (ctx.audio.enabled) {
         const g = ctx.audio.graph('oneshot');
         if (g) shots.push(play(g.context, g.out, foley, gain, pitch));
-        if (ctx.tier !== 'reduced') {
-          root.classList.add('is-pulse');
-          root.dataset.state = 'playing';
-        }
-        return new Promise<void>((resolve) => {
-          settle = resolve;
-          timer = ctx.timeout(() => {
-            shots = [];
-            end();
-          }, MAX_S * 1000);
-        });
-      },
+      }
+      if (ctx.tier !== 'reduced') {
+        root.classList.add('is-pulse');
+        root.dataset.state = 'playing';
+      }
+      return new Promise<void>((resolve) => {
+        settle = resolve;
+        timer = ctx.timeout(() => {
+          shots = [];
+          end();
+        }, MAX_S * 1000);
+      });
+    };
+    root.addEventListener('click', () => void fire(), { signal: ctx.signal });
+
+    return {
+      trigger: fire,
       destroy(): void {
         if (destroyed) return;
         destroyed = true;

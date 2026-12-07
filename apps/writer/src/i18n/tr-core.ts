@@ -2,29 +2,30 @@
 // Turkish nouns do not pluralize after numerals, so `.one` and `.other` are identical.
 import type { enCore } from './en-core.ts';
 
-export const trCore: Partial<Record<keyof typeof enCore, string>> = {
+export const trCore: Record<keyof typeof enCore, string> = {
   // Navigation
   'tab.library': 'Kitaplık',
   'tab.notes': 'Notlar',
   'tab.search': 'Ara',
+  'tab.settings': 'Ayarlar',
   'nav.settings': 'Ayarlar',
   'nav.help': 'Yardım ve yasal',
   'nav.trash': 'Çöp kutusu',
   'nav.preview': 'Önizleme',
-  'nav.newNovel': 'Yeni roman',
+  'nav.newNovel': 'Yeni kitap',
   'nav.appearance': 'Görünüm ve yazı tipleri',
   'nav.compiler': 'Kitap derleyici',
 
   // Library
   'library.title': 'Kitaplık',
-  'library.newNovel': 'Yeni roman',
+  'library.newNovel': 'Yeni kitap',
   'library.loadError': 'Kitapların yüklenemedi.',
-  'library.empty.title': 'Henüz roman yok',
+  'library.empty.title': 'Henüz kitap yok',
   'library.empty.body': 'Yeni bir kitap başlat ya da demoyu yükleyip göz at.',
-  'library.create': 'Roman oluştur',
+  'library.create': 'Yeni kitap',
   'library.loadDemo': 'Chrome Tide demosunu yükle',
   'library.trash.title': '“{{title}}” çöp kutusuna taşınsın mı?',
-  'library.trash.message': 'Sezonları ve bölümleri de onunla gider. {{hint}}',
+  'library.trash.message': 'Kısımları ve bölümleri de onunla gider. {{hint}}',
   'library.trash.confirm': 'Çöpe taşı',
   'library.saved': '{{name}} kaydedildi',
   'library.exportFailed': 'Dışa aktarma başarısız.',
@@ -34,13 +35,21 @@ export const trCore: Partial<Record<keyof typeof enCore, string>> = {
   'library.words': '{{n}} kelime',
   'library.openNovel': '{{title}} romanını aç',
   'library.menu.export': 'JSON olarak aktar',
-  'library.menu.settings': 'Roman ayarları',
+  'library.menu.settings': 'Kitap ayarları',
   'library.menu.trash': 'Çöpe taşı',
+  'library.backupPrompt': 'Taslağını koru — otomatik yedekleme klasörü seç',
+  'library.backupPromptDismiss': 'Yedekleme hatırlatmasını kapat',
   'common.reset': 'Sıfırla',
   'common.save': 'Kaydet',
   'common.cancel': 'Vazgeç',
   'common.close': 'Kapat',
   'common.somethingWrong': 'Bir şeyler ters gitti.',
+  'sheet.dismiss': 'Sayfayı kapat',
+  'sheet.close': 'Sayfayı kapat',
+  'lock.enterPin': 'PIN gir',
+  'lock.itemLocked': '“{{title}}” kilitli',
+  'lock.itemNeedsPin': 'Kilitli öğeleri açmak için Ayarlar → Ana kilit’ten bir PIN belirle.',
+  'lock.setupPin': 'PIN ayarla',
 
   // Relative time
   'time.justNow': 'az önce',
@@ -59,7 +68,6 @@ export const trCore: Partial<Record<keyof typeof enCore, string>> = {
   'settings.appearanceRow': 'Görünüm ve yazı tipleri',
   'settings.appearanceSub': 'Yazı tipi, boyut ve sayfa genişliği',
   'settings.language': 'Dil',
-  'settings.languageSub': 'Uygulama dili',
   'settings.language.system': 'Sistem',
   'settings.language.en': 'English',
   'settings.language.tr': 'Türkçe',
@@ -78,15 +86,15 @@ export const trCore: Partial<Record<keyof typeof enCore, string>> = {
   'settings.privacy': 'Gizlilik ve bütünlük',
   'settings.lock': 'Ana kilit',
   'settings.lockSub': 'PIN ve biyometrik kilit açma',
-  'settings.doctor': 'Belge Doktoru',
+  'settings.doctor': 'Kitaplık Onarımı',
   'settings.doctorSub': 'Hasarlı kayıtları tara',
   'settings.crash': 'Anonim çökme raporları',
   'settings.helpRow': 'Yardım ve yasal',
   'settings.helpSub': 'Rehberler, kısayollar ve yasal bilgiler',
   'settings.demo': 'Demo',
-  'settings.resetDemo': 'Demo romanı sıfırla',
-  'settings.resetDemoSub': 'Örnek romanı geri yükle',
-  'settings.resetDemoMessage': 'Demo roman ilk haline döndürülsün mü?',
+  'settings.resetDemo': 'Demo kitabı sıfırla',
+  'settings.resetDemoSub': 'Örnek kitabı geri yükle',
+  'settings.resetDemoMessage': 'Demo kitap ilk haline döndürülsün mü?',
 
   // Help
   'help.licenses': 'Lisanslar',
@@ -96,7 +104,7 @@ export const trCore: Partial<Record<keyof typeof enCore, string>> = {
   'help.privacy': 'Gizlilik politikası',
   'help.takedown': 'Kaldırma talepleri',
   'help.needsApiUrl': 'Ayarlar’dan bir Yayın API adresi gir',
-  'help.doctor': 'Belge Doktoru',
+  'help.doctor': 'Kitaplık Onarımı',
 
   // Trash
   'trash.summary': 'Öğeler buraya taşındıktan {{days}} gün sonra kalıcı olarak silinir.',

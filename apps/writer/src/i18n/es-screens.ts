@@ -1,14 +1,16 @@
 // Spanish screen dictionary, part 1: Settings hubs, Live Preview, Backup, Publishing, Compiler.
 import type { enScreens } from './en-screens.ts';
 
-export const esScreens: Partial<Record<keyof typeof enScreens, string>> = {
+export const esScreens: Record<keyof typeof enScreens, string> = {
   // Settings hubs
   'settings.hub.writing': 'Escritura y pantalla',
   'settings.hub.data': 'Datos y copias',
   'settings.hub.publishing': 'Publicación y web',
   'settings.hub.privacy': 'Privacidad y acerca de',
-  'settings.defaultWorkspace': 'Espacio de trabajo predeterminado',
-  'settings.defaultWorkspaceSub': 'Predeterminado para libros nuevos',
+  'settings.section.display': 'Pantalla',
+  'settings.section.writing': 'Háptica y respuesta',
+  'settings.section.backups': 'Copias y datos',
+  'settings.section.diagnostics': 'Diagnóstico',
   'settings.backupRow': 'Copias y carpeta externa',
   'settings.backupRowSub': 'Copias manuales, restauración y sincronización automática',
   'settings.trashRow.one': 'Papelera · {{n}} elemento',

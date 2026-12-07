@@ -1,5 +1,6 @@
-// Turkish dictionary (frozen on English fallback for new 07C-1 keys until 08B localization pass).
+// Turkish dictionary: strict 1:1 parity with strings-en.ts (OVERHAUL-08B).
 import type { StringKey } from './strings-en.ts';
+import { trBilling } from './tr-billing.ts';
 import { trContent } from './tr-content.ts';
 import { trCore } from './tr-core.ts';
 import { trDna } from './tr-dna.ts';
@@ -13,7 +14,7 @@ import { trMetrics } from './tr-metrics.ts';
 import { trPicker } from './tr-picker.ts';
 import { trScreens } from './tr-screens.ts';
 
-export const tr: Partial<Record<StringKey, string>> = {
+export const tr: Record<StringKey, string> = {
   ...trCore,
   ...trScreens,
   ...trContent,
@@ -26,4 +27,5 @@ export const tr: Partial<Record<StringKey, string>> = {
   ...trPicker,
   ...trMetrics,
   ...trEditor,
+  ...trBilling,
 };

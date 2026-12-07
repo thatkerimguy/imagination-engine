@@ -50,7 +50,6 @@ export const enDna = {
   'dna.arch.antique-parchment': 'Parchment',
   'dna.arch.classified-dossier': 'Case File',
   'dna.arch.editorial-minimal': 'Clean Print',
-  'dna.arch.celestial-ink': 'Night Folio',
   'dna.font.serif-editorial': 'Editorial serif',
   'dna.font.serif-antique': 'Antique serif',
   'dna.font.sans-clean': 'Clean sans',

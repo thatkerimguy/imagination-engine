@@ -2,7 +2,7 @@
 // screens, workspace modes, Trash rows, Document Doctor, Teaser picker and Help headings.
 import type { enContent } from './en-content.ts';
 
-export const trContent: Partial<Record<keyof typeof enContent, string>> = {
+export const trContent: Record<keyof typeof enContent, string> = {
   // Node kinds
   'kind.book': 'Kitap',
   'kind.season': 'Sezon',
@@ -25,9 +25,12 @@ export const trContent: Partial<Record<keyof typeof enContent, string>> = {
   'recent.expand': 'Son açılanları genişlet',
   'recent.resume': '{{title}} devam et',
 
-  // Library cards (new section.Part / count.Part.* fall back to en until 08B)
+  // Library cards
+  'section.Part': 'Kısım',
   'section.Volume': 'Cilt',
   'section.Arc': 'Yay',
+  'count.Part.one': '{{n}} kısım',
+  'count.Part.other': '{{n}} kısım',
   'count.Volume.one': '{{n}} cilt',
   'count.Volume.other': '{{n}} cilt',
   'count.Arc.one': '{{n}} yay',
@@ -68,30 +71,21 @@ export const trContent: Partial<Record<keyof typeof enContent, string>> = {
   'menu.trash': 'Çöpe taşı',
   'menu.trashTitle': '“{{title}}” çöp kutusuna taşınsın mı?',
   'menu.trashFolder': 'Klasörün içindeki her şey de onunla gider.',
-  'trash.hint': '30 gün boyunca Ayarlar › Veri ve yedek › Çöp kutusu’ndan geri yükleyebilirsin.',
+  'trash.hint': '30 gün boyunca Ayarlar › Çöp kutusu’ndan geri yükleyebilirsin.',
 
-  // New novel, Novel settings, workspace modes
+  // New book and book settings
   'novel.title': 'Başlık',
   'novel.subtitle': 'Alt başlık',
   'novel.subtitleOptional': 'Alt başlık (isteğe bağlı)',
   'novel.author': 'Yazar',
   'novel.sectionsCalled': 'Bölümlere şu ad verilir',
   'novel.sectionName': 'Bölüm adı',
-  'novel.workspace': 'Çalışma alanı',
-  'novel.createError': 'Roman oluşturulamadı.',
-  'novel.settingsTitle': 'Kitap Stüdyosu',
+  'novel.createError': 'Kitap oluşturulamadı.',
+  'novel.settingsTitle': 'Kitap Stili',
   'novel.details': 'Ayrıntılar',
   'novel.readingTheme': 'Okuma teması',
-  'novel.workspaceMode': 'Çalışma modu',
-  'novel.modules': 'Efekt modülleri',
-  'novel.modulesHint':
-    'Etkileşimli modüller İnteraktif Stüdyo’da bulunur. İstediğin zaman geçiş yap; tek kelime kaybetmezsin.',
   'novel.insights': 'İstatistikler',
   'novel.growth': 'İlerleme',
-  'mode.prose': 'Standart',
-  'mode.proseHint': 'Sade metin. Her yere aktar.',
-  'mode.interactive': 'İnteraktif',
-  'mode.interactiveHint': 'Kinetik efektler, canlı önizleme ve 9:16 tanıtımlar.',
 
   // Trash rows
   'trash.restore': 'Geri yükle',
@@ -158,4 +152,7 @@ export const trContent: Partial<Record<keyof typeof enContent, string>> = {
   'studio.tabsA11y': 'Kitap Stüdyosu bölümleri',
   'notes.new': 'Yeni not',
   'notes.filter.folders': 'Klasörler',
+  'notes.filter.allBooks': 'Tüm kitaplar',
+  'notes.filter.general': 'Genel',
+  'preview.settings': 'Okuma ayarları',
 };

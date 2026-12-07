@@ -39,6 +39,10 @@ const smooth = (k: number): number => {
 
 export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Running {
   const lease = acquireStage();
+  if (lease.lost) {
+    lease.release();
+    return { done: Promise.resolve(), stop: () => undefined, lost: true };
+  }
   const f = FINISH[o.finish];
   // Direct Hemisphere + Directional lighting (zero PMREMGenerator / RoomEnvironment).
   const metal = new MeshStandardMaterial({
@@ -47,7 +51,12 @@ export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Runni
     roughness: f.roughness,
     transparent: true,
   });
-  const dark = new MeshStandardMaterial({ color: 0x2a241b, metalness: 0.8, roughness: 0.55 });
+  const dark = new MeshStandardMaterial({
+    color: 0x2a241b,
+    metalness: 0.8,
+    roughness: 0.55,
+    transparent: true,
+  });
   const geo = roundedCube(1, 0.1, 5);
   const canvas = document.createElement('canvas');
   canvas.width = FLAME_W;
@@ -95,12 +104,16 @@ export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Runni
   let finish: () => void = () => undefined;
   const done = new Promise<void>((resolve) => (finish = resolve));
   let stopped = false;
+  let started = false;
   let cancelFrame: () => void = () => undefined;
   let stopSound: () => void = () => undefined;
+  let layoutObserver: ResizeObserver | null = null;
   const tap = new AbortController();
   const stop = (): void => {
     if (stopped) return;
     stopped = true;
+    layoutObserver?.disconnect();
+    layoutObserver = null;
     cancelFrame();
     tap.abort();
     stopSound();
@@ -129,6 +142,10 @@ export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Runni
 
   const frame = (now: number): void => {
     if (stopped) return;
+    if (lease.lost && !run.framed) {
+      run.lost = true;
+      return stop();
+    }
     t += last < 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
     last = now;
     const rise = smooth(t / 0.25);
@@ -150,19 +167,40 @@ export function playZippoHigh(ctx: EngineRuntimeContext, o: ZippoOptions): Runni
     const level = lit ? smooth((t - LIT) / 0.4) * (1 - smooth((t - closeAt) / 0.12)) : 0;
     if (g) paintFlame(g, t, level);
     flameTex.needsUpdate = true;
-    glow.intensity = 1.6 * level;
+    glow.intensity = (1.45 + 0.32 * Math.sin(t * 23) + 0.15 * Math.cos(t * 37)) * level;
     if (!shut && t >= closeAt + 0.2) {
       shut = true;
       if (o.sound) stopSound = playClack(ctx, true);
     }
     if (t > closeAt + 0.25) alpha = 1 - smooth((t - closeAt - 0.25) / 0.4);
     metal.opacity = alpha;
+    dark.opacity = alpha;
     lease.render();
     if (!run.framed && !lease.lost && lease.renderer.info.render.calls > 0) run.framed = true;
     if (t > closeAt + 0.7) return stop();
     cancelFrame = ctx.raf(frame);
   };
   const run: Running = { done, stop };
-  cancelFrame = ctx.raf(frame);
+  const begin = (): void => {
+    if (started || stopped) return;
+    started = true;
+    layoutObserver?.disconnect();
+    layoutObserver = null;
+    cancelFrame = ctx.raf(frame);
+  };
+  if (lease.ready()) {
+    begin();
+  } else {
+    const check = (): void => {
+      if (stopped || started) return;
+      if (lease.ready()) begin();
+      else cancelFrame = ctx.raf(check);
+    };
+    if (typeof ResizeObserver === 'function' && lease.canvas) {
+      layoutObserver = new ResizeObserver(() => lease.ready() && begin());
+      layoutObserver.observe(lease.canvas);
+    }
+    cancelFrame = ctx.raf(check);
+  }
   return run;
 }

@@ -90,6 +90,8 @@ export function ListField(p: {
   );
 }
 
+const MULTILINE_COLUMNS: ReadonlySet<string> = new Set(['lines', 'body', 'text', 'reveal']);
+
 function Cell(p: {
   fieldKey: string;
   row: number;
@@ -144,7 +146,7 @@ function Cell(p: {
   return (
     <Field
       dense
-      multiline={Boolean(col.multiline)}
+      multiline={Boolean(col.multiline) || MULTILINE_COLUMNS.has(col.key)}
       label={col.label}
       testID={id}
       accessibilityLabel={col.label}

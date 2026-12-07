@@ -48,14 +48,14 @@ export function drawMaterialTile(
   const a = (n: number): string => (n * alphaScale).toFixed(3);
   switch (material) {
     case 'mottled-stone': {
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 16; i++) {
         const x = rand() * T;
         const y = rand() * T;
-        const r = 10 + rand() * 22;
+        const r = 8 + rand() * 14;
         const c = dk ? '180,136,235' : '64,52,82';
         wrap9(x - r, y - r, x + r, y + r, (dx, dy) => {
           const grad = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-          grad.addColorStop(0, `rgba(${c},${a(0.036)})`);
+          grad.addColorStop(0, `rgba(${c},${a(0.022)})`);
           grad.addColorStop(1, `rgba(${c},0)`);
           ctx.fillStyle = grad;
           ctx.beginPath();

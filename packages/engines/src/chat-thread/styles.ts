@@ -21,7 +21,10 @@ letter-spacing:.12em;text-transform:uppercase;color:var(--kn-e-accent);margin-bo
 .kn-e-chat-thread__chan{flex:1;min-width:0}
 .kn-e-chat-thread--sms .kn-e-chat-thread__line{border-left:0;padding-left:0;width:auto;max-width:85%;align-self:flex-start;align-items:flex-start}
 .kn-e-chat-thread--sms .kn-e-chat-thread__line[data-side=right]{align-self:flex-end;align-items:flex-end}
-.kn-e-chat-thread--sms .kn-e-chat-thread__meta{display:none}
+.kn-e-chat-thread--sms .kn-e-chat-thread__meta{width:auto;gap:6px;margin-bottom:2px;font-size:.82em;opacity:.75}
+.kn-e-chat-thread--sms .kn-e-chat-thread__line[data-cont=true] .kn-e-chat-thread__sender{display:none}
+.kn-e-chat-thread--sms .kn-e-chat-thread__line[data-side=right] .kn-e-chat-thread__sender{display:none}
+.kn-e-chat-thread--sms .kn-e-chat-thread__line[data-cont=true] .kn-e-chat-thread__meta:not(:has(.kn-e-chat-thread__time)){display:none}
 .kn-e-chat-thread--sms .kn-e-chat-thread__text{width:auto;padding:8px 12px;font-family:var(--dna-font-prose,inherit);
 background:var(--dna-surface-alt,var(--dna-surface));border-radius:14px 14px 14px 3px}
 .kn-e-chat-thread--sms [data-side=right] .kn-e-chat-thread__text{background-color:var(--dna-accent-soft);
@@ -33,12 +36,16 @@ background:var(--dna-surface-alt,var(--dna-surface));align-self:flex-start}
 .kn-e-chat-thread__typing i:nth-child(2){animation-delay:.2s}.kn-e-chat-thread__typing i:nth-child(3){animation-delay:.4s}
 @keyframes kn-ct-dot{0%,100%{opacity:.25}50%{opacity:1}}
 .kn-e-chat-thread--telepathy{text-align:center;font-family:var(--dna-font-prose,serif)}
+.kn-e-chat-thread--telepathy .kn-e-chat-thread__hdr{justify-content:center;gap:8px;padding-bottom:.4em;border-bottom:1px solid var(--dna-rule,var(--dna-border));font-style:italic;letter-spacing:.08em}
+.kn-e-chat-thread--telepathy .kn-e-chat-thread__chan{flex:0 1 auto}
 /* Telepathy lanes follow the speaker's side, not list parity: left voices left, the hero right. */
 .kn-e-chat-thread--telepathy .kn-e-chat-thread__line{border-left:0;padding-left:0;font-style:italic;opacity:.85;
 width:auto;max-width:82%;align-self:flex-start;align-items:flex-start;text-align:start}
 .kn-e-chat-thread--telepathy .kn-e-chat-thread__line[data-side=right]{align-self:flex-end;align-items:flex-end;text-align:end}
 .kn-e-chat-thread--telepathy .kn-e-chat-thread__line[data-side=system]{align-self:center;align-items:center;text-align:center;max-width:100%}
 .kn-e-chat-thread--telepathy .kn-e-chat-thread__text{text-shadow:0 0 12px var(--kn-e-accent);font-family:inherit}
-.kn-e-chat-thread--telepathy .kn-e-chat-thread__meta{display:none}
+.kn-e-chat-thread--telepathy .kn-e-chat-thread__meta{width:auto;font-style:normal;font-size:.78em;opacity:.7}
+.kn-e-chat-thread--telepathy .kn-e-chat-thread__line[data-cont=true] .kn-e-chat-thread__meta{display:none}
+.kn-e-chat-thread[data-paused] *{animation-play-state:paused!important}
 .kn-e-chat-thread--intercom .kn-e-chat-thread__sender{letter-spacing:.12em}
 `;

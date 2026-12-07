@@ -166,14 +166,21 @@ export class Pacer {
       let advance = (): void => {};
       const cap = new Promise<void>((r) => (timer = window.setTimeout(r, BEAT_CAP_MS)));
       const tap = new Promise<void>((r) => (advance = () => r()));
-      const opts = { once: true, signal } as const;
-      el.addEventListener('pointerdown', advance, opts);
-      el.addEventListener('click', advance, opts);
-      const aborted = new Promise<void>((r) => signal.addEventListener('abort', () => r(), opts));
+      const onTap = (e: Event): void => {
+        const t = e.target instanceof Element ? e.target : null;
+        if (t?.closest('button, a, [role="button"]')) return;
+        advance();
+      };
+      const opts = { signal } as const;
+      el.addEventListener('pointerdown', onTap, opts);
+      el.addEventListener('click', onTap, opts);
+      const aborted = new Promise<void>((r) =>
+        signal.addEventListener('abort', () => r(), { once: true }),
+      );
       await Promise.race([done, cap, tap, aborted]);
       clearTimeout(timer);
-      el.removeEventListener('pointerdown', advance);
-      el.removeEventListener('click', advance);
+      el.removeEventListener('pointerdown', onTap);
+      el.removeEventListener('click', onTap);
       if (signal.aborted) return;
       await this.wait(this.o.tier === 'reduced' ? 0 : BREATHE_PAUSE_MS);
       if (!signal.aborted && isGate) this.showCue(i);
@@ -208,12 +215,12 @@ export class Pacer {
     this.cue = cue;
   }
 
-  private scrollQueued = false;
+  private scrollTimer: number | null = null;
   private readonly onScroll = (): void => {
-    if (this.scrollQueued) return;
-    this.scrollQueued = true;
-    setTimeout(() => {
-      this.scrollQueued = false;
+    if (this.scrollTimer !== null || this.abort.signal.aborted) return;
+    this.scrollTimer = window.setTimeout(() => {
+      this.scrollTimer = null;
+      if (this.abort.signal.aborted) return;
       const line = innerHeight * 0.25;
       const el = this.o.elements.find((e) => !e.hidden && e.getBoundingClientRect().bottom > line);
       if (el?.dataset.block) this.o.onPosition(el.dataset.block);
@@ -226,6 +233,10 @@ export class Pacer {
 
   dispose(): void {
     this.abort.abort();
+    if (this.scrollTimer !== null) {
+      clearTimeout(this.scrollTimer);
+      this.scrollTimer = null;
+    }
     this.observers.forEach((o) => o.disconnect());
     this.hosts.forEach((host) => host.dispose());
     this.hosts.clear();

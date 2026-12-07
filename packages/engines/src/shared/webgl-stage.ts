@@ -50,6 +50,7 @@ interface Stage {
   camera: PerspectiveCamera;
   width: number;
   height: number;
+  dpr: number;
   unitsPerPx: number;
   inset: { x: number; y: number };
   lost: boolean;
@@ -98,6 +99,7 @@ function create(): Stage {
     camera: new PerspectiveCamera(FOV, 1, 0.1, 100),
     width: 0,
     height: 0,
+    dpr: 0,
     unitsPerPx: 0.015,
     inset: { x: 8, y: 8 },
     lost: false,
@@ -109,10 +111,13 @@ function create(): Stage {
       const h =
         window.innerHeight || document.documentElement.clientHeight || canvas.clientHeight || 0;
       if (w <= 0 || h <= 0) return;
+      const hi = document.documentElement.dataset.tierPref === 'high';
+      const dpr = Math.min(window.devicePixelRatio || 1, hi ? 2 : 1.5);
+      if (w === s.width && h === s.height && dpr === s.dpr) return;
       s.width = w;
       s.height = h;
-      const hi = document.documentElement.dataset.tierPref === 'high';
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hi ? 2 : 1.5));
+      s.dpr = dpr;
+      renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, true);
       // A die is about 15% of the short screen edge (56–96 px), as in the v1 stage.
       s.unitsPerPx = DIE_WORLD / Math.max(56, Math.min(96, Math.min(w, h) * 0.15));
@@ -226,4 +231,5 @@ export function disposeIdleStage(): void {
 /** Smoke / sandbox telemetry hook (`window.__knWebglStage()`); never used for control flow. */
 if (typeof window !== 'undefined') {
   Object.assign(window, { __knWebglStage: webglStageStats, __knWebglDispose: disposeIdleStage });
+  window.addEventListener('pagehide', disposeIdleStage);
 }

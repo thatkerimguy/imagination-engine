@@ -144,10 +144,13 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
     footer,
   );
   v.main.replaceChildren(article);
+  let detachDnaFn: (() => void) | null = null;
   // Book Visual DNA lands on open, even for prose-only chapters (own lazy chunk).
   void import('../dna-apply.ts').then(async (d) => {
     const dna = await d.bookDna(chapter.visualDna ?? novel.visualDna, opts.dnaFallback);
-    if (article.isConnected) d.attachDna(v.main, dna);
+    if (!article.isConnected || disposed) return;
+    d.attachDna(v.main, dna);
+    detachDnaFn = () => d.detachDna(v.main);
   });
 
   const restoreAt = opts.startBlockId ? blocks.findIndex((b) => b.id === opts.startBlockId) : -1;
@@ -230,6 +233,8 @@ export function mountChapter(v: ViewContext, data: ChapterData, opts: MountOptio
 
   return () => {
     disposed = true;
+    detachDnaFn?.();
+    detachDnaFn = null;
     disposeAtmosphere?.();
     disposeAtmosphere = null;
     closeReport?.();

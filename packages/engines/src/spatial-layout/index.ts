@@ -44,6 +44,7 @@ export const spatialLayoutEngine: GimmickEngine = {
       );
     }
     const rows = propRecords(props, 'entries').slice(0, MAX_ROWS);
+    let prevCol: Col | null = null;
     rows.forEach((r, i) => {
       const want = String(r.col ?? '');
       const col: Col = !two
@@ -58,7 +59,8 @@ export const spatialLayoutEngine: GimmickEngine = {
         layout === 'falling-lines' ? Math.min(i, 8) : layout === 'staggered-echo' ? (i % 4) * 2 : 0;
       const indent =
         Number.isFinite(given) && r.indent !== undefined ? Math.max(0, Math.min(12, given)) : auto;
-      const tag = col === 'center' ? '' : labels[col];
+      const tag = col === 'center' || col === prevCol ? '' : labels[col];
+      prevCol = col;
       const cell = el(
         'div',
         { class: cls(ID, 'cell'), 'data-col': col },

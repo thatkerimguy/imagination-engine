@@ -102,7 +102,10 @@ export const kineticProseEngine: GimmickEngine = {
       stop?.();
       stop = null;
       root.classList.remove('is-typing');
-      main.chars.forEach((c) => c.classList.add('on'));
+      main.chars.forEach((c) => {
+        c.classList.add('on');
+        c.classList.remove('is-head');
+      });
       root.dataset.state = 'done';
       settle?.();
       settle = null;
@@ -120,9 +123,26 @@ export const kineticProseEngine: GimmickEngine = {
       const batch = Math.max(1, Math.round(tickMs / per));
       let i = 0;
       let ticks = 0;
+      let pauseTicks = 0;
+      let head: HTMLElement | null = null;
       keySound();
       stop = ctx.interval(() => {
-        for (let k = 0; k < batch && i < n; k++) main.chars[i++]?.classList.add('on');
+        if (pauseTicks > 0) {
+          pauseTicks--;
+          return;
+        }
+        for (let k = 0; k < batch && i < n; k++) {
+          const ch = main.chars[i++]!;
+          ch.classList.add('on');
+          head?.classList.remove('is-head');
+          head = ch;
+          ch.classList.add('is-head');
+          if (n <= 180 && batch === 1) {
+            const t = ch.textContent ?? '';
+            if (/[.!?—]/.test(t)) pauseTicks = 2;
+            else if (/[,;:]/.test(t)) pauseTicks = 1;
+          }
+        }
         if (++ticks % 6 === 0) keySound();
         if (i >= n) finish();
       }, tickMs);
@@ -142,7 +162,7 @@ export const kineticProseEngine: GimmickEngine = {
     ctx.onPause(() => (root.dataset.paused = 'true'));
     ctx.onResume(() => delete root.dataset.paused);
     ctx.onTierChange(() => {
-      if (isStill(ctx)) finish();
+      if (isStill(ctx) || (effect === 'typewriter' && ctx.tier !== 'high')) finish();
     });
     ctx.signal.addEventListener('abort', () => settle?.(), { once: true });
     if (isStill(ctx)) finish();

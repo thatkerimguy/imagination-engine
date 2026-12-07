@@ -119,8 +119,8 @@ export const PARTICLE_PRESETS: readonly ParticlePresetSpec[] = [
   {
     id: 'sea-mist-drift',
     label: 'Sea Mist',
-    preset: 'snow',
-    density: 20,
+    preset: 'mist',
+    density: 16,
     wind: 0.3,
     speed: 0.75,
     colorRole: 'secondary',
@@ -137,7 +137,7 @@ export const PARTICLE_PRESETS: readonly ParticlePresetSpec[] = [
   {
     id: 'sun-dappled-leaves',
     label: 'Sun Motes',
-    preset: 'fireflies',
+    preset: 'dapple',
     density: 18,
     wind: 0.1,
     speed: 0.6,

@@ -120,7 +120,7 @@ export const particleFieldEngine: GimmickEngine = {
         halt();
         g?.clearRect(0, 0, w, h);
       } else {
-        if (ps.length === 0 || ps.length > cap()) seed();
+        if (ps.length !== cap()) seed();
         run();
       }
     };

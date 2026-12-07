@@ -17,7 +17,7 @@ export function bars(s: GfxSpec): Gfx {
       r.main && s.threshold !== null
         ? el('i', {
             class: `${S}__tick`,
-            style: `left:${(frac(s.threshold, r.max) * 100).toFixed(1)}%`,
+            style: `left:${((Math.round(frac(s.threshold, r.max) * CELLS) / CELLS) * 100).toFixed(2)}%`,
           })
         : null;
     const node = el(

@@ -14,9 +14,11 @@ export function redact(e: AlchemyEnv): ModeRun {
   const bars: Array<{ bar: HTMLElement; phrase: string }> = [];
   const still = isStill(e.ctx);
   const count = el('span', { class: c('count'), 'aria-live': 'polite' });
+  let resetBtn: HTMLButtonElement | null = null;
   const paint = (): void => {
     const n = bars.filter((b) => b.bar.getAttribute('aria-pressed') === 'true').length;
     count.textContent = `${n} / ${bars.length} revealed`;
+    if (resetBtn) resetBtn.hidden = n === 0;
   };
   const open = (bar: HTMLElement, phrase: string, instant: boolean): void => {
     if (instant) return bar.replaceWith(el('span', { class: c('rev') }, phrase));
@@ -42,15 +44,9 @@ export function redact(e: AlchemyEnv): ModeRun {
   };
   e.body.append(para);
   if (!still && bars.length) {
+    resetBtn = actionButton('Re-redact', reset, e.ctx.signal, { class: c('btn') }, 'Re-redact');
     paint();
-    e.body.append(
-      el(
-        'div',
-        { class: c('exhibit') },
-        count,
-        actionButton('Re-redact', reset, e.ctx.signal, { class: c('btn') }, 'Re-redact'),
-      ),
-    );
+    e.body.append(el('div', { class: c('exhibit') }, count, resetBtn));
   }
   if (e.hint) e.body.append(el('p', { class: c('hint') }, e.hint));
   return {

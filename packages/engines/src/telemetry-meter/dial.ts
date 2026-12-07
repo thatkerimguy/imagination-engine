@@ -34,6 +34,8 @@ const tickLine = (deg: number, r0: number, r1: number, klass: string): SVGLineEl
 };
 
 export function dial(s: GfxSpec): Gfx {
+  const min = s.min ?? 0;
+  const span = Math.max(1e-6, s.max - min);
   const ticks = Array.from({ length: 11 }, (_v, i) =>
     tickLine(angleOf(i / 10), R - (i % 5 === 0 ? 7 : 4), R, 'dial-tick'),
   );
@@ -49,7 +51,7 @@ export function dial(s: GfxSpec): Gfx {
   const warn =
     s.threshold === null
       ? null
-      : tickLine(angleOf(frac(s.threshold, s.max)), R - 10, R + 3, 'dial-warn');
+      : tickLine(angleOf(frac(s.threshold - min, span)), R - 10, R + 3, 'dial-warn');
   const node = svgEl(
     'svg',
     {
@@ -69,7 +71,7 @@ export function dial(s: GfxSpec): Gfx {
   return {
     node,
     set(v) {
-      needle.style.transform = `rotate(${angleOf(frac(v, s.max)).toFixed(1)}deg)`;
+      needle.style.transform = `rotate(${angleOf(frac(v - min, span)).toFixed(1)}deg)`;
     },
   };
 }

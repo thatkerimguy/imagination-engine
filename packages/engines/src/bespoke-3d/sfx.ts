@@ -76,6 +76,53 @@ function burst(
   return src;
 }
 
+function playHitAt(
+  v: NonNullable<ReturnType<typeof voice>>,
+  tone: { click: number; ring: number; ringLevel: number },
+  at: number,
+  strength: number,
+): void {
+  const level = 0.12 + 0.5 * strength * strength;
+  v.add(burst(v.ac, v.out, at, tone.click * (0.85 + Math.random() * 0.3), level, 0.06));
+  const thock = v.ac.createOscillator();
+  thock.frequency.setValueAtTime(190, at);
+  thock.frequency.exponentialRampToValueAtTime(90, at + 0.07);
+  const env = v.ac.createGain();
+  env.gain.setValueAtTime(0.0001, at);
+  env.gain.exponentialRampToValueAtTime(level * 0.6, at + 0.003);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+  thock.connect(env).connect(v.out);
+  thock.start(at);
+  thock.stop(at + 0.1);
+  v.add(thock);
+  if (tone.ringLevel > 0) {
+    const ring = v.ac.createOscillator();
+    ring.frequency.value = tone.ring * (0.97 + Math.random() * 0.06);
+    const renv = v.ac.createGain();
+    renv.gain.setValueAtTime(0.0001, at);
+    renv.gain.exponentialRampToValueAtTime(level * tone.ringLevel, at + 0.004);
+    renv.gain.exponentialRampToValueAtTime(0.0001, at + 0.35);
+    ring.connect(renv).connect(v.out);
+    ring.start(at);
+    ring.stop(at + 0.4);
+    v.add(ring);
+  }
+}
+
+/** Frame-locked clatter trigger: fires each impact when the visual simulation clock reaches it. */
+export function createClatterPlayer(
+  ctx: EngineRuntimeContext,
+  material: DiceMaterial,
+): { hit(strength: number): void; stop: Stop } {
+  const v = voice(ctx);
+  if (!v) return { hit: () => undefined, stop: () => undefined };
+  const tone = TONE[material];
+  return {
+    hit: (strength) => playHitAt(v, tone, v.ac.currentTime + 0.005, strength),
+    stop: v.stop,
+  };
+}
+
 /** Schedules every recorded impact; returns a canceller (also safe after the host closed it). */
 export function scheduleClatter(
   ctx: EngineRuntimeContext,
@@ -86,34 +133,7 @@ export function scheduleClatter(
   if (!v) return () => undefined;
   const tone = TONE[material];
   const t0 = v.ac.currentTime + 0.03;
-  for (const hit of impacts) {
-    const at = t0 + hit.time;
-    const level = 0.12 + 0.5 * hit.strength * hit.strength;
-    v.add(burst(v.ac, v.out, at, tone.click * (0.85 + Math.random() * 0.3), level, 0.06));
-    const thock = v.ac.createOscillator();
-    thock.frequency.setValueAtTime(190, at);
-    thock.frequency.exponentialRampToValueAtTime(90, at + 0.07);
-    const env = v.ac.createGain();
-    env.gain.setValueAtTime(0.0001, at);
-    env.gain.exponentialRampToValueAtTime(level * 0.6, at + 0.003);
-    env.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
-    thock.connect(env).connect(v.out);
-    thock.start(at);
-    thock.stop(at + 0.1);
-    v.add(thock);
-    if (tone.ringLevel > 0) {
-      const ring = v.ac.createOscillator();
-      ring.frequency.value = tone.ring * (0.97 + Math.random() * 0.06);
-      const renv = v.ac.createGain();
-      renv.gain.setValueAtTime(0.0001, at);
-      renv.gain.exponentialRampToValueAtTime(level * tone.ringLevel, at + 0.004);
-      renv.gain.exponentialRampToValueAtTime(0.0001, at + 0.35);
-      ring.connect(renv).connect(v.out);
-      ring.start(at);
-      ring.stop(at + 0.4);
-      v.add(ring);
-    }
-  }
+  for (const hit of impacts) playHitAt(v, tone, t0 + hit.time, hit.strength);
   return v.stop;
 }
 

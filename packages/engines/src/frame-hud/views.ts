@@ -18,6 +18,7 @@ export function buildTabs(
   stage: HTMLElement,
   ul: HTMLElement,
   badgeEl: HTMLElement,
+  defaultBadge: string,
   makeLine: (text: string, i: number) => HTMLElement,
 ): TabParts {
   const tabs: HTMLButtonElement[] = [];
@@ -35,7 +36,7 @@ export function buildTabs(
         const v = views[i];
         if (!v) return;
         ul.replaceChildren(...v.lines.map(makeLine));
-        if (v.badge !== undefined) badgeEl.textContent = v.badge;
+        badgeEl.textContent = v.badge ?? defaultBadge;
       },
       ctx.tier,
     );

@@ -24,7 +24,7 @@ transition:opacity calc(var(--dna-dur,240ms)*1.6) var(--dna-ease,ease-out),trans
 .kn-e-kinetic-prose--shiver:not([data-state=idle]) .kn-e-kinetic-prose__w{animation:kn-kp-shiver 1.7s ease-in-out infinite;animation-delay:calc(var(--i,0) * -190ms)}
 .kn-e-kinetic-prose--pulse:not([data-state=idle]) .kn-e-kinetic-prose__pt{display:inline-block;transform-origin:left center;animation:kn-kp-pulse 3.4s ease-in-out infinite}
 .kn-e-kinetic-prose[data-paused=true] *{animation-play-state:paused!important}
-[data-tier=high].kn-e-kinetic-prose--typewriter:not([data-state=done]) .kn-e-kinetic-prose__layer::after{content:'';display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:text-bottom;background:var(--kn-e-accent);animation:kn-kp-caret 1.05s steps(1) infinite}
+[data-tier=high].kn-e-kinetic-prose--typewriter.is-typing .kn-e-kinetic-prose__c.is-head::after{content:'';display:inline-block;width:2px;height:1em;margin-left:1px;vertical-align:text-bottom;background:var(--kn-e-accent);animation:kn-kp-caret 1.05s steps(1) infinite}
 @keyframes kn-kp-caret{50%{opacity:0}}
 @keyframes kn-kp-shiver{0%,100%{transform:translate(0,0)}25%{transform:translate(.5px,-.4px)}50%{transform:translate(-.4px,.3px)}75%{transform:translate(.3px,.5px)}}
 @keyframes kn-kp-pulse{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}`;

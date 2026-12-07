@@ -16,6 +16,7 @@ export interface MeterItem {
 export interface GfxSpec {
   label: string;
   value: number;
+  min?: number;
   max: number;
   items: MeterItem[];
   /** Threshold in reading units (bars draws a tick at it), or null. */

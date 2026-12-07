@@ -11,6 +11,7 @@ import {
 } from '@kn/engines/atmosphere';
 import { ensureAtmosphereStyle, SAMPLE_URLS } from './scene-atmosphere-assets.ts';
 import type { AudioBus } from './audio-bus.ts';
+import { DNA_EVENT } from './dna-bus.ts';
 import { isAppActive, LIFECYCLE_EVENT } from './lifecycle.ts';
 import { TIER_EVENT, type TierChange } from './tier-bus.ts';
 
@@ -75,10 +76,7 @@ export function mountSceneAtmosphere(opts: SceneAtmosphereOptions): SceneAtmosph
 
   const stopParticles = (): void => {
     particleSeq++;
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     particleWrap?.classList.remove('is-on');
   };
 
@@ -88,10 +86,7 @@ export function mountSceneAtmosphere(opts: SceneAtmosphereOptions): SceneAtmosph
     current.audioPreset = next;
     opts.root.dataset.sceneAudio = next;
     const spec = findAudioPreset(next);
-    if (!spec) {
-      opts.audio.stopAmbient(1.5);
-      return;
-    }
+    if (!spec) return opts.audio.stopAmbient(1.5);
     const urls = SAMPLE_URLS.get(spec.id) ?? [];
     void import('@kn/engines/audio-bed/scenes').then(({ SCENES, buildBed }) => {
       if (disposed || current.audioPreset !== next) return;
@@ -124,27 +119,35 @@ export function mountSceneAtmosphere(opts: SceneAtmosphereOptions): SceneAtmosph
       }
       const canvas = particleWrap.querySelector('canvas')!;
       let g: CanvasRenderingContext2D | null = null;
-      try {
-        g = canvas.getContext('2d');
-      } catch {
-        g = null;
-      }
+      try { g = canvas.getContext('2d'); } catch { g = null; }
       if (!g) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth || 390;
-      const h = window.innerHeight || 844;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const sizeCanvas = (): [number, number] => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth || 390;
+        const h = window.innerHeight || 844;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return [w, h];
+      };
+      let [w, h] = sizeCanvas();
       const [varName, fallbackColor] = ROLE_VAR[spec.colorRole];
-      const color = getComputedStyle(opts.root).getPropertyValue(varName).trim() || fallbackColor;
-      const light = document.documentElement.dataset.theme === 'warm';
-      const count = Math.min(spec.density, tier === 'high' ? 40 : 16);
-      const ps = Array.from({ length: count }, () => spawn(spec.preset, w, h, true));
+      const readTheme = (): void => {
+        color = getComputedStyle(opts.root).getPropertyValue(varName).trim() || fallbackColor;
+        light = document.documentElement.dataset.theme === 'warm';
+      };
+      let color = fallbackColor;
+      let light = false;
+      readTheme();
+      const loopAc = new AbortController();
+      signal.addEventListener('abort', () => loopAc.abort(), { once: true });
+      window.addEventListener('resize', () => (seq !== particleSeq ? loopAc.abort() : ([w, h] = sizeCanvas())), { signal: loopAc.signal });
+      window.addEventListener(DNA_EVENT, () => (seq !== particleSeq ? loopAc.abort() : readTheme()), { signal: loopAc.signal });
+      const ps = Array.from({ length: Math.min(spec.density, tier === 'high' ? 40 : 16) }, () => spawn(spec.preset, w, h, true));
       particleWrap.classList.add('is-on');
       let last: number | null = null;
       const tick = (t: number): void => {
-        if (disposed || seq !== particleSeq || isStill() || paused) return;
+        if (disposed || seq !== particleSeq || isStill() || paused) return loopAc.abort();
         const dt = last === null ? 16 : Math.min(50, t - last);
         last = t;
         for (const p of ps) step(p, spec.preset, dt / 1000, spec.wind, spec.speed, w, h);
@@ -162,11 +165,20 @@ export function mountSceneAtmosphere(opts: SceneAtmosphereOptions): SceneAtmosph
     current.particlePreset = next;
     opts.root.dataset.sceneParticles = next;
     activeParticle = findParticlePreset(next);
-    if (!activeParticle) {
-      stopParticles();
-      return;
-    }
+    if (!activeParticle) return stopParticles();
     startParticleLoop(activeParticle);
+  };
+
+  const mountLightingEl = (spec: NonNullable<ReturnType<typeof findLightingPreset>>): void => {
+    if (!lightingEl) {
+      lightingEl = document.createElement('div');
+      lightingEl.className = 'kn-scene-lighting';
+      lightingEl.setAttribute('aria-hidden', 'true');
+      opts.root.append(lightingEl);
+    }
+    lightingEl.dataset.lighting = spec.id;
+    lightingEl.style.setProperty('--kn-l-i', String(spec.intensity));
+    lightingEl.classList.add('is-on');
   };
 
   const applyLighting = (presetId?: string): void => {
@@ -175,19 +187,8 @@ export function mountSceneAtmosphere(opts: SceneAtmosphereOptions): SceneAtmosph
     current.lightingPreset = next;
     opts.root.dataset.sceneLighting = next;
     const spec = findLightingPreset(next);
-    if (!spec || isStill()) {
-      lightingEl?.classList.remove('is-on');
-      return;
-    }
-    if (!lightingEl) {
-      lightingEl = document.createElement('div');
-      lightingEl.className = 'kn-scene-lighting';
-      lightingEl.setAttribute('aria-hidden', 'true');
-      document.body.append(lightingEl);
-    }
-    lightingEl.dataset.lighting = spec.id;
-    lightingEl.style.setProperty('--kn-l-i', String(spec.intensity));
-    lightingEl.classList.add('is-on');
+    if (!spec || isStill()) return void lightingEl?.classList.remove('is-on');
+    mountLightingEl(spec);
   };
 
   const applyMeta = (meta: AtmosphereMeta): void => {
@@ -196,41 +197,43 @@ export function mountSceneAtmosphere(opts: SceneAtmosphereOptions): SceneAtmosph
     applyLighting(meta.lightingPreset);
   };
 
-  // Seed initial atmosphere at chapter open (or bookmark restore position).
-  const initialIndex = opts.restoreIndex ?? -1;
-  applyMeta(resolveAtmosphereAt(opts.chapterAtmosphere, opts.blocks, initialIndex));
+  applyMeta(resolveAtmosphereAt(opts.chapterAtmosphere, opts.blocks, opts.restoreIndex ?? -1));
 
-  // Observe scene-break blocks carrying atmosphere metadata for scroll-triggered transitions.
   let io: IntersectionObserver | null = null;
-  const breakIndices = opts.blocks.flatMap((b, i) =>
-    b.kind === 'scene-break' && b.atmosphere ? [i] : [],
-  );
-  if (breakIndices.length > 0 && typeof IntersectionObserver !== 'undefined') {
-    io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const idx = opts.elements.indexOf(e.target as HTMLElement);
-          if (idx >= 0) applyMeta(resolveAtmosphereAt(opts.chapterAtmosphere, opts.blocks, idx));
-        }
-      },
-      { rootMargin: '0px 0px -30% 0px', threshold: 0.05 },
-    );
+  const breakIndices = opts.blocks.flatMap((b, i) => (b.kind === 'scene-break' && b.atmosphere ? [i] : []));
+  const syncScrollAtmosphere = (): void => {
+    const line = (window.innerHeight || 844) * 0.7;
+    let active = -1;
+    let hasLayout = false;
     for (const i of breakIndices) {
       const el = opts.elements[i];
-      if (el) io.observe(el);
+      if (!el || el.hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 || r.top !== 0 || r.bottom !== 0) hasLayout = true;
+      if (r.top <= line) active = i;
     }
+    if (hasLayout) applyMeta(resolveAtmosphereAt(opts.chapterAtmosphere, opts.blocks, active));
+  };
+
+  if (breakIndices.length > 0 && typeof IntersectionObserver !== 'undefined') {
+    io = new IntersectionObserver((entries) => {
+      let hit = false;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        hit = true;
+        const idx = opts.elements.indexOf(e.target as HTMLElement);
+        if (idx >= 0) applyMeta(resolveAtmosphereAt(opts.chapterAtmosphere, opts.blocks, idx));
+      }
+      if (!hit) syncScrollAtmosphere();
+    }, { rootMargin: '0px 0px -30% 0px', threshold: 0.05 });
+    for (const i of breakIndices) if (opts.elements[i]) io.observe(opts.elements[i]!);
   }
 
   const syncVisuals = (): void => {
-    if (isStill() || paused) {
-      stopParticles();
-      lightingEl?.classList.remove('is-on');
-      return;
-    }
+    if (isStill() || paused) return (stopParticles(), void lightingEl?.classList.remove('is-on'));
     if (activeParticle) startParticleLoop(activeParticle);
     const lSpec = findLightingPreset(current.lightingPreset);
-    if (lSpec && lightingEl) lightingEl.classList.add('is-on');
+    if (lSpec) mountLightingEl(lSpec);
   };
 
   window.addEventListener(TIER_EVENT, (e) => {
@@ -239,14 +242,8 @@ export function mountSceneAtmosphere(opts: SceneAtmosphereOptions): SceneAtmosph
     calm = d.calm;
     syncVisuals();
   }, { signal });
-  window.addEventListener(LIFECYCLE_EVENT, (e) => {
-    paused = !(e as CustomEvent<{ active: boolean }>).detail.active;
-    syncVisuals();
-  }, { signal });
-  document.addEventListener('visibilitychange', () => {
-    paused = document.hidden || !isAppActive();
-    syncVisuals();
-  }, { signal });
+  window.addEventListener(LIFECYCLE_EVENT, (e) => ((paused = !(e as CustomEvent<{ active: boolean }>).detail.active), syncVisuals()), { signal });
+  document.addEventListener('visibilitychange', () => ((paused = document.hidden || !isAppActive()), syncVisuals()), { signal });
 
   return {
     dispose() {

@@ -2,6 +2,7 @@
 // tile; the beat is one stamp landing (scale 1.4 -> 1, 350 ms) with the blueprint cue.
 import { propList, propText, type GimmickEngine } from '@kn/core/gimmicks';
 import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
+import { ornamentAllowed } from '../shared/archetypes-css.ts';
 import { cue, mountFrame, variantOf } from '../shared/kit.ts';
 import { createBeat } from '../frame-hud/beat.ts';
 import { deckle, folderTab } from './decor.ts';
@@ -27,13 +28,16 @@ export const artifactDocEngine: GimmickEngine = {
     injectEngineStyle('artifact-doc', CSS);
     const layout = variantOf(blueprint, props, 'docType', DOC_TYPES);
     const heading = propText(props, 'heading');
+    const stamp = propText(props, 'stamp');
     const { root, body } = mountFrame(host, blueprint, ctx, {
       layout,
       archetype: 'artifact',
       label: heading,
       tag: 'article',
+      // Dossiers mount their paper sheet inside a transparent root (ornament goes on the sheet);
+      // stamped docs omit top-right ornaments so nothing collides with the rubber stamp.
+      ornament: layout !== 'dossier' && !stamp,
     });
-    const stamp = propText(props, 'stamp');
     const signature = propText(props, 'signature');
     const refNo = propText(props, 'referenceNo');
     const entries = [...propList(props, 'body'), ...propList(props, 'lines')];
@@ -78,7 +82,11 @@ export const artifactDocEngine: GimmickEngine = {
     const nodes = content.filter((n): n is Node => n !== null);
     if (layout === 'dossier') {
       // In-flow folder tab directly above the bordered paper sheet so their borders fuse cleanly.
-      body.append(folderTab(refNo), el('div', { class: c('sheet') }, ...nodes));
+      const sheet = el('div', { class: c('sheet') }, ...nodes);
+      const v = blueprint.visual;
+      const grammar = v.ornament === 'inherit' ? ctx.dna.ornament.grammar : v.ornament;
+      if (!stamp && ornamentAllowed('artifact', grammar)) sheet.prepend(ctx.ornamentSvg(grammar));
+      body.append(folderTab(refNo), sheet);
     } else {
       body.append(...nodes);
     }

@@ -1,8 +1,10 @@
 // HTML serializer: a complete, standalone `<!DOCTYPE html>` book with clean typography. Also the
 // source for the PDF / print path. Pure.
+import type { Block } from '@kn/core';
 import type { InlineRun } from '../editor/inline-markup.ts';
-import type { CompiledBook, ExportOptions } from './book-model.ts';
+import type { BookSection, CompiledBook, ExportOptions } from './book-model.ts';
 import { flattenBlocks, headingDepth, type Item } from './flatten.ts';
+import { renderCue } from './gimmick-text.ts';
 import { BOOK_CSS } from './html-css.ts';
 import { italicRuns, markupRuns } from './markup-util.ts';
 
@@ -61,6 +63,21 @@ function titlePage(book: CompiledBook): string {
   return `<header class="title-page">${cover}<h1>${escapeHtml(book.title)}</h1>${sub}${author}</header>`;
 }
 
+function blockToHtml(
+  b: Block,
+  section: BookSection,
+  opts: ExportOptions,
+  showTitle: boolean,
+): string {
+  if (b.kind === 'cue' && opts.gimmickMode === 'transcript') {
+    const r = renderCue(b, 'epubXhtml', section.blueprints);
+    if (r?.text) return `<div class="cue-block">${r.text}</div>`;
+  }
+  return flattenBlocks([b], section.styles, opts.gimmickMode, section.blueprints)
+    .map((it) => itemToHtml(it, showTitle))
+    .join('\n');
+}
+
 export function toHtml(book: CompiledBook, opts: ExportOptions): string {
   const body: string[] = [];
   if (opts.titlePage) body.push(titlePage(book));
@@ -73,11 +90,12 @@ export function toHtml(book: CompiledBook, opts: ExportOptions): string {
   book.sections.forEach((section, i) => {
     const showTitle = section.showTitle !== false;
     const brk = opts.pageBreaks && (i > 0 || body.length > 0) ? ' break' : '';
-    const items = flattenBlocks(section.blocks, section.styles, opts.gimmickMode, section.blueprints);
+    const content = section.blocks
+      .map((b) => blockToHtml(b, section, opts, showTitle))
+      .filter(Boolean)
+      .join('\n');
     const head = showTitle ? `<h2>${escapeHtml(section.title)}</h2>` : '';
-    body.push(
-      `<section class="chapter${brk}" id="ch-${i + 1}">${head}${items.map((it) => itemToHtml(it, showTitle)).join('\n')}</section>`,
-    );
+    body.push(`<section class="chapter${brk}" id="ch-${i + 1}">${head}${content}</section>`);
   });
   return `<!DOCTYPE html>
 <html lang="en">

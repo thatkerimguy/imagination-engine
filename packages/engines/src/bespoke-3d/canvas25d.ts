@@ -142,7 +142,8 @@ function compass(g: CanvasRenderingContext2D, p: Paint, deg: number): void {
   g.save();
   g.translate(c, c);
   g.rotate((deg * Math.PI) / 180);
-  g.fillStyle = p.accent;
+  // Cardinal red magnetic North tip so the needle reads instantly on any DNA palette.
+  g.fillStyle = '#b93a2b';
   g.beginPath();
   g.moveTo(0, -40);
   g.lineTo(5, 0);
@@ -161,6 +162,14 @@ function compass(g: CanvasRenderingContext2D, p: Paint, deg: number): void {
   g.arc(0, 0, 3.5, 0, TAU);
   g.fill();
   g.restore();
+}
+
+/** Neutral unspoiled Frame-0 resting pose (coin tilted edge-on / compass pointing North). */
+export function drawResting(ctx: EngineRuntimeContext, tray: HTMLElement, beat: CanvasBeat): void {
+  const g = canvasIn(tray);
+  if (!g) return;
+  if (beat.kind === 'heirloom-coin') coin(g, paintOf(ctx), Math.PI * 0.44, 0);
+  else compass(g, paintOf(ctx), 0);
 }
 
 /** The settled frame, painted at once (reduced / Calm Mode / after the beat). */

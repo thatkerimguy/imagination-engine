@@ -41,12 +41,24 @@ function rule(y: number, dashed = false): SVGLineElement {
 }
 
 const RECIPES: Partial<Record<OrnamentGrammar, Recipe>> = {
-  minimal: { rules: [1] },
+  minimal: {
+    extra: (root) => {
+      root.append(
+        svgEl('line', {
+          x1: '42%',
+          x2: '58%',
+          y1: '0',
+          y2: '0',
+          'stroke-opacity': '0.3',
+        }),
+      );
+    },
+  },
   'cyber-brackets': {
     corner: 'M1 13V1h12M5 1v3M1 5h3',
     extra: (root) => {
       root.append(
-        svgEl('line', { x1: '0', x2: '0', y1: '45%', y2: '55%', 'stroke-width': '3' }),
+        anchor('0', '45%', 1, 1, 'M0 0v10'),
         anchor('100%', '45%', -1, 1, 'M0 0v10'),
       );
     },
@@ -57,15 +69,6 @@ const RECIPES: Partial<Record<OrnamentGrammar, Recipe>> = {
   },
   'dossier-stamp': {
     corner: 'M7 3h10M7 6h10',
-    extra: (root) => {
-      const tab = anchor('100%', '0', 1, 1, 'M-70 0v16h58V0M-62 8h42');
-      tab.setAttribute('class', 'kn-e-orn-tab');
-      // A tinted stamp tab, never an empty floating outline (light mode read as a blank box).
-      tab.setAttribute('fill', 'currentColor');
-      tab.setAttribute('fill-opacity', '0.18');
-      tab.setAttribute('opacity', '0.55');
-      root.append(tab);
-    },
   },
   'rune-notch': { corner: 'M1 20V9l8-8h11M5 11v4M11 5h4' },
   // Beveled 45° sci-fi corner cuts plus small registration ticks: structurally distinct from the

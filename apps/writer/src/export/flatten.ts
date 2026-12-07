@@ -67,6 +67,7 @@ export function flattenBlocks(
         out.push({
           type: 'p',
           text: escapeMarkup(line.text),
+          quote: true,
           ...(line.speaker ? { speaker: line.speaker } : {}),
           ...(line.italic ? { italic: true } : {}),
         });

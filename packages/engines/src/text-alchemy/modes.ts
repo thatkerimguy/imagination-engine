@@ -4,6 +4,7 @@ import type { EngineRuntimeContext } from '@kn/core/gimmicks';
 import { actionButton, cls, el } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { isStill } from '../shared/kit.ts';
+import { glideHeight } from '../shared/stage-glide.ts';
 import { runeRow } from './cipher-glyphs.ts';
 
 export interface AlchemyEnv {
@@ -47,9 +48,18 @@ export function gaslight(e: AlchemyEnv): ModeRun {
   const swap = (): void => {
     if (alt) return;
     alt = true;
-    if (isStill(e.ctx) || e.ctx.tier === 'lite') return (paint(), sync());
+    const commit = (): void => {
+      glideHeight(e.root, () => (paint(), sync()), e.ctx.tier);
+      e.onLand();
+    };
+    if (isStill(e.ctx) || e.ctx.tier === 'lite') return commit();
     text.dataset.fade = 'out';
-    e.cancels.push(e.ctx.timeout(() => (paint(), delete text.dataset.fade, sync()), 220));
+    e.cancels.push(
+      e.ctx.timeout(() => {
+        delete text.dataset.fade;
+        commit();
+      }, 220),
+    );
   };
   const sync = (): void => {
     ctl.replaceChildren();
@@ -142,6 +152,15 @@ export function cipher(e: AlchemyEnv): ModeRun {
       let k = 0;
       run = new Promise<void>((resolve) => {
         settle = resolve;
+        e.ctx.signal.addEventListener(
+          'abort',
+          () => {
+            const s = settle;
+            settle = null;
+            s?.();
+          },
+          { once: true },
+        );
         e.cancels.push(
           e.ctx.interval(() => {
             k += per;

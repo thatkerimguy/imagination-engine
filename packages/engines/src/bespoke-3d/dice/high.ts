@@ -13,7 +13,7 @@ import {
   type MeshBasicMaterial,
 } from 'three';
 import { acquireStage } from '../../shared/webgl-stage.ts';
-import { scheduleClatter } from '../sfx.ts';
+import { createClatterPlayer } from '../sfx.ts';
 import type { Running } from '../types.ts';
 import { createDieMaterial, disposeDieMaterial, roundedCube } from './dice-mesh.ts';
 import { FACE_VALUES } from './faces.ts';
@@ -123,7 +123,10 @@ export function playDiceHigh(
       const [x, y, z, w] = remapRotation(values[i]!, face);
       return new Quaternion(x, y, z, w);
     });
-    stopSound = o.sound ? scheduleClatter(ctx, rec.impacts, o.material) : () => undefined;
+    const clatter = o.sound ? createClatterPlayer(ctx, o.material) : null;
+    stopSound = clatter ? clatter.stop : () => undefined;
+    let nextImpact = 0;
+    let slammed = false;
     const settleAt = (rec.frameCount - 1) * STEP;
     const q = new Quaternion();
     const q2 = new Quaternion();
@@ -172,6 +175,14 @@ export function playDiceHigh(
       // Clamp the roll so a resumed tab never teleports; the fade runs on (capped) real time.
       t += Math.min(dt, phase === 'fade' ? 0.25 : 1 / 20);
       if (phase === 'roll') {
+        while (nextImpact < rec.impacts.length && rec.impacts[nextImpact]!.time <= t) {
+          const hit = rec.impacts[nextImpact++]!;
+          clatter?.hit(hit.strength);
+          if (!slammed && hit.strength >= 0.65) {
+            slammed = true;
+            ctx.haptics('heavy');
+          }
+        }
         pose(Math.min(t, settleAt));
         if (t >= settleAt) {
           phase = 'hold';

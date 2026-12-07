@@ -23,7 +23,9 @@ letter-spacing:var(--dna-tracking,0);line-height:1.5;overflow-wrap:anywhere;isol
 .kn-e[data-border=double]{border:calc(var(--dna-stroke,1px) * 3) double var(--kn-e-accent)}
 .kn-e[data-border=dashed]{border:var(--dna-stroke,1px) dashed var(--kn-e-accent)}
 .kn-e[data-border=glow]{border:var(--dna-stroke,1px) solid var(--kn-e-accent);
-box-shadow:0 0 0 1px color-mix(in srgb,var(--kn-e-accent) 30%,transparent),0 0 22px -8px var(--kn-e-accent)}
+box-shadow:0 0 0 1px color-mix(in srgb,var(--kn-e-accent) 28%,transparent),0 0 18px -8px var(--kn-e-accent)}
+.kn-e.kn-arch-artifact[data-border=glow]{box-shadow:0 6px 20px rgba(0,0,0,.16)}
+.kn-e[data-border=glow]:is([data-ornament=minimal],[data-ornament=parchment-filigree],[data-ornament=dossier-stamp],[data-ornament=torn-edge],[data-ornament=folio-colophon],[data-ornament=stationery-postmark],[data-ornament=broadsheet-crop],[data-ornament=catalog-punch],[data-ornament=broken-hairline],[data-ornament=heirloom-bookplate],[data-ornament=bookplate-diamond],[data-ornament=illuminated-knot]){box-shadow:none}
 .kn-e button{font:inherit;color:inherit;min-height:44px;min-width:44px;cursor:pointer}
 .kn-e :focus-visible{outline:2px solid var(--dna-accent,currentColor);outline-offset:2px}
 .kn-e button:focus:not(:focus-visible){outline:none}
@@ -83,19 +85,20 @@ export function mountFrame(
     'aria-label': opts.label,
   });
   root.style.setProperty('--kn-e-accent', accentVar(v.accentRole));
-  if (opts.surface !== false) {
+  const syncTile = (): void => {
+    if (opts.surface === false) return;
     const material = v.surface && v.surface !== 'inherit' ? v.surface : ctx.dna.surface.material;
-    // The reading root carries `--dna-tile-<material>` (re-baked on every light/dark switch), so
-    // mounted cards swap tiles live; the context's own tile is the fallback (sheets, tests).
     const tile = material === 'clean' ? 'none' : ctx.surfaceTile(material);
     root.style.setProperty('--kn-e-tile', `var(--dna-tile-${material},${tile})`);
-  }
+  };
+  syncTile();
   if (opts.ornament !== false && ornamentAllowed(arch, grammar)) {
     root.append(ctx.ornamentSvg(grammar));
   }
   const body = el('div', { class: 'kn-e-body' });
   root.append(body);
   ctx.onTierChange((t) => (root.dataset.tier = t));
+  ctx.onDnaChange(() => syncTile());
   host.append(root);
   return { root, body };
 }

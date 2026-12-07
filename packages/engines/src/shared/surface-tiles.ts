@@ -60,17 +60,17 @@ const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
     for (let i = 0; i < 9; i++) {
       const x = rnd() * SIZE;
       const y = rnd() * SIZE;
-      const r = 18 + rnd() * 34;
+      const r = 16 + rnd() * 28;
       // Each wrapped copy gets its own gradient centred on it, so blots wrap seamlessly.
       for (const [dx, dy] of WRAP9) {
         const grad = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-        grad.addColorStop(0, ink(0.07 * k));
+        grad.addColorStop(0, ink(0.025 * k));
         grad.addColorStop(1, ink(0));
         g.fillStyle = grad;
         g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
       }
     }
-    speckle(g, rnd, ink, Math.round(900 * k), [0.03, 0.07]);
+    speckle(g, rnd, ink, Math.round(1100 * k), [0.015, 0.035]);
   },
   'crt-glass': (g, rnd, ink, k) => {
     for (let y = 0; y < SIZE; y += 2) {
@@ -96,26 +96,37 @@ const PAINTERS: Partial<Record<SurfaceMaterial, Painter>> = {
     }
   },
   linen: (g, rnd, ink, k) => {
-    for (let i = 0; i < SIZE; i += 4) {
-      g.fillStyle = ink((0.05 + rnd() * 0.03) * k);
-      g.fillRect(0, i, SIZE, 1);
-      g.fillStyle = ink((0.04 + rnd() * 0.03) * k);
-      g.fillRect(i + 2, 0, 1, SIZE);
+    // Staggered short woven thread dashes rather than a rigid graph-paper grid.
+    for (let y = 0; y < SIZE; y += 4) {
+      for (let x = (y % 8) ? 6 : 0; x < SIZE; x += 16) {
+        const len = 7 + Math.floor(rnd() * 5);
+        g.fillStyle = ink((0.03 + rnd() * 0.025) * k);
+        for (const [dx, dy] of WRAP9) g.fillRect(x + dx, y + dy, len, 1);
+      }
+    }
+    for (let x = 2; x < SIZE; x += 4) {
+      for (let y = (x % 8) ? 4 : 10; y < SIZE; y += 16) {
+        const len = 6 + Math.floor(rnd() * 5);
+        g.fillStyle = ink((0.025 + rnd() * 0.02) * k);
+        for (const [dx, dy] of WRAP9) g.fillRect(x + dx, y + dy, 1, len);
+      }
     }
   },
   newsprint: (g, rnd, ink, k) => {
-    // 8 px pitch divides 128: 16 rows (even), so the half-step stagger also wraps cleanly.
-    for (let row = 0; row < SIZE / 8; row++) {
-      const y = 2 + row * 8;
-      for (let x = row % 2 ? 6 : 2; x < SIZE; x += 8) {
-        g.fillStyle = ink((0.08 + rnd() * 0.1) * k);
+    // 4 px fine micro-stipple pitch divides 128 evenly (32 rows, staggered 2 px) — subtle print grain.
+    for (let row = 0; row < SIZE / 4; row++) {
+      const y = 1 + row * 4;
+      for (let x = row % 2 ? 3 : 1; x < SIZE; x += 4) {
+        g.fillStyle = ink((0.025 + rnd() * 0.035) * k);
         g.beginPath();
-        g.arc(x, y, 0.8 + rnd() * 0.9, 0, Math.PI * 2);
+        g.arc(x, y, 0.45 + rnd() * 0.3, 0, Math.PI * 2);
         g.fill();
       }
     }
   },
 };
+
+const COOL_MATERIALS = new Set<SurfaceMaterial>(['brushed-metal', 'crt-glass']);
 
 /** Paints one material into `g` (custom painter or the 9 shared ones); false when unhandled. */
 export function paintMaterialTile(
@@ -125,7 +136,7 @@ export function paintMaterialTile(
   rnd: () => number,
   k: number,
 ): boolean {
-  const rgb = dark ? '255,255,255' : '40,28,12';
+  const rgb = dark ? '255,255,255' : COOL_MATERIALS.has(material) ? '24,28,34' : '40,28,12';
   const ink: Ink = (a) => `rgba(${rgb},${Math.min(1, a * (dark ? 1 : 0.8)).toFixed(3)})`;
   const paint = PAINTERS[material];
   if (!paint) return drawMaterialTile(g, material, dark, rnd, k);

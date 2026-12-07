@@ -12,6 +12,8 @@ p { margin: 0 0 0.9rem; orphans: 3; widows: 3; }
 p.indent { text-indent: 1.5em; }
 p.center { text-align: center; } p.right { text-align: right; } p.left { text-align: left; }
 p.quote, blockquote { margin-left: 1.5em; padding-left: 1em; border-left: 2px solid #c9c4b8; color: #4a463e; }
+.cue-block { margin: 1.25rem 0; padding: 0.75rem 1rem; border-left: 3px solid #9d9688; background: rgba(128,120,104,0.06); break-inside: avoid; }
+.cue-block > :first-child { margin-top: 0; } .cue-block > :last-child { margin-bottom: 0; }
 p.italic { font-style: italic; }
 p.bullet { padding-left: 1.2em; text-indent: -1.2em; }
 .speaker { font-weight: 600; }

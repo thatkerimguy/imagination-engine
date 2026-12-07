@@ -23,26 +23,39 @@ export function createWipe(cover: HTMLElement, mech: Mech, base: () => string): 
 
   const paint = (c: CanvasRenderingContext2D): void => {
     c.globalCompositeOperation = 'source-over';
-    c.fillStyle = base();
-    c.globalAlpha = mech === 'fog-wipe' ? 0.9 : 1;
-    c.fillRect(0, 0, W, H);
-    c.globalAlpha = 1;
     if (mech === 'fog-wipe') {
-      for (let i = 0; i < 70; i++) {
-        const r = 1.2 + rnd() * 4.2;
+      const grad = c.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, 'rgba(182,196,210,.92)');
+      grad.addColorStop(0.5, 'rgba(216,226,235,.88)');
+      grad.addColorStop(1, 'rgba(168,184,200,.92)');
+      c.fillStyle = base();
+      c.globalAlpha = 0.72;
+      c.fillRect(0, 0, W, H);
+      c.globalAlpha = 0.62;
+      c.fillStyle = grad;
+      c.fillRect(0, 0, W, H);
+      c.globalAlpha = 1;
+      for (let i = 0; i < 72; i++) {
+        const r = 1.4 + rnd() * 4.2;
         const x = rnd() * W;
         const y = rnd() * H;
-        c.fillStyle = `rgba(255,255,255,${(0.08 + rnd() * 0.16).toFixed(2)})`;
+        c.fillStyle = `rgba(34,48,64,${(0.1 + rnd() * 0.12).toFixed(2)})`;
         c.beginPath();
-        c.arc(x, y, r, 0, Math.PI * 2);
+        c.arc(x + 0.6, y + 0.8, r, 0, Math.PI * 2);
         c.fill();
-        c.fillStyle = 'rgba(255,255,255,.35)';
+        c.fillStyle = `rgba(255,255,255,${(0.24 + rnd() * 0.24).toFixed(2)})`;
+        c.beginPath();
+        c.arc(x, y, r * 0.9, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = 'rgba(255,255,255,.55)';
         c.beginPath();
         c.arc(x - r * 0.3, y - r * 0.3, r * 0.28, 0, Math.PI * 2);
         c.fill();
       }
     } else {
-      c.strokeStyle = 'rgba(255,255,255,.14)';
+      c.fillStyle = base();
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(255,255,255,.16)';
       c.lineWidth = 1;
       for (let x = -H; x < W; x += 7) {
         c.beginPath();
@@ -51,7 +64,7 @@ export function createWipe(cover: HTMLElement, mech: Mech, base: () => string): 
         c.stroke();
       }
       for (let i = 0; i < 90; i++) {
-        c.fillStyle = `rgba(255,255,255,${(0.05 + rnd() * 0.18).toFixed(2)})`;
+        c.fillStyle = `rgba(255,255,255,${(0.06 + rnd() * 0.18).toFixed(2)})`;
         c.fillRect(rnd() * W, rnd() * H, 2, 2);
       }
     }
@@ -61,10 +74,12 @@ export function createWipe(cover: HTMLElement, mech: Mech, base: () => string): 
     ensure() {
       if (canvas) return true;
       const el = document.createElement('canvas');
-      el.width = W;
-      el.height = H;
+      const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
+      el.width = W * dpr;
+      el.height = H * dpr;
       const c = typeof el.getContext === 'function' ? el.getContext('2d') : null;
       if (!c) return false;
+      c.scale(dpr, dpr);
       paint(c);
       canvas = el;
       g = c;
@@ -74,8 +89,8 @@ export function createWipe(cover: HTMLElement, mech: Mech, base: () => string): 
     },
     erase(x, y, begin) {
       if (!g || !canvas) return;
-      const sx = canvas.width / (cover.clientWidth || W);
-      const sy = canvas.height / (cover.clientHeight || H);
+      const sx = W / (cover.clientWidth || W);
+      const sy = H / (cover.clientHeight || H);
       const p: [number, number] = [x * sx, y * sy];
       if (begin) last = p;
       g.globalCompositeOperation = 'destination-out';

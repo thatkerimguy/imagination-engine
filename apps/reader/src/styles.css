@@ -38,9 +38,11 @@
    Visual DNA (set on :root by dna-apply.ts); any manual Aa choice drops these rules entirely. */
 :root[data-theme='dark'][data-theme-pref='book'] {
   --bg: var(--dna-page-bg, #16171a);
+  --accent: var(--dna-page-accent, #c98a3d);
 }
 :root[data-theme='warm'][data-theme-pref='book'] {
   --bg: var(--dna-page-bg, #f4eee3);
+  --accent: var(--dna-page-accent, #c98a3d);
 }
 :root[data-font-pref='book'] {
   --font-prose: var(
@@ -247,6 +249,9 @@ html[data-compact] .kn-chapter {
   text-align: center;
   padding: 3rem 0 2rem;
 }
+.kn-chapter .kn-hero h1 {
+  font-size: calc(2.15rem * var(--font-scale));
+}
 .kn-block {
   margin: 0 0 1.25em;
 }
@@ -322,6 +327,7 @@ html[data-compact] .kn-chapter {
 }
 .kn-module {
   font-family: var(--font-ui);
+  font-size: 0.94rem;
 }
 .kn-module:empty {
   margin: 0;
@@ -455,6 +461,8 @@ html[data-compact] .kn-chapter {
 }
 .kn-sheet-panel {
   width: min(32rem, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
   background: var(--surface);
   border-radius: 14px 14px 0 0;
   border: 1px solid var(--line);

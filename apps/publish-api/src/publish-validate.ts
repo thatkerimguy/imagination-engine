@@ -44,6 +44,20 @@ function fail(what: string, errors: string[]): never {
   throw new PublishError(400, `Invalid ${what}: ${errors.slice(0, 5).join('; ')}`);
 }
 
+function hasValidMagic(mime: CoverMime, b: Uint8Array): boolean {
+  if (mime === 'image/png') {
+    return b.length >= 4 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+  }
+  if (mime === 'image/jpeg') {
+    return b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  }
+  return (
+    b.length >= 12 &&
+    b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+    b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
+  );
+}
+
 function decodeCover(raw: unknown): ValidBook['cover'] {
   if (raw === undefined || raw === null) return null;
   if (!isRecord(raw)) throw new PublishError(400, 'cover must be an object');
@@ -64,6 +78,9 @@ function decodeCover(raw: unknown): ValidBook['cover'] {
   if (binary.length > MAX_COVER_BYTES) throw new PublishError(413, 'Cover image is too large');
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  if (!hasValidMagic(okMime, bytes)) {
+    throw new PublishError(400, 'cover bytes do not match declared cover.mime');
+  }
   return { mime: okMime, bytes };
 }
 

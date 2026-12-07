@@ -18,6 +18,8 @@ export interface Env {
   MODERATION_TOKEN?: string;
   /** Secret, optional. Discord/Slack-compatible webhook alerted on each new report. */
   MODERATION_WEBHOOK_URL?: string;
+  /** Secret, optional. HMAC key for reporter IP hashing. */
+  IP_HASH_SECRET?: string;
   PUBLIC_READER_URL?: string;
   ANDROID_PACKAGE?: string;
   ANDROID_SHA256_CERT_FINGERPRINTS?: string;
@@ -43,6 +45,7 @@ export default {
         ...(env.MODERATION_WEBHOOK_URL?.trim()
           ? { moderationWebhookUrl: env.MODERATION_WEBHOOK_URL.trim() }
           : {}),
+        ...(env.IP_HASH_SECRET ? { ipHashSecret: env.IP_HASH_SECRET } : {}),
         ...(env.PUBLIC_READER_URL ? { readerUrl: env.PUBLIC_READER_URL } : {}),
         ...(env.ANDROID_PACKAGE ? { androidPackage: env.ANDROID_PACKAGE } : {}),
         ...(env.ANDROID_SHA256_CERT_FINGERPRINTS

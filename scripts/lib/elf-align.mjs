@@ -85,6 +85,15 @@ export function checkElfAlignment(bytes, minAlign = PAGE_16K) {
   if (info.elfClass === 32) return { status: 'skip', ...base, reason: '32-bit ABI' };
   if (!aligns.length) return { status: 'fail', ...base, reason: 'no PT_LOAD segments' };
   if (min < minAlign) return { status: 'fail', ...base, reason: `p_align 0x${min.toString(16)}` };
+  for (const l of info.loads) {
+    if (l.offset % minAlign !== l.vaddr % minAlign) {
+      return {
+        status: 'fail',
+        ...base,
+        reason: `p_offset/p_vaddr incongruent mod 0x${minAlign.toString(16)}`,
+      };
+    }
+  }
   return { status: 'pass', ...base };
 }
 

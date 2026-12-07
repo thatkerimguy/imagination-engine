@@ -4,11 +4,13 @@ import type { HandlerConfig } from './config.ts';
 import { fail, isRecord, json, readCappedJson } from './http.ts';
 import { unpublishNovel } from './publish.ts';
 import { isSlugId } from './protocol.ts';
+import { checkRateLimit, clientKey } from './rate-limit.ts';
 import { tombstoneKey } from './takedown.ts';
 
 const PENDING = 'reports/pending/';
 const RESOLVED = 'reports/resolved/';
 const JSON_TYPE = 'application/json; charset=utf-8';
+const REPORT_ID_RE = /^[A-Za-z0-9-]{1,64}$/;
 
 function authorize(request: Request, token: string | undefined): Response | null {
   if (!token) return fail('Moderation is not configured', 503);
@@ -19,9 +21,16 @@ function authorize(request: Request, token: string | undefined): Response | null
   return null;
 }
 
-async function listReports(config: HandlerConfig): Promise<Response> {
+async function listReports(request: Request, config: HandlerConfig): Promise<Response> {
+  const url = new URL(request.url);
+  const rawLimit = Number(url.searchParams.get('limit') ?? '50');
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(100, Math.floor(rawLimit))) : 50;
+  const cursor = url.searchParams.get('cursor') ?? '';
+  const allKeys = await config.store.list(PENDING);
+  const filtered = cursor ? allKeys.filter((k) => k > cursor) : allKeys;
+  const slice = filtered.slice(0, limit);
   const reports: unknown[] = [];
-  for (const key of await config.store.list(PENDING)) {
+  for (const key of slice) {
     const obj = await config.store.get(key);
     if (!obj) continue;
     try {
@@ -30,16 +39,18 @@ async function listReports(config: HandlerConfig): Promise<Response> {
       // skip unreadable records
     }
   }
-  return json({ ok: true, reports });
+  const nextCursor = filtered.length > limit ? slice[slice.length - 1] : undefined;
+  return json({ ok: true, reports, ...(nextCursor ? { nextCursor } : {}) });
 }
 
-async function resolveReport(config: HandlerConfig, reportId: string): Promise<void> {
+async function resolveReport(config: HandlerConfig, reportId: string): Promise<boolean> {
   const key = (await config.store.list(PENDING)).find((k) => k.endsWith(`-${reportId}.json`));
-  if (!key) return;
+  if (!key) return false;
   const obj = await config.store.get(key);
-  if (!obj) return;
+  if (!obj) return false;
   await config.store.put(RESOLVED + key.slice(PENDING.length), obj.body, JSON_TYPE);
   await config.store.delete(key);
+  return true;
 }
 
 async function takedown(request: Request, config: HandlerConfig): Promise<Response> {
@@ -80,11 +91,22 @@ export async function routeModeration(
   config: HandlerConfig,
 ): Promise<Response | null> {
   if (!pathname.startsWith('/api/moderation/')) return null;
+  if (!(await checkRateLimit(config.limiter, 'publish', clientKey(request)))) {
+    return fail('Too many requests', 429, { 'Retry-After': '60' });
+  }
   const method = request.method.toUpperCase();
   const denied = authorize(request, config.moderationToken);
   if (denied) return denied;
   if (pathname === '/api/moderation/reports') {
-    return method === 'GET' ? listReports(config) : fail('Method not allowed', 405);
+    return method === 'GET' ? listReports(request, config) : fail('Method not allowed', 405);
+  }
+  const dismiss = /^\/api\/moderation\/reports\/([^/]+)$/.exec(pathname);
+  if (dismiss) {
+    if (method !== 'DELETE') return fail('Method not allowed', 405);
+    const reportId = dismiss[1] ?? '';
+    if (!REPORT_ID_RE.test(reportId)) return fail('Invalid reportId', 400);
+    const removed = await resolveReport(config, reportId);
+    return removed ? json({ ok: true, reportId }) : fail('Report not found', 404);
   }
   if (pathname === '/api/moderation/takedown') {
     return method === 'POST' ? takedown(request, config) : fail('Method not allowed', 405);

@@ -11,6 +11,7 @@
 // Exit 1 on any failed `.so`, failed zipalign or missing reader assets; warnings never fail the run.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { checkElfAlignment, hex, PAGE_16K } from './lib/elf-align.mjs';
 import { checkReaderAssets, listDistChunks } from './lib/reader-assets.mjs';
@@ -27,17 +28,23 @@ const SO_PATH = /(?:^|\/)lib\/([^/]+)\/([^/]+\.so)$/;
 function findZipalign() {
   const probe = spawnSync('zipalign', [], { encoding: 'utf8' });
   if (!probe.error) return 'zipalign';
-  const sdk =
-    process.env.ANDROID_HOME ||
-    process.env.ANDROID_SDK_ROOT ||
-    (process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'Android', 'Sdk') : '');
-  const tools = sdk ? join(sdk, 'build-tools') : '';
-  if (!tools || !existsSync(tools)) return null;
-  const versions = readdirSync(tools).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
-  for (const v of versions) {
-    for (const exe of ['zipalign.exe', 'zipalign']) {
-      const candidate = join(tools, v, exe);
-      if (existsSync(candidate)) return candidate;
+  const home = homedir();
+  const candidates = [
+    process.env.ANDROID_HOME,
+    process.env.ANDROID_SDK_ROOT,
+    process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'Android', 'Sdk') : '',
+    join(home, 'Android', 'Sdk'),
+    join(home, 'Library', 'Android', 'sdk'),
+  ].filter(Boolean);
+  for (const sdk of candidates) {
+    const tools = join(sdk, 'build-tools');
+    if (!existsSync(tools)) continue;
+    const versions = readdirSync(tools).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+    for (const v of versions) {
+      for (const exe of ['zipalign.exe', 'zipalign']) {
+        const candidate = join(tools, v, exe);
+        if (existsSync(candidate)) return candidate;
+      }
     }
   }
   return null;
@@ -70,6 +77,10 @@ export function verifyArtifact(file) {
   }
   const names = new Set(entries.map((e) => e.name));
   const symbols = entries.some((e) => e.name.startsWith(DEBUG_SYMBOLS));
+  const manifestPath = isAab ? 'base/manifest/AndroidManifest.xml' : 'AndroidManifest.xml';
+  const secretFiles = entries
+    .map((e) => e.name)
+    .filter((n) => /\.(knkey|jks|keystore|pem|key)$/i.test(n));
   return {
     file,
     isAab,
@@ -77,6 +88,8 @@ export function verifyArtifact(file) {
     rows,
     zipalign: runZipalign(file, isAab),
     reader: checkReaderAssets(entries, isAab, DIST_CHUNKS),
+    manifestOk: names.has(manifestPath),
+    secretFiles,
     proguardMap: isAab ? names.has(PROGUARD_MAP) : null,
     debugSymbols: isAab ? symbols : null,
   };
@@ -106,7 +119,17 @@ function report(r) {
     );
   }
   console.log(`Offline reader assets: ${r.reader.ok ? 'PASS' : 'FAIL'} (${r.reader.detail})`);
-  return count('fail') === 0 && r.zipalign.status !== 'fail' && r.reader.ok;
+  console.log(`Manifest present: ${r.manifestOk ? 'PASS' : 'FAIL'}`);
+  if (r.secretFiles.length > 0) {
+    console.log(`Secret/key files: FAIL (${r.secretFiles.join(', ')})`);
+  }
+  return (
+    count('fail') === 0 &&
+    r.zipalign.status !== 'fail' &&
+    r.reader.ok &&
+    r.manifestOk &&
+    r.secretFiles.length === 0
+  );
 }
 
 const isMain = process.argv[1] && basename(process.argv[1]) === 'verify-android-artifact.mjs';

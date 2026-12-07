@@ -71,7 +71,11 @@ export async function shareResponse(
 
   const title = typeof novel.title === 'string' && novel.title ? novel.title : 'Untitled';
   const subtitle = typeof novel.subtitle === 'string' ? novel.subtitle.trim() : '';
-  const minutes = await estimateMinutes(config.store, slug, novel);
+  const cached = novel.estimatedMinutes;
+  const minutes =
+    typeof cached === 'number' && Number.isFinite(cached) && cached >= 1
+      ? Math.round(cached)
+      : await estimateMinutes(config.store, slug, novel);
   const description = `${subtitle ? `${subtitle} · ` : ''}~${minutes} min read · Interactive Chapter`;
   const origin = new URL(request.url).origin;
   const image = `${origin}/og/${slug}.png`;

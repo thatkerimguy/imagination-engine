@@ -15,24 +15,40 @@ const decoder = new TextDecoder();
 const putJson = (store: ObjectStore, key: string, value: unknown): Promise<void> =>
   store.put(key, encoder.encode(JSON.stringify(value)), JSON_TYPE);
 
-async function readIndex(store: ObjectStore): Promise<string[]> {
+async function readIndex(store: ObjectStore): Promise<{ ids: string[]; etag: string | null }> {
   const obj = await store.get(INDEX_KEY);
-  if (!obj) return [];
+  if (!obj) return { ids: [], etag: null };
+  const etag = obj.etag ?? null;
   try {
     const parsed: unknown = JSON.parse(decoder.decode(obj.body));
-    if (typeof parsed !== 'object' || parsed === null) return [];
+    if (typeof parsed !== 'object' || parsed === null) return { ids: [], etag };
     const list = (parsed as { novels?: unknown }).novels;
-    return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
+    const ids = Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
+    return { ids, etag };
   } catch {
-    return [];
+    return { ids: [], etag };
   }
 }
 
 async function setListed(store: ObjectStore, novelId: string, listed: boolean): Promise<void> {
-  const ids = await readIndex(store);
-  const has = ids.includes(novelId);
-  if (has === listed) return;
-  const next = listed ? [...ids, novelId] : ids.filter((id) => id !== novelId);
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const { ids, etag } = await readIndex(store);
+    const has = ids.includes(novelId);
+    if (has === listed) return;
+    const next = listed ? [...ids, novelId] : ids.filter((id) => id !== novelId);
+    const body = encoder.encode(JSON.stringify({ novels: next }));
+    if (!store.putIfMatch) {
+      await store.put(INDEX_KEY, body, JSON_TYPE);
+      return;
+    }
+    if (await store.putIfMatch(INDEX_KEY, body, JSON_TYPE, etag)) return;
+  }
+  const { ids } = await readIndex(store);
+  const next = listed
+    ? ids.includes(novelId)
+      ? ids
+      : [...ids, novelId]
+    : ids.filter((id) => id !== novelId);
   await putJson(store, INDEX_KEY, { novels: next });
 }
 
@@ -63,6 +79,7 @@ export async function publishNovel(
   const publishedSeasonIds = new Set<string>();
   const unlistedSeasonIds = new Set<string>();
   const writes: Array<() => Promise<void>> = [];
+  let publishedWords = 0;
   for (const { season, chapters } of book.seasons) {
     const listed: string[] = [];
     let kept = 0;
@@ -79,6 +96,9 @@ export async function publishNovel(
         published++;
         listed.push(chapter.id);
         publishedSeasonIds.add(season.id);
+        for (const blk of chapter.blocks) {
+          if (blk.kind === 'prose') publishedWords += blk.text.split(/\s+/).filter(Boolean).length;
+        }
       } else {
         unlisted++;
         unlistedSeasonIds.add(season.id);
@@ -100,6 +120,7 @@ export async function publishNovel(
   const novelDoc: Record<string, unknown> = {
     ...book.novel,
     seasons: book.novel.seasons.filter((id) => visible.has(id)),
+    estimatedMinutes: Math.max(1, Math.round(publishedWords / 220)),
   };
   if (book.cover) {
     const name = `cover.${coverExtension(book.cover.mime)}`;

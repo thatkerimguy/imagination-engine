@@ -32,6 +32,7 @@ export async function handleRequest(
   } catch (err) {
     if (err instanceof PublishError)
       return finish(json({ ok: false, error: err.message }, err.status));
+    console.error('[publish-api] unhandled error', err);
     return finish(json({ ok: false, error: 'Internal error' }, 500));
   }
 }
@@ -71,6 +72,7 @@ async function route(
   }
   if (pathname === '/api/verify') {
     if (method !== 'GET') return fail('Method not allowed', 405);
+    if (!(await checkRateLimit(config.limiter, 'publish', clientKey(request)))) return tooMany();
     return authorize(request, config.token) ?? json({ ok: true, authed: true });
   }
 
@@ -126,6 +128,7 @@ async function readPublic(
   const maxAge = config.jsonMaxAge ?? 60;
   const headers = new Headers({
     'content-type': obj.contentType,
+    'X-Content-Type-Options': 'nosniff',
     'Cache-Control': `public, max-age=${maxAge}, stale-while-revalidate=300`,
   });
   if (obj.etag) headers.set('ETag', obj.etag);

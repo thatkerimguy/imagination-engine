@@ -12,6 +12,7 @@ const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins')
 const DB = 'SQLite/kinetic-writer.db';
 /** [domain, path] pairs excluded everywhere. */
 const EXCLUDES = [
+  ['file', '.'],
   ['file', 'SQLite'],
   ['file', DB],
   ['file', `${DB}-wal`],

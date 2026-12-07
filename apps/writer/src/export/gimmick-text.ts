@@ -45,7 +45,12 @@ export function renderCue(
   inline?: InlineBlueprints,
 ): { blueprint: GimmickBlueprint; text: string } | null {
   const bp = cueBlueprint(block, inline);
-  return bp ? { blueprint: bp, text: renderBlueprintExport(bp, cueProps(bp, block), format) } : null;
+  if (!bp) return null;
+  let text = renderBlueprintExport(bp, cueProps(bp, block), format);
+  if (bp.engine === 'text-alchemy') {
+    text = text.replace(/\[\[(.+?)\]\]/g, '[$1]');
+  }
+  return { blueprint: bp, text };
 }
 
 /** The lines a cue contributes under `mode`. */

@@ -4,7 +4,6 @@
 // (mounted cards swap tiles without remounting). Its own small lazy chunk, loaded as soon as a
 // chapter opens (prose-only chapters included), independent of the engine host.
 import {
-  SURFACE_MATERIALS,
   parseVisualDna,
   resolveVisualDna,
   type BookVisualDna,
@@ -16,7 +15,7 @@ import { surfaceTile } from '@kn/engines/shared';
 import { dispatchDnaChange } from './runtime/dna-bus.ts';
 
 /** Root-level tokens Soft Page Harmony reads (only while Aa is on "Book"). */
-export const PAGE_TOKENS = ['--dna-page-bg', '--dna-page-font'] as const;
+export const PAGE_TOKENS = ['--dna-page-bg', '--dna-page-font', '--dna-page-accent'] as const;
 
 /** Books without DNA (and new writer books) read as Editorial Minimal. */
 export const DEFAULT_DNA: DnaArchetypeId = 'editorial-minimal';
@@ -57,7 +56,7 @@ function atmosphere(r: ResolvedVisualDna): string {
     case 'scanline-mist':
       return `linear-gradient(180deg,color-mix(in srgb,var(--dna-accent) ${pct(0.22)},transparent),transparent 45%)`;
     case 'warm-glow':
-      return `radial-gradient(circle at 18% 0%,color-mix(in srgb,var(--dna-warn) ${pct(0.3)},transparent),transparent 62%)`;
+      return `radial-gradient(circle at 18% 0%,color-mix(in srgb,var(--dna-warn) ${pct(0.12)},transparent),transparent 62%)`;
     case 'ink-edge':
       return `radial-gradient(ellipse at center,transparent 60%,color-mix(in srgb,var(--dna-ink) ${pct(0.22)},transparent))`;
   }
@@ -84,10 +83,15 @@ export function applyDnaTokens(
   const r = resolveCached(dna, theme);
   for (const [k, v] of Object.entries(r.tokens)) el.style.setProperty(k, v);
   el.style.setProperty('--kn-e-atmos', atmosphere(r));
-  // Tiles are cached per (material, theme, grain step): a theme flip re-points every var.
-  const grain = r.surface.grainIntensity;
-  for (const m of SURFACE_MATERIALS) {
-    if (m !== 'clean') el.style.setProperty(`--dna-tile-${m}`, surfaceTile(m, theme, grain));
+  // Bake only the DNA's active surface material eagerly; blueprint overrides lazy-bake in kit.ts.
+  const prevMat = el.dataset.dnaTileMat;
+  const mat = r.surface.material;
+  if (prevMat && prevMat !== mat) el.style.removeProperty(`--dna-tile-${prevMat}`);
+  if (mat !== 'clean') {
+    el.style.setProperty(`--dna-tile-${mat}`, surfaceTile(mat, theme, r.surface.grainIntensity));
+    el.dataset.dnaTileMat = mat;
+  } else {
+    delete el.dataset.dnaTileMat;
   }
   el.dataset.dnaTheme = theme;
   el.dataset.dnaOrnament = r.ornament.grammar;
@@ -111,7 +115,9 @@ export function attachDna(root: HTMLElement, dna: BookVisualDna): ResolvedVisual
   const apply = (): ResolvedVisualDna => {
     const r = applyDnaTokens(root, dna, dnaThemeOf());
     const page = document.documentElement.style;
-    for (const k of PAGE_TOKENS) page.setProperty(k, r.tokens[k] ?? '');
+    page.setProperty('--dna-page-bg', r.tokens['--dna-page-bg'] ?? '');
+    page.setProperty('--dna-page-font', r.tokens['--dna-page-font'] ?? '');
+    page.setProperty('--dna-page-accent', r.tokens['--dna-accent'] ?? '');
     dispatchDnaChange(root, r);
     return r;
   };
@@ -127,6 +133,15 @@ export function attachDna(root: HTMLElement, dna: BookVisualDna): ResolvedVisual
   obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   watched.set(root, { dna, stop });
   return resolved;
+}
+
+/** Detaches the theme MutationObserver and clears root/page DNA attributes on unmount. */
+export function detachDna(root: HTMLElement): void {
+  watched.get(root)?.stop();
+  delete root.dataset.dnaTheme;
+  delete root.dataset.dnaOrnament;
+  delete root.dataset.dnaTileMat;
+  clearPageDna();
 }
 
 /** Drops the page tokens (shelf / TOC views read as the plain reader theme). */

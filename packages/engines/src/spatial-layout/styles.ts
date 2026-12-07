@@ -11,8 +11,9 @@ export const CSS = `
 .kn-e-spatial-layout--split-timeline .kn-e-spatial-layout__grid{gap:14px}
 .kn-e-spatial-layout--falling-lines .kn-e-spatial-layout__cell{font-family:var(--dna-font-display,inherit)}
 .kn-e-spatial-layout--staggered-echo .kn-e-spatial-layout__cell:nth-child(even){opacity:.8}
-[data-tier=high] .kn-e-spatial-layout__cell{animation:kn-sl-in calc(var(--dna-dur,240ms) * 1.5) var(--dna-ease,ease-out) both;animation-delay:var(--d,0ms)}
-[data-tier=lite] .kn-e-spatial-layout__cell{animation:kn-sl-fade var(--dna-dur,240ms) linear both}
+.kn-e-spatial-layout[data-state=idle]:not([data-tier=reduced]) .kn-e-spatial-layout__cell{opacity:0}
+.kn-e-spatial-layout[data-tier=high][data-state=playing] .kn-e-spatial-layout__cell{animation:kn-sl-in calc(var(--dna-dur,240ms) * 1.5) var(--dna-ease,ease-out) both;animation-delay:var(--d,0ms)}
+.kn-e-spatial-layout[data-tier=lite][data-state=playing] .kn-e-spatial-layout__cell{animation:kn-sl-fade var(--dna-dur,240ms) linear both}
 [data-paused] .kn-e-spatial-layout__cell{animation-play-state:paused}
 @keyframes kn-sl-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes kn-sl-fade{from{opacity:0}to{opacity:1}}

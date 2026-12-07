@@ -44,7 +44,15 @@ export const frameHudEngine: GimmickEngine = {
     const footer = el('p', { class: c('ftr') }, propText(props, 'footer'));
     if (classical) footer.append(waxSeal());
     const makeLine = (text: string, i: number): HTMLElement => {
-      const li = el('li', { class: c('line') }, text);
+      const m = layout === 'system' ? /^([^:]{1,26}:)(\s+)(.+)$/.exec(text) : null;
+      const li = m
+        ? el(
+            'li',
+            { class: `${c('line')} ${c('kv')}` },
+            el('span', { class: c('k') }, `${m[1]!}${m[2]!}`),
+            el('span', { class: c('v') }, m[3]!),
+          )
+        : el('li', { class: c('line') }, text);
       li.style.setProperty('--d', `${stagger(ctx, i, STEP_MS)}ms`);
       return li;
     };
@@ -53,7 +61,7 @@ export const frameHudEngine: GimmickEngine = {
     const firstView = views[0];
     const shown = firstView ? firstView.lines : lines;
     const ul = el('ul', { class: c('lines') }, ...shown.map(makeLine));
-    const tabs = views.length ? buildTabs(views, ctx, root, ul, badgeEl, makeLine) : null;
+    const tabs = views.length ? buildTabs(views, ctx, root, ul, badgeEl, badge, makeLine) : null;
     body.append(
       el(
         'div',
@@ -75,7 +83,7 @@ export const frameHudEngine: GimmickEngine = {
       el('div', { class: c('sweep'), 'aria-hidden': 'true' }, el('div', { class: c('sheen') })),
     );
     const duration = (): number =>
-      ctx.tier === 'lite' ? 250 : stagger(ctx, lines.length, STEP_MS) + 800;
+      ctx.tier === 'lite' ? 250 : stagger(ctx, shown.length, STEP_MS) + 800;
     return createBeat(ctx, root, duration, () => cue(ctx, blueprint, props));
   },
 };

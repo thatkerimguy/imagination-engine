@@ -56,7 +56,9 @@ export const chatThreadEngine: GimmickEngine = {
       side: String(m.side ?? 'left'),
       time: String(m.time ?? ''),
     }));
-    const items = messages.map((m) => {
+    const items = messages.map((m, idx) => {
+      const prev = idx > 0 ? messages[idx - 1] : null;
+      const sameSender = !!prev && prev.side === m.side && prev.sender === m.sender;
       const meta = el(
         'div',
         { class: c('meta') },
@@ -66,11 +68,16 @@ export const chatThreadEngine: GimmickEngine = {
       const text = el('span', { class: c('text') }, m.text);
       const li = el(
         'li',
-        { class: c('line'), 'data-side': m.side, 'data-pending': '' },
+        {
+          class: c('line'),
+          'data-side': m.side,
+          'data-pending': '',
+          'data-cont': sameSender ? 'true' : undefined,
+        },
         meta,
         text,
       );
-      return { li, text, full: m.text };
+      return { li, text, full: m.text, side: m.side };
     });
     const list = el('ul', { class: c('lines'), role: 'log', 'aria-label': channel || undefined });
     list.append(...items.map((i) => i.li));
@@ -111,9 +118,16 @@ export const chatThreadEngine: GimmickEngine = {
       const { patch, gain, pitchShift } = blueprint.sound;
       ctx.audio.stinger(patch, { gain, pitchShift });
     };
-    const reveal = (i: number): number => {
+    const reveal = (i: number, oldTyping: HTMLElement | null): number => {
       const it = items[i]!;
-      glideHeight(root, () => it.li.removeAttribute('data-pending'), ctx.tier);
+      glideHeight(
+        root,
+        () => {
+          oldTyping?.remove();
+          it.li.removeAttribute('data-pending');
+        },
+        ctx.tier,
+      );
       chime();
       if ((layout !== 'cyber-link' && layout !== 'intercom') || ctx.tier !== 'high') return 0;
       const chars = [...it.full];
@@ -162,29 +176,25 @@ export const chatThreadEngine: GimmickEngine = {
       });
       return totalMs;
     };
+    let currentIdx = -1;
     const step = (i: number): void => {
-      if (typing) {
-        const old = typing;
-        typing = null;
-        glideHeight(root, () => old.remove(), ctx.tier);
-      }
-      const land = reveal(i);
+      currentIdx = i;
+      const old = typing;
+      typing = null;
+      const land = reveal(i, old);
       if (i + 1 >= items.length) {
         if (land) cancels.push(ctx.timeout(finish, land));
         else finish();
         return;
       }
-      const dots = layout === 'sms' && ctx.tier === 'high' ? Math.min(700, gap * 0.6) : 0;
+      const dots =
+        layout === 'sms' && ctx.tier === 'high' && (items[i + 1]?.side ?? 'left') === 'left'
+          ? Math.min(700, gap * 0.6)
+          : 0;
       if (dots) {
         cancels.push(
           ctx.timeout(() => {
-            typing = el(
-              'li',
-              { class: c('typing'), 'aria-hidden': 'true' },
-              el('i'),
-              el('i'),
-              el('i'),
-            );
+            typing = el('li', { class: c('typing'), 'aria-hidden': 'true' }, el('i'), el('i'), el('i'));
             glideHeight(root, () => typing && list.append(typing), ctx.tier);
           }, gap - dots),
         );
@@ -192,8 +202,18 @@ export const chatThreadEngine: GimmickEngine = {
       cancels.push(ctx.timeout(() => step(i + 1), gap));
     };
 
+    root.addEventListener('click', (e) => {
+      if (root.dataset.state !== 'playing') return;
+      if (e.target instanceof Element && e.target.closest('button, a')) return;
+      clear();
+      if (currentIdx + 1 < items.length) step(currentIdx + 1);
+      else finish();
+    }, { signal: ctx.signal });
+
     if (isStill(ctx)) finish();
     ctx.onTierChange(() => isStill(ctx) && finish());
+    ctx.onPause(() => (root.dataset.paused = 'true'));
+    ctx.onResume(() => delete root.dataset.paused);
     return {
       trigger() {
         if (isStill(ctx) || root.dataset.state === 'done' || items.length === 0) {

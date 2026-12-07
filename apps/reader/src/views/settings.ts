@@ -40,8 +40,12 @@ function chips<T extends string>(
           type: 'button',
           role: 'radio',
           class: 'kn-chip',
+          'data-focus-key': `${label}:${v}`,
           'aria-checked': String(v === value),
-          onClick: () => pick(v),
+          disabled: overridden,
+          onClick: () => {
+            if (!overridden) pick(v);
+          },
         },
         text,
       ),
@@ -72,6 +76,8 @@ export function openSettings(audio: AudioBus): void {
   };
   addEventListener('keydown', onKey);
   const render = (p: Prefs): void => {
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusKey = active && sheet.contains(active) ? active.dataset.focusKey : undefined;
     const idx = FONT_SCALES.indexOf(p.fontScale as (typeof FONT_SCALES)[number]);
     const size = (d: number) => (): void => {
       const next =
@@ -92,6 +98,7 @@ export function openSettings(audio: AudioBus): void {
               role: 'switch',
               class: 'kn-chip kn-calm',
               'data-testid': 'calm-mode',
+              'data-focus-key': 'calm-mode',
               id: 'calm-mode',
               'aria-checked': String(p.calmMode),
               'aria-describedby': 'calm-mode-note',
@@ -110,13 +117,25 @@ export function openSettings(audio: AudioBus): void {
             { class: 'kn-chips' },
             h(
               'button',
-              { type: 'button', class: 'kn-chip', 'aria-label': 'Smaller text', onClick: size(-1) },
+              {
+                type: 'button',
+                class: 'kn-chip',
+                'data-focus-key': 'size-dec',
+                'aria-label': 'Smaller text',
+                onClick: size(-1),
+              },
               'A−',
             ),
             h('span', { class: 'kn-size' }, `${Math.round(p.fontScale * 100)}%`),
             h(
               'button',
-              { type: 'button', class: 'kn-chip', 'aria-label': 'Larger text', onClick: size(1) },
+              {
+                type: 'button',
+                class: 'kn-chip',
+                'data-focus-key': 'size-inc',
+                'aria-label': 'Larger text',
+                onClick: size(1),
+              },
               'A+',
             ),
           ),
@@ -179,14 +198,22 @@ export function openSettings(audio: AudioBus): void {
         h('button', { type: 'button', class: 'kn-sheet-close', onClick: close }, 'Done'),
       ),
     );
+    if (focusKey) {
+      const esc = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(focusKey) : focusKey;
+      sheet.querySelector<HTMLElement>(`[data-focus-key="${esc}"]`)?.focus();
+    }
   };
   const update = (patch: Partial<Prefs>): void => {
     setPrefs(patch);
     const p = getPrefs();
     audio.setSound(soundAllowed(p));
     // v2 engines follow tier and Calm Mode live; no chapter reload.
-    if ('tier' in patch || 'calmMode' in patch)
-      dispatchTierChange(resolveTier(p.tier, deviceHints(p.calmMode)), p.calmMode);
+    if ('tier' in patch || 'calmMode' in patch) {
+      const resolved = resolveTier(p.tier, deviceHints(p.calmMode));
+      document.documentElement.dataset.tierPref = p.tier;
+      document.documentElement.dataset.tier = resolved;
+      dispatchTierChange(resolved, p.calmMode);
+    }
     render(getPrefs());
   };
   sheet.addEventListener('click', (e) => e.target === sheet && close());

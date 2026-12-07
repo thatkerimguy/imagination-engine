@@ -42,7 +42,11 @@ export const tactileRevealEngine: GimmickEngine = {
     const rid = `kn-tr-${++uid}`;
     const wipe = mech === 'scratch-off' || mech === 'fog-wipe';
     const cover = el('div', { class: cls(ID, 'cover'), 'aria-hidden': 'true' });
-    const seal = mech === 'wax-seal' ? buildSeal(variantOf(blueprint, props, 'seal', SEALS)) : null;
+    const hasSeal =
+      mech === 'wax-seal' ||
+      (typeof props.seal === 'string' && (SEALS as readonly string[]).includes(props.seal));
+    const seal = hasSeal ? buildSeal(variantOf(blueprint, props, 'seal', SEALS)) : null;
+    if (seal) root.classList.add('has-seal');
     const stage = el(
       'div',
       { class: cls(ID, 'stage') },
@@ -52,7 +56,7 @@ export const tactileRevealEngine: GimmickEngine = {
       mech === 'biometric-hold'
         ? el('span', { class: cls(ID, 'laser'), 'aria-hidden': 'true' })
         : null,
-      wipe ? el('span', { class: cls(ID, 'peek'), 'aria-hidden': 'true' }, '?') : null,
+      wipe && !seal ? el('span', { class: cls(ID, 'peek'), 'aria-hidden': 'true' }, '?') : null,
       wipe ? cover : null,
     );
     const btn = el(
@@ -122,18 +126,27 @@ export const tactileRevealEngine: GimmickEngine = {
     const startHold = (): void => {
       if (done || holdStop) return;
       root.classList.add('is-holding');
+      root.style.setProperty('--p', '0');
       ctx.haptics('tap');
+      let t0 = -1;
+      let cancelRaf = (): void => undefined;
+      const tick = (now: number): void => {
+        if (done || !holdStop) return;
+        if (t0 < 0) t0 = now;
+        const p = Math.min(1, (now - t0) / HOLD_MS);
+        root.style.setProperty('--p', p.toFixed(3));
+        if (p < 1) cancelRaf = ctx.raf(tick);
+      };
+      cancelRaf = ctx.raf(tick);
       const stopPulse = ctx.interval(() => ctx.haptics('tap'), 210);
       const stopDone = ctx.timeout(() => {
         holdStop = null;
+        cancelRaf();
         stopPulse();
+        root.style.setProperty('--p', '1');
         reveal();
       }, HOLD_MS);
-      holdStop = () => {
-        stopPulse();
-        stopDone();
-        root.classList.remove('is-holding');
-      };
+      holdStop = () => (cancelRaf(), stopPulse(), stopDone(), root.classList.remove('is-holding'), root.style.setProperty('--p', '0'));
     };
     const sweep = (e: PointerEvent, begin = false): void => {
       const r = btn.getBoundingClientRect();
@@ -154,37 +167,20 @@ export const tactileRevealEngine: GimmickEngine = {
       e.key === ' ' && mech === 'biometric-hold' && rich();
 
     on('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        reveal();
-      } else if (holdKey(e)) {
-        e.preventDefault();
-        if (!e.repeat) startHold();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); reveal(); }
+      else if (holdKey(e)) { e.preventDefault(); if (!e.repeat) startHold(); }
     });
     on('keyup', (e) => {
-      if (!holdKey(e)) return;
-      e.preventDefault();
-      cancelHold();
+      if (holdKey(e)) { e.preventDefault(); cancelHold(); }
     });
     on('blur', cancelHold);
     on('pointerdown', (e) => {
       if (done || !rich()) return;
-      if (mech === 'biometric-hold') {
-        capturePointer(btn, e);
-        startHold();
-      } else if (wipe) {
-        capturePointer(btn, e);
-        down = true;
-        dragged = false;
-        wipeLayer?.ensure();
-        sweep(e, true);
-      }
+      if (mech === 'biometric-hold') { capturePointer(btn, e); startHold(); }
+      else if (wipe) { capturePointer(btn, e); down = true; dragged = false; wipeLayer?.ensure(); sweep(e, true); }
     });
     on('pointermove', (e) => {
-      if (!down || done) return;
-      dragged = true;
-      sweep(e);
+      if (down && !done) { dragged = true; sweep(e); }
     });
     const release = (): void => {
       down = false;

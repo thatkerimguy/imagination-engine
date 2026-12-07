@@ -49,10 +49,10 @@ const when = (inner: string, tail = ''): string =>
   `{{#if leftLabel}}${inner}${tail}{{else}}{{#if rightLabel}}${inner}${tail}{{/if}}{{/if}}`;
 
 const EXPORTS: BlueprintExports = {
-  transcript: `${when(pair(' / '), '\n')}{{#each entries}}{{text}}\n{{/each}}`,
+  transcript: `${when(pair(' / '), '\n')}{{#each entries}}{{#if col}}[{{col}}] {{/if}}{{text}}\n{{/each}}`,
   summary: `${when(pair(' and '), ': ')}{{#each entries}}{{text}} {{/each}}`,
-  epubXhtml: `<section class="kn-spatial">${when(`<h4>${pair(' / ')}</h4>`)}{{#each entries}}<p>{{text}}</p>{{/each}}</section>`,
-  royalRoadHtml: `<div style="border-left:2px solid #888;padding-left:10px">${when(`<p><strong>${pair(' / ')}</strong></p>`)}{{#each entries}}<p>{{text}}</p>{{/each}}</div>`,
+  epubXhtml: `<section class="kn-spatial">${when(`<h4>${pair(' / ')}</h4>`)}{{#each entries}}<p>{{#if col}}<strong>[{{col}}]</strong> {{/if}}{{text}}</p>{{/each}}</section>`,
+  royalRoadHtml: `<div style="border-left:2px solid #888;padding-left:10px">${when(`<p><strong>${pair(' / ')}</strong></p>`)}{{#each entries}}<p>{{#if col}}<b>[{{col}}]</b> {{/if}}{{text}}</p>{{/each}}</div>`,
 };
 
 export const SPATIAL_LAYOUT_BLUEPRINTS: GimmickBlueprint[] = [

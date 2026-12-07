@@ -65,7 +65,7 @@ export function startApp(): void {
     cleanup = null;
     main.removeAttribute('style');
     // Soft Page Harmony tokens belong to the open book only (re-applied by dna-apply.ts).
-    for (const k of ['--dna-page-bg', '--dna-page-font'])
+    for (const k of ['--dna-page-bg', '--dna-page-font', '--dna-page-accent'])
       document.documentElement.style.removeProperty(k);
     main.replaceChildren();
     scrollTo(0, 0);

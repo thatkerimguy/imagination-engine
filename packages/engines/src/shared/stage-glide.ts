@@ -85,7 +85,12 @@ function glideScroll(stage: HTMLElement, deltaY: number, dur: number): void {
  * Runs `mutate` (which changes the stage's content) and animates the stage from its old height
  * to its new one while smoothly keeping the card anchored in the reader's viewport.
  */
-export function glideHeight(stage: HTMLElement, mutate: () => void, tier: EngineTier): void {
+export function glideHeight(
+  stage: HTMLElement,
+  mutate: () => void,
+  tier: EngineTier,
+  onFinish?: () => void,
+): void {
   const dur = osReducedMotion() ? 0 : GLIDE_MS[tier];
   const prev = running.get(stage);
   scrolling.get(stage)?.();
@@ -98,6 +103,7 @@ export function glideHeight(stage: HTMLElement, mutate: () => void, tier: Engine
     mutate();
     const endH = stage.getBoundingClientRect().height;
     glideScroll(stage, scrollDelta(startTop, startH, endH), 0);
+    onFinish?.();
     return;
   }
   prev?.cancel();
@@ -108,6 +114,7 @@ export function glideHeight(stage: HTMLElement, mutate: () => void, tier: Engine
   const endH = stage.getBoundingClientRect().height;
   if (Math.abs(endH - startH) < 1) {
     release(stage);
+    onFinish?.();
     return;
   }
   stage.style.height = `${endH}px`;
@@ -119,6 +126,7 @@ export function glideHeight(stage: HTMLElement, mutate: () => void, tier: Engine
   glideScroll(stage, scrollDelta(startTop, startH, endH), dur);
   const done = (): void => {
     if (running.get(stage) === anim) release(stage);
+    onFinish?.();
   };
   anim.onfinish = done;
   anim.oncancel = done;

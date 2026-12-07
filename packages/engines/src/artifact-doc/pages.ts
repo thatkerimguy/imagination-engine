@@ -2,6 +2,7 @@
 // a "Page n of N" indicator. A reader's page turns are never remembered.
 import type { EngineRuntimeContext } from '@kn/core/gimmicks';
 import { cls, el } from '../shared/dom-safe.ts';
+import { isStill } from '../shared/kit.ts';
 import type { DocPage } from '../shared/multi-view.ts';
 import { glideHeight } from '../shared/stage-glide.ts';
 import { docLabels } from './labels.ts';
@@ -46,9 +47,27 @@ export function buildPager(
       },
       ctx.tier,
     );
+    if (!isStill(ctx)) {
+      ctx.audio.stinger('paper-rustle', { gain: 0.35 });
+      ctx.haptics('tap');
+    }
   };
   prev.addEventListener('click', () => turn(-1), { signal: ctx.signal });
   next.addEventListener('click', () => turn(1), { signal: ctx.signal });
+  const nav = el('nav', { class: c('pager') }, prev, status, next);
+  nav.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        turn(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        turn(1);
+      }
+    },
+    { signal: ctx.signal },
+  );
   render();
-  return el('nav', { class: c('pager') }, prev, status, next);
+  return nav;
 }

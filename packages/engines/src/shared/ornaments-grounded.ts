@@ -27,12 +27,12 @@ export function mountSpecialOrnament(svg: SVGSVGElement, grammar: OrnamentGramma
     case 'stationery-postmark':
       anchor(
         '100%',
-        '0%',
+        '100%',
         -1,
-        1,
+        -1,
         v(
           'g',
-          { opacity: '0.48' },
+          { opacity: '0.38' },
           v('circle', {
             cx: '14',
             cy: '14',
@@ -107,18 +107,18 @@ export function mountSpecialOrnament(svg: SVGSVGElement, grammar: OrnamentGramma
       return true;
     case 'broken-hairline':
       anchor(
-        '28%',
+        '18%',
         '0%',
         1,
         1,
-        v('line', { x1: '0', y1: '0', x2: '0', y2: '9', stroke: ACC, 'stroke-width': '1.4' }),
+        v('line', { x1: '0', y1: '0', x2: '0', y2: '4', stroke: ACC, 'stroke-width': '1.2' }),
       );
       anchor(
-        '72%',
+        '82%',
         '100%',
         1,
         -1,
-        v('line', { x1: '0', y1: '0', x2: '0', y2: '9', stroke: SEC, 'stroke-width': '1.4' }),
+        v('line', { x1: '0', y1: '0', x2: '0', y2: '4', stroke: SEC, 'stroke-width': '1.2' }),
       );
       return true;
     case 'catalog-punch':

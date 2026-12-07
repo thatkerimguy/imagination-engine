@@ -5,9 +5,9 @@ export const CSS = `
 .kn-e-margin-note__anchor{border-bottom:1px dashed var(--kn-e-accent);cursor:pointer;overflow-wrap:anywhere}
 .kn-e-margin-note--scratch-out .kn-e-margin-note__anchor{border-bottom:0;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--dna-warn,#f6ad55)}
 .kn-e-margin-note--pov-whisper .kn-e-margin-note__anchor{font-style:italic}
-.kn-e-margin-note__pill{position:relative;margin-inline-start:4px;vertical-align:baseline;font-size:.78em;padding:0;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.kn-e-margin-note__pill{position:relative;margin-inline-start:3px;vertical-align:super;font-size:.72em;padding:0;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .kn-e-margin-note__pill::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,44px);height:44px}
-.kn-e-margin-note__pill-in{padding:2px 7px;border:1px solid var(--kn-e-accent);border-radius:999px;color:var(--kn-e-accent);font-family:var(--dna-font-diegetic,monospace);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kn-e-margin-note__pill-in{padding:1px 6px;border:1px solid color-mix(in srgb,var(--kn-e-accent) 70%,transparent);border-radius:999px;color:var(--kn-e-accent);font-family:var(--dna-font-diegetic,monospace);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kn-e-margin-note__pill[aria-expanded=true] .kn-e-margin-note__pill-in{background:var(--kn-e-accent);color:var(--dna-bg,#000)}
 .kn-e-margin-note__callout{position:relative;min-height:40px;margin:6px 0 0;padding:6px 48px 6px 12px;border-left:2px solid var(--kn-e-accent);color:var(--dna-ink,#e6e6e6);font-family:var(--dna-font-diegetic,inherit);font-size:.9em;overflow-wrap:anywhere}
 .kn-e-margin-note__title{display:block;margin-bottom:4px;font-family:var(--dna-font-display,inherit)}
@@ -19,6 +19,7 @@ export const CSS = `
 .kn-e-margin-note--scratch-out .kn-e-margin-note__callout{font-style:italic;border-left-color:var(--dna-warn,#f6ad55)}
 .kn-e-margin-note--pov-whisper .kn-e-margin-note__callout{font-style:italic;text-shadow:0 0 12px color-mix(in srgb,var(--kn-e-accent) 45%,transparent)}
 [data-tier=high] .kn-e-margin-note__callout:not([hidden]){animation:kn-mn-in var(--dna-dur,240ms) var(--dna-ease,ease-out)}
+[data-tier=high][data-state=idle] .kn-e-margin-note__callout:not([hidden]){opacity:0;transition:opacity 180ms ease-out}
 [data-tier=lite] .kn-e-margin-note__callout:not([hidden]){animation:kn-mn-fade var(--dna-dur,240ms) linear}
 .kn-e-margin-note.is-nudge .kn-e-margin-note__pill-in{animation:kn-mn-nudge 600ms ease-in-out}
 [data-paused] .kn-e-margin-note__pill-in,[data-paused] .kn-e-margin-note__callout{animation-play-state:paused}

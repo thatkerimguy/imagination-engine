@@ -172,6 +172,9 @@ function gate4(bp) {
       if (fmt === 'royalRoadHtml' || fmt === 'epubXhtml') {
         const tagErrs = templateTagIssues(out);
         if (tagErrs.length) errs.push(`G4: disallowed HTML in "${fmt}": ${tagErrs.join(', ')}`);
+        if (/<(p|h[1-6]|li|b|strong|i|em)>\s*<\/\1>/i.test(out)) {
+          errs.push(`G4: empty tag rendered in "${fmt}"`);
+        }
         for (const st of out.matchAll(/style="([^"]*)"/g)) {
           const s = styleIssues(st[1]);
           if (s.length) errs.push(`G4: unsafe inline CSS in "${fmt}": ${s.join(', ')}`);

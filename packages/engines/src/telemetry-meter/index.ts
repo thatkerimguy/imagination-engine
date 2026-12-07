@@ -28,9 +28,11 @@ export const telemetryMeterEngine: GimmickEngine = {
     const style = variantOf(blueprint, props, 'style', STYLES);
     const label = propText(props, 'label', 'Reading');
     const unit = propText(props, 'unit');
-    const value = Math.max(0, propNumber(props, 'value', 0));
-    const max = Math.max(1, propNumber(props, 'max', 100));
+    const min = propNumber(props, 'min', 0);
+    const value = Math.max(min, propNumber(props, 'value', min));
+    const max = Math.max(min + 0.001, propNumber(props, 'max', 100));
     const threshold = typeof props.threshold === 'number' ? props.threshold : null;
+    const warnWhen = propText(props, 'warnWhen');
     const statusLabel = propText(props, 'statusLabel') || 'UNSTABLE';
     const steadyLabel = propText(props, 'steadyLabel') || 'STEADY';
     const items: MeterItem[] = propRecords(props, 'items').map((r) => ({
@@ -43,21 +45,25 @@ export const telemetryMeterEngine: GimmickEngine = {
       layout: style,
       archetype: 'diegetic',
     });
-    // Depleting gauges (bars) warn at or below the threshold; every other style at or above it.
-    const over = threshold !== null && (style === 'bars' ? value <= threshold : value >= threshold);
+    // Explicit warnWhen overrides default direction (bars deplete downward; other styles warn upward).
+    const warnBelow = warnWhen === 'below' ? true : warnWhen === 'above' ? false : style === 'bars';
+    const over = threshold !== null && (warnBelow ? value <= threshold : value >= threshold);
     root.dataset.over = String(over);
 
-    const gfx = buildGfx(style, { label, value, max, items, threshold });
-    const num = el('span', { class: cls(ID, 'num') }, '0');
+    const gfx = buildGfx(style, { label, value, min, max, items, threshold });
+    const dec = Number.isInteger(value) ? 0 : Math.min(2, (String(value).split('.')[1] ?? '').length);
+    const fmt = (v: number): string =>
+      style === 'countdown' ? mmss(v) : dec > 0 ? v.toFixed(dec) : String(Math.round(v));
+    const num = el('span', { class: cls(ID, 'num') }, fmt(min));
     const readout = el(
       'div',
       {
         class: cls(ID, 'readout'),
         role: 'meter',
         'aria-label': label,
-        'aria-valuemin': 0,
+        'aria-valuemin': min,
         'aria-valuemax': max,
-        'aria-valuenow': 0,
+        'aria-valuenow': min,
       },
       num,
       style === 'countdown' || !unit ? null : el('small', { class: cls(ID, 'unit') }, unit),
@@ -80,13 +86,12 @@ export const telemetryMeterEngine: GimmickEngine = {
       gfx.node,
     );
 
-    const fmt = (v: number): string => (style === 'countdown' ? mmss(v) : String(Math.round(v)));
     const draw = (v: number): void => {
       gfx.set(v);
       setText(num, fmt(v));
     };
     const announce = (v: number): void => {
-      readout.setAttribute('aria-valuenow', String(Math.round(v)));
+      readout.setAttribute('aria-valuenow', dec > 0 ? v.toFixed(dec) : String(Math.round(v)));
       readout.setAttribute(
         'aria-valuetext',
         style === 'countdown' ? mmss(v) : `${fmt(v)} ${unit}`.trim(),
@@ -145,31 +150,58 @@ export const telemetryMeterEngine: GimmickEngine = {
       let elapsed = 0;
       let last: number | null = null;
       const step = (t: number): void => {
+        if (destroyed) {
+          stopRun = null;
+          return;
+        }
         const dt = last === null ? 0 : Math.min(50, t - last);
         last = t;
         if (elapsed < dur) {
           elapsed += dt;
           const q = Math.min(1, elapsed / dur);
-          draw(value * (1 - (1 - q) ** 3));
+          draw(min + (value - min) * (1 - (1 - q) ** 3));
           if (elapsed >= dur) {
             draw(value);
             land();
           }
         }
         gfx.loop?.(dt);
-        stopRun = elapsed < dur || gfx.loop ? ctx.raf(step) : null;
+        stopRun =
+          ctx.tier === 'high' && (elapsed < dur || gfx.loop) ? ctx.raf(step) : null;
+      };
+      stopRun = ctx.raf(step);
+    };
+    const resumeLoop = (): void => {
+      if (destroyed || !landed || ctx.tier !== 'high' || !gfx.loop || stopRun) return;
+      let last: number | null = null;
+      const step = (t: number): void => {
+        if (destroyed || ctx.tier !== 'high') {
+          stopRun = null;
+          return;
+        }
+        const dt = last === null ? 0 : Math.min(50, t - last);
+        last = t;
+        gfx.loop?.(dt);
+        stopRun = ctx.raf(step);
       };
       stopRun = ctx.raf(step);
     };
 
     ctx.onTierChange(() => {
       if (isStill(ctx)) finishStatic();
+      else if (ctx.tier !== 'high') {
+        cancelAll();
+        draw(value);
+        if (!landed) land();
+      } else {
+        resumeLoop();
+      }
     });
     ctx.signal.addEventListener('abort', () => settle?.(), { once: true });
     if (isStill(ctx)) finishStatic();
     else {
-      draw(0);
-      announce(0);
+      draw(min);
+      announce(min);
     }
 
     return {

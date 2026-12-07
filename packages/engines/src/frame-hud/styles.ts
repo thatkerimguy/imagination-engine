@@ -1,6 +1,6 @@
 // frame-hud CSS: tokens only (--dna-*, --kn-e-accent). One transform sweep + staggered fades.
 export const CSS = `
-.kn-e-frame-hud__hdr{display:flex;align-items:center;gap:8px;margin:-16px -18px 10px;padding:8px 14px;
+.kn-e-frame-hud__hdr{display:flex;align-items:center;gap:8px;margin:-16px -18px 10px;padding:8px 22px;
 background:var(--dna-accent-soft);border-bottom:1px solid var(--dna-border);font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:var(--kn-e-accent)}
 .kn-e-frame-hud__htxt{flex:1;min-width:0}
 .kn-e-frame-hud__badgerow{margin:0 0 .6em;display:flex;justify-content:center;font-size:.78em;letter-spacing:.14em;text-transform:uppercase}
@@ -8,6 +8,9 @@ background:var(--dna-accent-soft);border-bottom:1px solid var(--dna-border);font
 .kn-e-frame-hud__title{margin:.5em 0 .4em;font-size:1.15em;font-weight:700;line-height:1.25;color:var(--dna-ink);font-family:var(--dna-font-display,inherit)}
 .kn-e-frame-hud__lines{list-style:none;margin:0;padding:0;display:grid;gap:.3em}
 .kn-e-frame-hud__line{color:var(--dna-ink);border-left:2px solid var(--kn-e-accent);padding-left:8px;font-variant-numeric:tabular-nums;transition:opacity .3s var(--dna-ease,ease);transition-delay:var(--d,0ms)}
+.kn-e-frame-hud__kv{display:flex;align-items:baseline;gap:6px}
+.kn-e-frame-hud__k{color:var(--dna-muted);flex:1 1 auto;min-width:0}
+.kn-e-frame-hud__v{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .kn-e-frame-hud__ftr{margin:.7em 0 0;font-size:.82em;color:var(--dna-muted)}
 .kn-e-frame-hud__sweep{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:2}
 .kn-e-frame-hud__sheen{position:absolute;left:0;right:0;top:0;height:40%;opacity:0;transform:translateY(-110%);
@@ -46,7 +49,7 @@ font-family:var(--dna-font-display,serif);text-transform:none;letter-spacing:.06
 .kn-e-frame-hud--decree .kn-e-frame-hud__badge{background:none;color:var(--kn-e-accent);border:1px solid var(--kn-e-accent);border-radius:2px}
 .kn-e-frame-hud--decree .kn-e-frame-hud__title{font-size:1.4em;text-align:center;margin:.2em 0}
 .kn-e-frame-hud__div{display:block;width:60%;max-width:200px;height:14px;margin:6px auto 10px}
-.kn-e-frame-hud--decree .kn-e-frame-hud__line{border-left:0;padding-left:0}
+.kn-e-frame-hud--decree .kn-e-frame-hud__line{border-left:0;padding-left:0;margin-bottom:.45em}
 /* Drop caps belong ONLY on classical serif parchment decrees, never diegetic HUD rows. */
 .kn-e-frame-hud[data-archetype=artifact][data-layout=decree] .kn-e-frame-hud__line:first-child::first-letter{float:left;font-family:var(--dna-font-display,serif);font-size:2.15em;line-height:.85;padding:2px 6px 0 0;color:var(--kn-e-accent)}
 .kn-e-frame-hud--decree .kn-e-frame-hud__ftr{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-style:italic;color:var(--kn-e-accent)}

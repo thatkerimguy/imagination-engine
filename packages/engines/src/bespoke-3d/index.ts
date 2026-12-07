@@ -15,11 +15,11 @@ import {
 import { cls, el, injectEngineStyle } from '../shared/dom-safe.ts';
 import { rt } from '../shared/i18n-reader.ts';
 import { isStill, mountFrame, variantOf } from '../shared/kit.ts';
-import { drawStill, headingLabel, playCanvas, type CanvasBeat } from './canvas25d.ts';
+import { drawResting, drawStill, headingLabel, playCanvas, type CanvasBeat } from './canvas25d.ts';
 import { describeRoll } from './dice/faces.ts';
 import { DICE_MATERIALS, type DiceMaterial } from './dice/palette.ts';
-import { playDiceLite } from './lite.ts';
-import { dieSvg, flameSvg, restingDieSvg } from './plaque.ts';
+import { playDiceLite, playZippoLite } from './lite.ts';
+import { dieSvg, lighterSvg, restingDieSvg } from './plaque.ts';
 import { CSS } from './styles.ts';
 import { isCanvasSpectacle, SPECTACLES, type Running } from './types.ts';
 
@@ -110,15 +110,10 @@ export const bespoke3dEngine: GimmickEngine = {
     const faces = el('span', { class: cls(ID, 'faces'), 'aria-hidden': 'true' });
     const result = el('p', { class: cls(ID, 'result'), 'aria-live': 'polite' });
     const head = el('p', { class: cls(ID, 'cap') }, caption);
-    if (spectacle === 'zippo-lighter') head.prepend(flameSvg());
-    // Frame 0 resting inline plaque: neutral unrolled dice (zero scripted-face spoiler).
-    if (dice) {
-      faces.replaceChildren(...Array.from({ length: count }, () => restingDieSvg(material, 28)));
-    } else if (spectacle === 'zippo-lighter') {
-      faces.replaceChildren(flameSvg());
-    } else if (beat) {
-      drawStill(ctx, tray, beat);
-    }
+    const finish = material === 'obsidian' ? 'obsidian' : 'brass';
+    if (dice) faces.replaceChildren(...Array.from({ length: count }, () => restingDieSvg(material, 40)));
+    else if (spectacle === 'zippo-lighter') faces.replaceChildren(lighterSvg(finish));
+    else if (beat) (isStill(ctx) ? drawStill : drawResting)(ctx, tray, beat);
     root.dataset.state = tapMode && !isStill(ctx) ? 'ready' : 'resting';
     if (tapMode && !isStill(ctx)) go.hidden = false;
     body.append(head, go, tray, faces, result);
@@ -139,8 +134,10 @@ export const bespoke3dEngine: GimmickEngine = {
       if (!hasRolled) return;
       if (dice) {
         if (tray.childElementCount === 0)
-          faces.replaceChildren(...vals.map((v) => dieSvg(v, material, 28)));
+          faces.replaceChildren(...vals.map((v) => dieSvg(v, material, 40)));
         else faces.replaceChildren();
+      } else if (spectacle === 'zippo-lighter' && tray.childElementCount > 0) {
+        faces.replaceChildren();
       }
       result.replaceChildren(...settle(vals));
       root.dataset.state = 'done';
@@ -155,6 +152,7 @@ export const bespoke3dEngine: GimmickEngine = {
       land(fixed ?? roll());
     };
     ctx.onTierChange(() => isStill(ctx) && calm());
+    if (beat) ctx.onDnaChange(() => !destroyed && (landed || isStill(ctx) ? drawStill : drawResting)(ctx, tray, beat));
     if (isStill(ctx)) calm();
 
     const waitTap = (): Promise<void> => {
@@ -229,7 +227,7 @@ export const bespoke3dEngine: GimmickEngine = {
       }
       if (destroyed || isStill(ctx)) return;
       const vals = lostVals ?? roll();
-      running = dice ? playDiceLite(ctx, tray, vals, material) : null;
+      running = dice ? playDiceLite(ctx, tray, vals, material) : playZippoLite(ctx, tray, finish, sound);
       await running?.done;
       land(vals);
     };

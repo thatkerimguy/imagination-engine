@@ -22,6 +22,7 @@ const PILL = {
   'pov-whisper': '[p.s.]',
 };
 let seq = 0;
+const chapterFootnotes = new WeakMap<Element, number>();
 
 export const marginNoteEngine: GimmickEngine = {
   id: ID,
@@ -39,6 +40,13 @@ export const marginNoteEngine: GimmickEngine = {
     });
 
     const id = `kn-mn-${++seq}`;
+    let pillText = PILL[style];
+    if (style === 'footnote') {
+      const scope = host.closest('.kn-chapter') ?? host;
+      const n = (chapterFootnotes.get(scope) ?? 0) + 1;
+      chapterFootnotes.set(scope, n);
+      pillText = `[${n}]`;
+    }
     const anchor = el(
       'button',
       {
@@ -48,7 +56,7 @@ export const marginNoteEngine: GimmickEngine = {
         'aria-controls': id,
         title: rt('openNote'),
       },
-      el('span', { class: cls(ID, 'pill-in') }, PILL[style]),
+      el('span', { class: cls(ID, 'pill-in') }, pillText),
     );
     const word = el('span', { class: cls(ID, 'anchor') }, anchorText);
     const close = el(
@@ -73,14 +81,19 @@ export const marginNoteEngine: GimmickEngine = {
     body.append(el('p', { class: cls(ID, 'line') }, word, anchor), callout);
 
     const setOpen = (open: boolean, refocus = false): void => {
+      const finishClose = (): void => {
+        if (root.dataset.state === 'idle') callout.hidden = true;
+      };
       glideHeight(
         root,
         () => {
-          callout.hidden = !open;
+          if (open) callout.hidden = false;
           anchor.setAttribute('aria-expanded', String(open));
           root.dataset.state = open ? 'open' : 'idle';
+          if (!open && isStill(ctx)) callout.hidden = true;
         },
         ctx.tier,
+        open ? undefined : finishClose,
       );
       if (open) cue(ctx, blueprint, props);
       else if (refocus) anchor.focus();

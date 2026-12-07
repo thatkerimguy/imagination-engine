@@ -125,7 +125,7 @@ export async function dir06aPass(page, { WRITER, packAt, tid, ok, fail }) {
     ok('/settings deep link settles on `/` with Settings focused and tab bar visible');
   else fail(`/settings deep link: path ${path()}`);
   await page.goto(`${WRITER}folders`);
-  await tid('notes-sort').waitFor({ timeout: 15000 });
+  await tid('notes-new-folder').waitFor({ timeout: 15000 });
   await page.waitForTimeout(500);
   if (path() === '/' && (await selected(tid, 'notes')) && (await pageX(tid, 1)) === 0)
     ok('/folders deep link settles on `/` with Notes focused');

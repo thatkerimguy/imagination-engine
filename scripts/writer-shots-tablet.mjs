@@ -134,7 +134,7 @@ try {
   const railOn = (k) =>
     tid(`rail-${k}`).evaluate((el) => el.getAttribute('aria-selected') === 'true');
   await tid('rail-notes').click();
-  await tid('notes-sort').waitFor({ timeout: 10000 });
+  await tid('notes-new-folder').waitFor({ timeout: 10000 });
   await page.waitForTimeout(200);
   const notesOk = (await railOn('notes')) && new URL(page.url()).pathname === '/';
   await tid('rail-settings').click();

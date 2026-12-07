@@ -135,4 +135,46 @@ describe('createAutosaver', () => {
     await vi.advanceTimersByTimeAsync(15_000);
     expect(save).toHaveBeenCalledTimes(1);
   });
+
+  it('retains failed draft so flush retries and saves cleanly', async () => {
+    let failOnce = true;
+    const save = vi.fn(async () => {
+      if (failOnce) {
+        failOnce = false;
+        throw new Error('disk full');
+      }
+    });
+    const statuses: SaveStatus[] = [];
+    const saver = createAutosaver(save, (s) => statuses.push(s), 100);
+    saver.schedule('precious');
+    await vi.advanceTimersByTimeAsync(100);
+    expect(statuses.at(-1)).toBe('error');
+    expect(saver.hasPending()).toBe(true);
+    await saver.flush();
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save).toHaveBeenLastCalledWith('precious');
+    expect(saver.hasPending()).toBe(false);
+    expect(statuses.at(-1)).toBe('saved');
+  });
+
+  it('loops while edits arrive mid-flush so flush resolves with latest draft saved', async () => {
+    const saved: string[] = [];
+    let releaseFirst: () => void = () => {};
+    const save = vi.fn(async (v: string) => {
+      if (v === 'v1') {
+        await new Promise<void>((r) => {
+          releaseFirst = r;
+        });
+      }
+      saved.push(v);
+    });
+    const saver = createAutosaver(save, () => {}, 100);
+    saver.schedule('v1');
+    const p = saver.flush();
+    saver.schedule('v2');
+    releaseFirst();
+    await p;
+    expect(saved).toEqual(['v1', 'v2']);
+    expect(saver.hasPending()).toBe(false);
+  });
 });

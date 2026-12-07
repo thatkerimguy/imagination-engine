@@ -5,7 +5,7 @@ import type { Block, SceneBreakBlock } from '@kn/core';
 import { newBlockId } from '../store/ids.ts';
 import type { ProseBlock } from './block-types.ts';
 import type { Selection } from './inline-edit.ts';
-import { runToBlocks, type EditorSegment } from './prose-runs.ts';
+import { restoreHidden, runToBlocks, type EditorSegment } from './prose-runs.ts';
 
 export const createProse = (text = '', newId: () => string = newBlockId): ProseBlock => ({
   id: newId(),
@@ -158,16 +158,17 @@ export function splitRunAtRule(
       : run.single && prev[0]
         ? [{ ...prev[0], text: before }]
         : runToBlocks(before, prev, newId);
-  const afterProse = createProse(after, newId);
-  const inserted: Block[] = [...beforeBlocks, sceneBreak, afterProse];
-  const next =
+  const afterBlocks = after === '' ? [createProse('', newId)] : runToBlocks(after, [], newId);
+  const inserted: Block[] = [...beforeBlocks, sceneBreak, ...afterBlocks];
+  const raw =
     first < 0
       ? [...blocks, ...inserted]
       : [...blocks.slice(0, first), ...inserted, ...blocks.slice(last + 1)];
+  const next = restoreHidden(raw, blocks);
   return {
     blocks: normalizeFlow(next, newId),
     attachmentId: sceneBreak.id,
-    afterProseId: afterProse.id,
+    afterProseId: afterBlocks[0]!.id,
   };
 }
 

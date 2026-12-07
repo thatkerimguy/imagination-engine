@@ -2,7 +2,7 @@
 // for folders and notes, and the sheets behind the per-item ⋯ menu.
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { ItemMetaSheet } from '../components/ItemMetaSheet.tsx';
 import { folderHref, routes } from '../routes.ts';
@@ -20,7 +20,9 @@ import { PopoverMenu } from '../ui/PopoverMenu.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import { BookScopeChip, KindFilter, type KindFilterValue } from './KindFilter.tsx';
+import { KIND_META, STORY_KINDS, isStoryKind, type StoryKind } from './kind-meta.ts';
 import { filterNotes, type BookFilterValue } from './note-filter.ts';
+import { ActionButton } from '../ui/ActionButton.tsx';
 import { Fab } from '../components/Fab.tsx';
 import { Breadcrumbs } from './Breadcrumbs.tsx';
 import { MoveSheet } from './MoveSheet.tsx';
@@ -42,6 +44,7 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
   const menu = useItemMenu();
   const promote = usePromote();
   const [newFolder, setNewFolder] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const [filter, setFilter] = useState<KindFilterValue>('all');
   const [bookFilter, setBookFilter] = useState<BookFilterValue>('all');
   const { items: all = [], meta, crumbs = [], folder, sort = 'date-edited' } = data.data ?? {};
@@ -53,24 +56,23 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
     router.push(
       item.kind === 'folder' ? folderHref(item.id, folderId) : routes.note(item.id, folderId),
     );
-  const addDoc = async (): Promise<void> => {
+  const addDoc = async (forcedKind?: StoryKind): Promise<void> => {
     const scopedBook =
       bookFilter !== 'all' && bookFilter !== 'general' ? bookFilter : undefined;
+    const kind: StoryKind = forcedKind ?? (isStoryKind(filter) ? filter : 'note');
     const doc = await createDoc(repo, folderId, {
-      kind: 'note',
+      kind,
       ...(scopedBook ? { bookId: scopedBook } : {}),
     });
     router.push(routes.note(doc.id, folderId));
   };
   const importDoc = async (): Promise<void> => {
+    setImportError(null);
     try {
       const id = await pickAndImport(repo, { folderId });
       if (id) router.push(routes.note(id, folderId));
     } catch (err) {
-      Alert.alert(
-        t('notes.importFailed'),
-        err instanceof Error ? err.message : t('notes.tryAgain'),
-      );
+      setImportError(err instanceof Error ? err.message : t('notes.tryAgain'));
     }
   };
   const picked = menu.target;
@@ -84,12 +86,14 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
             title: '',
             headerRight: () => (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <IconBtn
-                  icon="search"
-                  accessibilityLabel={t('tab.search')}
-                  onPress={() => router.push(routes.search)}
-                  testID="notes-search"
-                />
+                {all.length > 0 ? (
+                  <IconBtn
+                    icon="search"
+                    accessibilityLabel={t('tab.search')}
+                    onPress={() => router.push(routes.search)}
+                    testID="notes-search"
+                  />
+                ) : null}
                 <IconBtn
                   icon="folder-plus"
                   accessibilityLabel={t('notes.newFolder')}
@@ -102,17 +106,19 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
                   onPress={() => void importDoc()}
                   testID="notes-import"
                 />
-                <PopoverMenu
-                  icon="sliders"
-                  accessibilityLabel={t('notes.sort', { order: t(`notes.sort.${sort}`) })}
-                  testID="notes-sort"
-                  items={SORTS.map((m) => ({
-                    label: t(`notes.sort.${m}`),
-                    icon: m === sort ? 'check' : undefined,
-                    onPress: () => void data.setSort(m),
-                    testID: `sort-${m}`,
-                  }))}
-                />
+                {all.length > 0 ? (
+                  <PopoverMenu
+                    icon="sliders"
+                    accessibilityLabel={t('notes.sort', { order: t(`notes.sort.${sort}`) })}
+                    testID="notes-sort"
+                    items={SORTS.map((m) => ({
+                      label: t(`notes.sort.${m}`),
+                      icon: m === sort ? 'check' : undefined,
+                      onPress: () => void data.setSort(m),
+                      testID: `sort-${m}`,
+                    }))}
+                  />
+                ) : null}
               </View>
             ),
           }}
@@ -136,6 +142,11 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
         </View>
         {folderId ? <Breadcrumbs crumbs={crumbs} /> : null}
         {showFilters ? <KindFilter value={filter} onChange={setFilter} /> : null}
+        {importError ? (
+          <Txt variant="meta" color="danger" testID="notes-import-error">
+            {`${t('notes.importFailed')}: ${importError}`}
+          </Txt>
+        ) : null}
         {data.data && items.length === 0 ? (
           <EmptyState
             icon={folderId ? 'folder' : 'edit-3'}
@@ -147,6 +158,23 @@ export function NotesWorkspace({ folderId }: { folderId: string | null }): React
                   : t('notes.empty.none')
             }
             body={t('notes.empty.body')}
+            action={
+              all.length === 0 ? (
+                <View style={bookStyles.quickRow}>
+                  {STORY_KINDS.map((k) => (
+                    <ActionButton
+                      key={k}
+                      compact
+                      variant="secondary"
+                      icon={KIND_META[k].icon}
+                      label={t(KIND_META[k].labelKey)}
+                      onPress={() => void addDoc(k)}
+                      testID={`notes-quick-${k}`}
+                    />
+                  ))}
+                </View>
+              ) : undefined
+            }
           />
         ) : null}
         <Grid columns={columns} testID="notes-grid">
@@ -220,4 +248,5 @@ const bookStyles = StyleSheet.create({
     paddingTop: space.xs,
   },
   title: { flex: 1, minWidth: 0 },
+  quickRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs },
 });

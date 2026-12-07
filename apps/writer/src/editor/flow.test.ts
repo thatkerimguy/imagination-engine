@@ -153,6 +153,22 @@ describe('auto scene-break (--- + Enter)', () => {
     ]);
     expect(res.afterProseId).toBe('gen-1');
   });
+
+  it('preserves hidden cues and splits multi-paragraph tails cleanly', () => {
+    const blocks = [p('p1', 'One'), cue('c1'), p('p2', 'Two')];
+    const res = splitRunAtRule(
+      blocks,
+      { blockIds: ['p1', 'p2'] },
+      'One',
+      'Two\n\nThree',
+      { id: 's1', kind: 'scene-break' },
+      makeIds(),
+    );
+    expect(res.blocks.some((b) => b.id === 'c1')).toBe(true);
+    expect(res.blocks.filter((b) => b.kind === 'prose').every((b) => !b.text.includes('\n\n'))).toBe(
+      true,
+    );
+  });
 });
 
 describe('Gboard-safe dialogue exit', () => {

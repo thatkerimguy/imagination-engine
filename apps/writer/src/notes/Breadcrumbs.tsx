@@ -12,9 +12,13 @@ import { hitSlopFor, MIN_TOUCH } from '../ui/a11y.ts';
 export function Breadcrumbs({ crumbs }: { crumbs: readonly FolderRecord[] }): ReactNode {
   const { t } = useI18n();
   const go = (i: number): void => {
-    const f = crumbs[i];
+    if (i === 0) {
+      router.replace(routes.notes);
+      return;
+    }
+    const f = crumbs[i - 1];
     if (!f) router.replace(routes.notes);
-    else router.replace(folderHref(f.id, crumbs[i - 1]?.id ?? null));
+    else router.replace(folderHref(f.id, crumbs[i - 2]?.id ?? null));
   };
   const trail = [{ id: 'root', title: t('tab.notes') }, ...crumbs];
   return (

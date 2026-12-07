@@ -20,6 +20,7 @@ import { Txt } from '../ui/Txt.tsx';
 import { radius, space, TOUCH, withAlpha } from '../ui/tokens.ts';
 import { makeStyles, useTheme, useWriterPrefs } from '../ui/theme.tsx';
 import { toolLabel } from './FormattingToolbar.tsx';
+import { ADD_TOOLS } from './toolbar-faces.ts';
 import { hitSlopFor, MIN_TOUCH } from '../ui/a11y.ts';
 
 export interface LayoutPrefsSheetProps {
@@ -45,14 +46,20 @@ const useStyles = makeStyles(() => ({
 export function LayoutPrefsSheet(p: LayoutPrefsSheetProps): ReactNode {
   const s = useStyles();
   const [prefs, update] = useWriterPrefs();
-  const order = prefs.toolbarOrder;
+  const order = prefs.toolbarOrder.filter(
+    (id) => !ADD_TOOLS.has(id) && id !== 'h2' && id !== 'h3',
+  );
   const move = (id: ToolId, d: -1 | 1): void => {
     const i = order.indexOf(id);
     const j = i + d;
     if (j < 0 || j >= order.length) return;
-    const next = [...order];
-    [next[i], next[j]] = [next[j]!, next[i]!];
-    update({ toolbarOrder: next });
+    const target = order[j]!;
+    const full = [...prefs.toolbarOrder];
+    const fi = full.indexOf(id);
+    const fj = full.indexOf(target);
+    if (fi < 0 || fj < 0) return;
+    [full[fi], full[fj]] = [full[fj]!, full[fi]!];
+    update({ toolbarOrder: full });
   };
   const toggleTool = (id: ToolId, on: boolean): void =>
     update({

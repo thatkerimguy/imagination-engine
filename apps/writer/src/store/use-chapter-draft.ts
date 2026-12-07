@@ -72,6 +72,12 @@ export function useChapterDraft(
   useEffect(() => {
     let live = true;
     let last: DraftState | undefined;
+    // Reset stale chapter draft state immediately on chapterId change to prevent cross-chapter saves.
+    latest.current = undefined;
+    setHistory(undefined);
+    setError(undefined);
+    setStatus('saved');
+    setSkipped([]);
     const s = createAutosaver<DraftState>(
       async (draft) => {
         last = draft;

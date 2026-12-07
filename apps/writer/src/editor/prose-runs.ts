@@ -129,7 +129,7 @@ export function segmentsToBlocks(
 }
 
 /** Puts back original blocks missing from `visible` (hidden cues) after their nearest anchor. */
-function restoreHidden(visible: Block[], original: readonly Block[]): Block[] {
+export function restoreHidden(visible: Block[], original: readonly Block[]): Block[] {
   const shown = new Set(visible.map((b) => b.id));
   const hidden = original.filter((b) => b.kind === 'cue' && !shown.has(b.id));
   if (!hidden.length) return visible;

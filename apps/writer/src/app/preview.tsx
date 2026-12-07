@@ -193,7 +193,7 @@ function PreviewBody(): ReactNode {
     setSession((n) => n + 1);
     reload();
   };
-  const openSettings = (): void => router.push(routes.appSettings);
+  const openSettings = (): void => router.push(routes.settingsPublishing);
   const problem = offline
     ? htmlError !== null || status === 'rejected' || status === 'unreachable'
     : !url || status === 'rejected' || status === 'unreachable';

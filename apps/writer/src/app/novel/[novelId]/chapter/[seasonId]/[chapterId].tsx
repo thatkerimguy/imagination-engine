@@ -1,7 +1,7 @@
 // Thin route: loads the draft + novel and hands everything to <ChapterEditor>, which draws its
 // own slim top bar (so Focus Mode can hide it) — the Stack header is turned off here.
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { ChapterEditor } from '../../../../../editor/ChapterEditor.tsx';
 import { routes } from '../../../../../routes.ts';
@@ -11,6 +11,7 @@ import { useI18n } from '../../../../../i18n/I18nProvider.tsx';
 import { moveToTrash } from '../../../../../store/trash.ts';
 import { useConfirm } from '../../../../../ui/ConfirmDialog.tsx';
 import { useChapterDraft } from '../../../../../store/use-chapter-draft.ts';
+import { useExitFlush } from '../../../../../store/use-exit-flush.ts';
 import { Txt } from '../../../../../ui/Txt.tsx';
 import { makeStyles, useTheme } from '../../../../../ui/theme.tsx';
 import { TopBar } from '../../../../../ui/TopBar.tsx';
@@ -35,36 +36,12 @@ export default function ChapterEditorScreen(): ReactNode {
   const novel = useRepoQuery(`novel:${novelId}`, (repo) => repo.getNovel(novelId));
   const { chapter, flush, hasPending } = draft;
   const from = { novel: novelId, season: seasonId, chapter: chapterId };
-  const leaving = useRef(false);
+  const flushAndGo = useExitFlush(navigation, hasPending, flush);
 
-  // Mandatory exit flush: persist pending hybrid-autosave edits before leaving the chapter route.
-  useEffect(() => {
-    type NavAction = Parameters<typeof navigation.dispatch>[0];
-    interface BeforeRemoveEvent {
-      preventDefault(): void;
-      data: { action: NavAction };
-    }
-    const nav = navigation as unknown as {
-      addListener(type: 'beforeRemove', cb: (e: BeforeRemoveEvent) => void): () => void;
-    };
-    return nav.addListener('beforeRemove', (e) => {
-      if (leaving.current || !hasPending()) return;
-      e.preventDefault();
-      leaving.current = true;
-      void flush().finally(() => navigation.dispatch(e.data.action));
-    });
-  }, [navigation, flush, hasPending]);
-
-  const back = (): void => {
-    const go = (): void =>
-      navigation.canGoBack() ? navigation.goBack() : router.replace(routes.outline(novelId));
-    if (hasPending()) {
-      leaving.current = true;
-      void flush().finally(go);
-    } else {
-      go();
-    }
-  };
+  const back = (): void =>
+    flushAndGo(() =>
+      navigation.canGoBack() ? navigation.goBack() : router.replace(routes.outline(novelId)),
+    );
   const preview = async (blockId: string | null): Promise<void> => {
     await flush();
     router.push(routes.preview(novelId, seasonId, chapterId, blockId ?? undefined));

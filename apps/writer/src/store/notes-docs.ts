@@ -90,7 +90,7 @@ export async function createDoc(
 export async function saveDoc(
   repo: NovelRepository,
   id: string,
-  patch: Partial<Pick<DocRecord, 'title' | 'blocks' | 'parentFolderId' | 'bookId'>>,
+  patch: Partial<Pick<DocRecord, 'title' | 'blocks' | 'parentFolderId' | 'bookId' | 'kind'>>,
 ): Promise<DocRecord> {
   const n = await nodeOf(repo, id, 'note');
   if (!n) throw new NotFoundError(`Document ${id}`);
@@ -102,7 +102,7 @@ export async function saveDoc(
   const bookId = patch.bookId !== undefined ? patch.bookId : d.bookId;
   const next: DocRecord = {
     id: d.id,
-    kind: d.kind,
+    kind: patch.kind ?? d.kind,
     ...(bookId ? { bookId } : {}),
     parentFolderId,
     createdAt: d.createdAt,

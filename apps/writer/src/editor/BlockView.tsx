@@ -12,7 +12,7 @@ import { useTheme } from '../ui/theme.tsx';
 import { BlockStrip, type BlockActionHandlers } from './BlockStrip.tsx';
 import type { Selection } from './inline-edit.ts';
 import { DialogueBlockEditor } from './DialogueBlockEditor.tsx';
-import { GimmickPill } from './GimmickPill.tsx';
+import { CuePill } from '../gimmicks/CuePill.tsx';
 import { ProseBlockEditor } from './ProseBlockEditor.tsx';
 import { SceneBreakEditor } from './SceneBreakEditor.tsx';
 
@@ -77,7 +77,7 @@ function Body(p: BlockViewProps): ReactNode {
         />
       );
     case 'cue':
-      return <GimmickPill block={block} onOpen={() => p.onOpenGimmick(block.id)} />;
+      return <CuePill block={block} onOpen={() => p.onOpenGimmick(block.id)} />;
   }
 }
 

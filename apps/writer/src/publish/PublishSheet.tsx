@@ -34,7 +34,7 @@ export function PublishSheet(p: PublishSheetProps): ReactNode {
 
   const openSettings = (): void => {
     p.onClose();
-    router.push(routes.appSettings);
+    router.push(routes.settingsPublishing);
   };
   const publish = async (): Promise<void> => {
     if (await s.publish()) successFeedback();

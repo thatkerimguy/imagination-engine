@@ -7,6 +7,7 @@ import { NoteEditor } from '../../../notes/NoteEditor.tsx';
 import { useNoteDraft } from '../../../notes/use-note-draft.ts';
 import { routes } from '../../../routes.ts';
 import { ItemLockGate } from '../../../security/LockGate.tsx';
+import { useExitFlush } from '../../../store/use-exit-flush.ts';
 import { VersionHistorySheet } from '../../../views/VersionHistorySheet.tsx';
 import type { Block } from '@kn/core';
 import { Txt } from '../../../ui/Txt.tsx';
@@ -26,11 +27,14 @@ export default function NoteScreen(): ReactNode {
   const { colors } = useTheme();
   const draft = useNoteDraft(docId);
   const [versions, setVersions] = useState(false);
+  const flushAndGo = useExitFlush(navigation, draft.hasPending, draft.flush);
 
   const back = (): void =>
-    navigation.canGoBack()
-      ? navigation.goBack()
-      : router.replace(folder ? routes.folder(folder) : routes.notes);
+    flushAndGo(() =>
+      navigation.canGoBack()
+        ? navigation.goBack()
+        : router.replace(folder ? routes.folder(folder) : routes.notes),
+    );
   const header = <Stack.Screen options={{ headerShown: false }} />;
 
   if (draft.error || !draft.chapter) {

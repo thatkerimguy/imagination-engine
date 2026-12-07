@@ -1,5 +1,5 @@
 // Collapsible find & replace bar over the chapter's prose and dialogue text.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ChapterDocument } from '@kn/core';
 import { ActionButton } from '../ui/ActionButton.tsx';
@@ -36,6 +36,11 @@ export function FindReplaceBar(p: FindReplaceBarProps): ReactNode {
   const [cursor, setCursor] = useState(0);
   const matches = useMemo(() => findMatches(p.chapter.blocks, query), [p.chapter.blocks, query]);
   const at = matches.length ? Math.min(cursor, matches.length - 1) : -1;
+  const firstMatchId = query.trim().length > 0 ? matches[0]?.blockId : undefined;
+  const onJump = p.onJump;
+  useEffect(() => {
+    if (firstMatchId) onJump(firstMatchId);
+  }, [firstMatchId, onJump]);
 
   const go = (d: 1 | -1): void => {
     if (!matches.length) return;

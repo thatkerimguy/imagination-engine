@@ -46,18 +46,26 @@ export function createAutosaver<T>(
   const run = async (): Promise<void> => {
     clearTimers();
     while (running) await running;
-    if (!pending) return;
-    const { value } = pending;
-    pending = null;
-    onStatus('saving');
-    running = save(value).then(
-      () => onStatus(pending ? 'pending' : 'saved'),
-      (err: unknown) => onStatus('error', err),
-    );
-    try {
-      await running;
-    } finally {
-      running = null;
+    while (pending) {
+      const { value } = pending;
+      pending = null;
+      let failed = false;
+      onStatus('saving');
+      running = save(value).then(
+        () => onStatus(pending ? 'pending' : 'saved'),
+        (err: unknown) => {
+          failed = true;
+          // Restore failed draft unless a newer edit has already superseded it.
+          if (!pending) pending = { value };
+          onStatus('error', err);
+        },
+      );
+      try {
+        await running;
+      } finally {
+        running = null;
+      }
+      if (failed) break;
     }
   };
 

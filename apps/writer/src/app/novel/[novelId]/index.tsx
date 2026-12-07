@@ -10,6 +10,7 @@ import { View } from 'react-native';
 import { shareJson } from '../../../export/share-json';
 import { isFlatOutline } from '../../../library/outline-model.ts';
 import { SeasonSection } from '../../../library/SeasonSection.tsx';
+import { ItemLockGate } from '../../../security/LockGate.tsx';
 import { routes } from '../../../routes.ts';
 import { useRepoQuery, useRepository } from '../../../store/context.tsx';
 import { useI18n } from '../../../i18n/I18nProvider.tsx';
@@ -73,7 +74,8 @@ export default function OutlineScreen(): ReactNode {
 
   const novel = data?.novel;
   return (
-    <Page>
+    <ItemLockGate itemId={novelId} title={novel?.title ?? ''}>
+      <Page>
       <Stack.Screen
         options={{
           title: '',
@@ -229,6 +231,7 @@ export default function OutlineScreen(): ReactNode {
         novelId={novelId}
         onClose={() => setPublishOpen(false)}
       />
-    </Page>
+      </Page>
+    </ItemLockGate>
   );
 }

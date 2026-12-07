@@ -61,6 +61,7 @@ export function UpgradeSheet(): ReactNode {
           <Txt variant="meta" color="inkSecondary" style={s.center}>
             {t('billing.activeSub')}
           </Txt>
+          <Feedback notice={b.notice} error={b.error} />
           {restore}
         </View>
       ) : (

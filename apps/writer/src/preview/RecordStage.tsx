@@ -2,8 +2,8 @@
 // framed in a centred 9:16 box on black so the author can capture BookTok / Reels video with
 // Android's built-in screen recorder (reader audio is capturable: ALLOW_AUDIO_PLAYBACK_CAPTURE).
 // "Hide controls" removes the header and tier bar; tapping the black letterbox brings them back.
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { BackHandler, Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { IconBtn } from '../ui/IconBtn.tsx';
 import { Press } from '../ui/Press.tsx';
 import { space } from '../ui/tokens.ts';
@@ -24,6 +24,16 @@ export function RecordStage(p: {
   children: ReactNode;
 }): ReactNode {
   const [area, setArea] = useState({ width: 0, height: 0 });
+  const { chrome, onChrome } = p;
+  // Hardware/gesture Back restores hidden controls first (prevents 16:9 trap with 0px letterbox).
+  useEffect(() => {
+    if (Platform.OS !== 'android' || chrome) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onChrome(true);
+      return true;
+    });
+    return () => sub.remove();
+  }, [chrome, onChrome]);
   const onLayout = (e: LayoutChangeEvent): void => {
     const { width, height } = e.nativeEvent.layout;
     setArea({ width, height });
@@ -50,7 +60,15 @@ export function RecordStage(p: {
             testID="preview-record-hide"
           />
         </View>
-      ) : null}
+      ) : (
+        <Press
+          accessibilityRole="button"
+          accessibilityLabel="Show controls"
+          onPress={() => p.onChrome(true)}
+          style={styles.escapeCorner}
+          testID="preview-record-escape"
+        />
+      )}
     </View>
   );
 }
@@ -74,4 +92,5 @@ const styles = StyleSheet.create({
   stage: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
   box: { overflow: 'hidden' },
   hide: { position: 'absolute', right: space.sm, bottom: space.sm },
+  escapeCorner: { position: 'absolute', top: 0, right: 0, width: 56, height: 56 },
 });

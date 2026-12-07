@@ -1,7 +1,7 @@
 // Folio popover menu behind a quiet ⋯ icon button: a 16px elevated card anchored under the
 // trigger (measured in window coordinates), hairline-separated rows with optional Feather glyphs.
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { Glyph, type GlyphName } from './Glyph.tsx';
 import { IconBtn } from './IconBtn.tsx';
@@ -38,11 +38,12 @@ export function PopoverMenu(p: PopoverMenuProps): ReactNode {
   const win = useWindowDimensions();
   const anchor = useRef<ComponentRef<typeof View>>(null);
   const [at, setAt] = useState<{ top: number; left: number } | null>(null);
+  const maxH = Math.max(ROW * 3, Math.round(win.height * 0.7));
   const open = (): void =>
     anchor.current?.measureInWindow((x, y, w, h) => {
       const left = Math.min(Math.max(space.xs, x + w - WIDTH), win.width - WIDTH - space.xs);
       const below = y + h + 4;
-      const height = p.items.length * ROW + space.xs;
+      const height = Math.min(p.items.length * ROW + space.xs, maxH);
       setAt({ left, top: below + height > win.height ? Math.max(space.xs, y - height) : below });
     });
   const pick = (item: MenuItem): void => {
@@ -77,41 +78,44 @@ export function PopoverMenu(p: PopoverMenuProps): ReactNode {
                 {
                   top: at.top,
                   left: at.left,
+                  maxHeight: maxH,
                   backgroundColor: colors.surfaceElevated,
                   borderColor: colors.hairline,
                 },
               ]}
             >
-              {p.items.map((item, i) => (
-                <Press
-                  key={item.label}
-                  accessibilityRole="menuitem"
-                  accessibilityLabel={item.label}
-                  disabled={item.disabled}
-                  testID={item.testID}
-                  onPress={() => pick(item)}
-                  style={[
-                    styles.item,
-                    i > 0 && { borderTopWidth: 1, borderColor: colors.hairline },
-                  ]}
-                >
-                  <Txt
-                    variant="body"
-                    color={item.destructive ? 'danger' : 'ink'}
-                    style={styles.label}
-                    numberOfLines={1}
+              <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+                {p.items.map((item, i) => (
+                  <Press
+                    key={item.label}
+                    accessibilityRole="menuitem"
+                    accessibilityLabel={item.label}
+                    disabled={item.disabled}
+                    testID={item.testID}
+                    onPress={() => pick(item)}
+                    style={[
+                      styles.item,
+                      i > 0 && { borderTopWidth: 1, borderColor: colors.hairline },
+                    ]}
                   >
-                    {item.label}
-                  </Txt>
-                  {item.icon ? (
-                    <Glyph
-                      name={item.icon}
-                      size={16}
-                      color={item.destructive ? 'danger' : 'inkSecondary'}
-                    />
-                  ) : null}
-                </Press>
-              ))}
+                    <Txt
+                      variant="body"
+                      color={item.destructive ? 'danger' : 'ink'}
+                      style={styles.label}
+                      numberOfLines={1}
+                    >
+                      {item.label}
+                    </Txt>
+                    {item.icon ? (
+                      <Glyph
+                        name={item.icon}
+                        size={16}
+                        color={item.destructive ? 'danger' : 'inkSecondary'}
+                      />
+                    ) : null}
+                  </Press>
+                ))}
+              </ScrollView>
             </View>
           ) : null}
         </Modal>

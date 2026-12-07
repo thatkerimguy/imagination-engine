@@ -6,14 +6,15 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import { getDoc, saveDoc } from '../store/folders.ts';
 import { useRepoQuery, useRepository } from '../store/context.tsx';
 import type { Backlink } from '../store/backlinks.ts';
-import { Glyph } from '../ui/Glyph.tsx';
+import { Glyph, type GlyphName } from '../ui/Glyph.tsx';
+import { PopoverMenu } from '../ui/PopoverMenu.tsx';
 import { Press } from '../ui/Press.tsx';
 import { useTheme } from '../ui/theme.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { radius, space } from '../ui/tokens.ts';
 import { useEditorTypography } from '../ui/typography.ts';
 import { BacklinkRows, useBacklinks } from './BacklinksSection.tsx';
-import { KIND_META, isStoryKind } from './kind-meta.ts';
+import { KIND_META, STORY_KINDS, isStoryKind } from './kind-meta.ts';
 
 export interface NoteHeaderProps {
   docId: string;
@@ -32,16 +33,10 @@ export function NoteHeader(p: NoteHeaderProps): ReactNode {
   const [open, setOpen] = useState(false);
   const doc = useRepoQuery(`doc-kind:${p.docId}`, (r) => getDoc(r, p.docId));
   const novels = useRepoQuery('note-header-books', (r) => r.listNovels());
-  const kind = doc.data && isStoryKind(doc.data.kind) ? KIND_META[doc.data.kind] : null;
+  const curKind = doc.data && isStoryKind(doc.data.kind) ? doc.data.kind : 'note';
+  const kind = KIND_META[curKind];
   const bookList = novels.data ?? [];
   const activeBook = doc.data?.bookId ? bookList.find((b) => b.id === doc.data?.bookId) : null;
-  const cycleBook = (): void => {
-    if (!doc.data || bookList.length === 0) return;
-    const ids: (string | undefined)[] = [undefined, ...bookList.map((b) => b.id)];
-    const i = ids.indexOf(doc.data.bookId);
-    const next = ids[(i + 1) % ids.length];
-    void saveDoc(repo, p.docId, { bookId: next });
-  };
   const links = useBacklinks(p.docId);
   const label = tn('editor.links', links.length);
   return (
@@ -59,30 +54,65 @@ export function NoteHeader(p: NoteHeaderProps): ReactNode {
         style={[styles.title, { color: colors.ink, fontFamily: typo.fontFamily }]}
       />
       <View style={styles.chips}>
-        {kind ? (
-          <View
-            style={[styles.chip, { backgroundColor: colors.surfaceTint }]}
-            testID="note-kind-chip"
-          >
-            <Glyph name={kind.icon} size={13} color="inkSecondary" />
-            <Txt variant="caption" color="inkSecondary">
-              {t(kind.labelKey)}
-            </Txt>
-          </View>
+        {doc.data ? (
+          <PopoverMenu
+            accessibilityLabel={t(kind.labelKey)}
+            items={STORY_KINDS.map((k) => ({
+              label: t(KIND_META[k].labelKey),
+              icon: curKind === k ? 'check' : KIND_META[k].icon,
+              onPress: () => void saveDoc(repo, p.docId, { kind: k }),
+              testID: `note-kind-${k}`,
+            }))}
+            renderTrigger={(openMenu) => (
+              <Press
+                accessibilityRole="button"
+                accessibilityLabel={t(kind.labelKey)}
+                onPress={openMenu}
+                style={[styles.chip, { backgroundColor: colors.surfaceTint }]}
+                testID="note-kind-chip"
+              >
+                <Glyph name={kind.icon} size={13} color="inkSecondary" />
+                <Txt variant="caption" color="inkSecondary">
+                  {t(kind.labelKey)}
+                </Txt>
+                <Glyph name="chevron-down" size={11} color="inkMuted" />
+              </Press>
+            )}
+          />
         ) : null}
         {doc.data && bookList.length > 0 ? (
-          <Press
-            accessibilityRole="button"
+          <PopoverMenu
             accessibilityLabel={activeBook ? activeBook.title : t('notes.filter.general')}
-            onPress={cycleBook}
-            style={[styles.chip, { backgroundColor: colors.surfaceTint }]}
-            testID="note-book-chip"
-          >
-            <Glyph name="book" size={12} color="inkSecondary" />
-            <Txt variant="caption" color="inkSecondary" numberOfLines={1}>
-              {activeBook ? activeBook.title : t('notes.filter.general')}
-            </Txt>
-          </Press>
+            items={[
+              {
+                label: t('notes.filter.general'),
+                icon: !activeBook ? 'check' : undefined,
+                onPress: () => void saveDoc(repo, p.docId, { bookId: undefined }),
+                testID: 'note-book-general',
+              },
+              ...bookList.map((b) => ({
+                label: b.title,
+                icon: (activeBook?.id === b.id ? 'check' : 'book') as GlyphName,
+                onPress: () => void saveDoc(repo, p.docId, { bookId: b.id }),
+                testID: `note-book-${b.id}`,
+              })),
+            ]}
+            renderTrigger={(openMenu) => (
+              <Press
+                accessibilityRole="button"
+                accessibilityLabel={activeBook ? activeBook.title : t('notes.filter.general')}
+                onPress={openMenu}
+                style={[styles.chip, { backgroundColor: colors.surfaceTint }]}
+                testID="note-book-chip"
+              >
+                <Glyph name="book" size={12} color="inkSecondary" />
+                <Txt variant="caption" color="inkSecondary" numberOfLines={1}>
+                  {activeBook ? activeBook.title : t('notes.filter.general')}
+                </Txt>
+                <Glyph name="chevron-down" size={11} color="inkMuted" />
+              </Press>
+            )}
+          />
         ) : null}
         {p.showLinks && links.length > 0 ? (
           <Press

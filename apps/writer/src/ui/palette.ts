@@ -66,7 +66,7 @@ const BASE_ORDER: readonly BaseRole[] = [
 /** Base rows, in BASE_ORDER. */
 export const PALETTE_ROWS: Readonly<Record<string, string>> = {
   'editorial-teal-dark':
-    '#101414 #161B1B #1F2525 #E3E7E6 #B3BFBD #8A9694 #4FD1C5 #00302C #E5A75A #FF8A80 #7BD88F',
+    '#101414 #161B1B #262F2F #E3E7E6 #B3BFBD #8A9694 #4FD1C5 #00302C #E5A75A #FF8A80 #7BD88F',
   'obsidian-amoled':
     '#000000 #0C0D0F #17191C #E6E7E9 #B0B6BD #848B93 #7DD3FC #002E44 #F0B86E #FF8A80 #86EFAC',
   'charcoal-amber':

@@ -9,7 +9,7 @@ import { shouldExitDialogue } from './flow.ts';
 import type { RichEditorExtras } from './ProseBlockEditor.tsx';
 import { RichProseInput } from './RichProseInput.tsx';
 
-/** `undefined` = no accent. */
+/** `undefined` = no accent. Stored hexes stay compatible; light themes map to >= 4.5:1 inks. */
 const ACCENTS: readonly (string | undefined)[] = [
   undefined,
   '#e0a458',
@@ -18,6 +18,14 @@ const ACCENTS: readonly (string | undefined)[] = [
   '#8fa8ff',
   '#c792ea',
 ];
+
+const LIGHT_ACCENT: Readonly<Record<string, string>> = {
+  '#e0a458': '#8A5300',
+  '#4fd1c5': '#00695F',
+  '#e26d5a': '#A83228',
+  '#8fa8ff': '#2E52A8',
+  '#c792ea': '#6F3B96',
+};
 
 /** The dialogue block with its speaker accent advanced to the next preset. */
 export function cycleAccent(block: DialogueBlock): DialogueBlock {
@@ -31,9 +39,14 @@ export function DialogueBlockEditor(
   p: InlineEditorProps<DialogueBlock> &
     RichEditorExtras & { onExitDialogue?(id: string, cleanedText: string): void },
 ): ReactNode {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const spokenRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const tint = p.block.accentColor ?? colors.inkSecondary;
+  const rawAccent = p.block.accentColor;
+  const tint = rawAccent
+    ? dark
+      ? rawAccent
+      : (LIGHT_ACCENT[rawAccent.toLowerCase()] ?? rawAccent)
+    : colors.inkSecondary;
   const focusSpeaker = p.autoFocus && !p.block.speaker.trim();
   const focusLine = p.autoFocus && !!p.block.speaker.trim();
   return (

@@ -95,7 +95,7 @@ export function SegmentControl<T extends string>(p: SegmentControlProps<T>): Rea
             {
               width: cur.w,
               backgroundColor: colors.surfaceElevated,
-              borderColor: colors.hairline,
+              borderColor: colors.borderStrong,
               transform: [{ translateX: tx }],
             },
           ]}

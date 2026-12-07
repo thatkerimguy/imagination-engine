@@ -24,10 +24,12 @@ export interface NovelSummary {
   words: number;
   /** The novel's accent colour (theme `--accent` or Visual DNA accent). */
   accent?: string;
-  /** Visual DNA ground colour for typographic default covers. */
+  /** Visual DNA ground colour for typographic default covers (dark / light). */
   coverBg?: string;
-  /** Visual DNA title ink colour for typographic default covers. */
+  coverBgLight?: string;
+  /** Visual DNA title ink colour for typographic default covers (dark / light). */
   coverInk?: string;
+  coverInkLight?: string;
   /** Cover art (`media_assets` via `nodes.cover_asset_id`), when set. */
   coverUri?: string;
   updatedAt: number;
@@ -41,11 +43,14 @@ function dnaCoverPalette(n: Pick<NovelManifest, 'id' | 'visualDna' | 'theme'>) {
     : parsed?.ok
       ? parsed.dna
       : DNA_ARCHETYPES['editorial-minimal'];
-  const resolved = resolveVisualDna(dna, 'dark');
+  const dark = resolveVisualDna(dna, 'dark');
+  const light = resolveVisualDna(dna, 'light');
   return {
-    coverBg: resolved.tokens['--dna-page-bg'] ?? resolved.colors['--dna-bg'],
-    coverInk: resolved.colors['--dna-ink'],
-    accent: n.theme['--accent'] ?? resolved.colors['--dna-accent'],
+    coverBg: dark.tokens['--dna-page-bg'] ?? dark.colors['--dna-bg'],
+    coverInk: dark.colors['--dna-ink'],
+    coverBgLight: light.tokens['--dna-page-bg'] ?? light.colors['--dna-bg'],
+    coverInkLight: light.colors['--dna-ink'],
+    accent: n.theme['--accent'] ?? dark.colors['--dna-accent'],
   };
 }
 
@@ -81,7 +86,9 @@ export async function summarizeNovel(
     words,
     accent: dnaCover.accent,
     coverBg: dnaCover.coverBg,
+    coverBgLight: dnaCover.coverBgLight,
     coverInk: dnaCover.coverInk,
+    coverInkLight: dnaCover.coverInkLight,
     ...(coverUri ? { coverUri } : {}),
     updatedAt,
   };

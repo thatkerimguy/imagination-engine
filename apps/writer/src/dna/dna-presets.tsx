@@ -65,9 +65,9 @@ export function PresetCard(p: {
   onPick(): void;
 }): ReactNode {
   const { t } = useI18n();
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const dna = DNA_ARCHETYPES[p.id];
-  const c = resolveVisualDna(dna, 'dark').colors;
+  const c = resolveVisualDna(dna, dark ? 'dark' : 'light').colors;
   const name = t(`dna.arch.${p.id}` as StringKey);
   const sub = t(`dna.sub.${p.id}` as StringKey);
   return (
@@ -88,7 +88,7 @@ export function PresetCard(p: {
       ]}
     >
       <View style={styles.swatchRow}>
-        {(['--dna-accent', '--dna-accent-2', '--dna-surface'] as const).map((k) => (
+        {(['--dna-accent', '--dna-accent-2', '--dna-ink'] as const).map((k) => (
           <View
             key={k}
             style={[styles.swatch, { backgroundColor: c[k], borderColor: c['--dna-border'] }]}
@@ -110,8 +110,8 @@ export function PresetCard(p: {
       <Txt
         variant="meta"
         color={c['--dna-ink'] as `#${string}`}
-        numberOfLines={2}
-        style={{ opacity: 0.7 }}
+        numberOfLines={3}
+        style={{ opacity: 0.72 }}
         testID={`dna-sub-${p.id}`}
       >
         {sub}

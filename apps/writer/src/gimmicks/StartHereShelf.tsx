@@ -90,9 +90,12 @@ export function StartHereShelf(p: StartHereShelfProps): ReactNode {
                 <Txt variant="label" numberOfLines={1}>
                   {bp.name}
                 </Txt>
-                <Txt variant="caption" color="inkMuted" numberOfLines={1}>
-                  {t(`engine.${bp.engine}` as StringKey)}
-                </Txt>
+                <View style={styles.foot}>
+                  <Txt variant="caption" color="inkMuted" numberOfLines={1} style={styles.grow}>
+                    {t(`engine.${bp.engine}` as StringKey)}
+                  </Txt>
+                  <Glyph name="plus" size={13} color="accent" />
+                </View>
               </Press>
             </View>
           );
@@ -113,5 +116,7 @@ const styles = StyleSheet.create({
   },
   cardMain: { padding: space.sm, gap: 4 },
   top: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  grow: { flex: 1 },
   eye: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
 });

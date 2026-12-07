@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
+import { useTheme } from '../ui/theme.tsx';
 import { Txt } from '../ui/Txt.tsx';
 import { space } from '../ui/tokens.ts';
 import { radiusDp } from './dna-look.ts';
@@ -16,16 +17,21 @@ import { fontFamilyFor } from './dna-fonts.ts';
 
 function Panel({ dna, theme }: { dna: BookVisualDna; theme: DnaTheme }): ReactNode {
   const { t } = useI18n();
+  const { colors } = useTheme();
   const r = resolveVisualDna(dna, theme);
   const c = r.colors;
   const ratio = wcagContrast(c['--dna-ink'], c['--dna-surface']);
   const lc = Math.abs(apcaContrast(c['--dna-ink'], c['--dna-surface']));
+  const lowContrast = ratio < 4.5;
   const corner = radiusDp(dna.ornament.radius);
   const spacing =
     dna.typography.tracking === 'wide' ? 1 : dna.typography.tracking === 'tight' ? -0.3 : 0;
   return (
     <View
-      style={[styles.panel, { backgroundColor: c['--dna-bg'] }]}
+      style={[
+        styles.panel,
+        { backgroundColor: c['--dna-bg'], borderColor: colors.hairline },
+      ]}
       testID={`dna-preview-${theme}`}
       accessible
       accessibilityLabel={`${t(theme === 'dark' ? 'dna.dark' : 'dna.light')}. ${t(
@@ -85,14 +91,16 @@ function Panel({ dna, theme }: { dna: BookVisualDna; theme: DnaTheme }): ReactNo
           />
         ))}
       </View>
-      <View style={styles.badges}>
-        <Txt variant="caption" color={c['--dna-ink'] as `#${string}`}>
-          {t('dna.ratio', { ratio: ratio.toFixed(1) })}
-        </Txt>
-        <Txt variant="caption" color={c['--dna-ink'] as `#${string}`}>
-          {t('dna.apca', { lc: Math.round(lc) })}
-        </Txt>
-      </View>
+      {lowContrast ? (
+        <View style={styles.badges}>
+          <Txt variant="caption" color={c['--dna-warn'] as `#${string}`}>
+            {t('dna.ratio', { ratio: ratio.toFixed(1) })}
+          </Txt>
+          <Txt variant="caption" color={c['--dna-warn'] as `#${string}`}>
+            {t('dna.apca', { lc: Math.round(lc) })}
+          </Txt>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -108,7 +116,14 @@ export function DnaPreviewCard({ dna }: { dna: BookVisualDna }): ReactNode {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.xs },
-  panel: { flex: 1, minWidth: 0, padding: space.xs, gap: space.xs, borderRadius: 12 },
+  panel: {
+    flex: 1,
+    minWidth: 0,
+    padding: space.xs,
+    gap: space.xs,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
   card: { padding: space.xs, gap: 4 },
   dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1 },

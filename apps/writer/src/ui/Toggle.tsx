@@ -73,7 +73,7 @@ export function Toggle(p: ToggleProps): ReactNode {
         style={[
           styles.thumb,
           {
-            backgroundColor: on ? colors.onAccent : dark ? colors.ink : '#FFFFFF',
+            backgroundColor: on ? '#FFFFFF' : dark ? colors.ink : '#FFFFFF',
             borderColor: colors.hairline,
             transform: [
               { translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, TRAVEL] }) },

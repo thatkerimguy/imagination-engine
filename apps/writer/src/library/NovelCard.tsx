@@ -59,13 +59,17 @@ export function NovelCard({
           width={featured ? 80 : 48}
           {...(novel.accent ? { accent: novel.accent } : {})}
           {...(novel.coverBg ? { coverBg: novel.coverBg } : {})}
+          {...(novel.coverBgLight ? { coverBgLight: novel.coverBgLight } : {})}
           {...(novel.coverInk ? { coverInk: novel.coverInk } : {})}
+          {...(novel.coverInkLight ? { coverInkLight: novel.coverInkLight } : {})}
           {...(novel.coverUri ? { coverUri: novel.coverUri } : {})}
         />
         <View style={styles.text}>
-          <Txt variant="heading" style={styles.title} numberOfLines={2}>
-            {novel.title}
-          </Txt>
+          <View style={styles.titleRow}>
+            <Txt variant="heading" style={[styles.title, styles.grow]} numberOfLines={2}>
+              {novel.title}
+            </Txt>
+          </View>
           {novel.subtitle ? (
             <Txt variant="body" color="inkSecondary" style={styles.italic} numberOfLines={1}>
               {novel.subtitle}
@@ -84,20 +88,22 @@ export function NovelCard({
           </Txt>
         </View>
       </Press>
-      <PopoverMenu
-        items={items}
-        accessibilityLabel={t('library.options', { title: novel.title })}
-        testID={`novel-menu-${novel.id}`}
-      />
+      <View style={styles.menuPin}>
+        <PopoverMenu
+          items={items}
+          accessibilityLabel={t('library.options', { title: novel.title })}
+          testID={`novel-menu-${novel.id}`}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', borderBottomWidth: 1 },
   featured: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
@@ -105,6 +111,9 @@ const styles = StyleSheet.create({
   body: { flex: 1, flexDirection: 'row', gap: space.md, paddingVertical: space.md },
   featuredBody: { alignItems: 'center' },
   text: { flex: 1, gap: 3, justifyContent: 'center' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', paddingRight: 36 },
+  grow: { flex: 1 },
   title: { fontSize: 19, lineHeight: 24 },
   italic: { fontStyle: 'italic' },
+  menuPin: { position: 'absolute', top: space.xs, right: space.xxs },
 });

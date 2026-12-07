@@ -57,6 +57,7 @@ export function CuePill(p: { block: CueBlockT; onOpen(): void }): ReactNode {
           </View>
         ) : null}
       </View>
+      <Glyph name="chevron-right" size={16} color="inkMuted" />
     </Press>
   );
 }
@@ -64,15 +65,16 @@ export function CuePill(p: { block: CueBlockT; onOpen(): void }): ReactNode {
 const styles = StyleSheet.create({
   strip: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 10,
     paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingLeft: 16,
+    paddingRight: 12,
     borderRadius: radius.sm,
     overflow: 'hidden',
     minHeight: MIN_TOUCH,
   },
-  bar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3 },
+  bar: { position: 'absolute', left: 5, top: 10, bottom: 10, width: 3, borderRadius: 2 },
   text: { flex: 1, gap: 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   grow: { flex: 1 },

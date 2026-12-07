@@ -12,7 +12,9 @@ export function BookCoverThumb({
   author,
   accent,
   coverBg,
+  coverBgLight,
   coverInk,
+  coverInkLight,
   coverUri,
   width = 44,
 }: {
@@ -20,20 +22,22 @@ export function BookCoverThumb({
   author?: string;
   /** Spine & rule colour; defaults to the book's DNA accent or app accent. */
   accent?: string;
-  /** Visual DNA ground colour for typographic covers. */
+  /** Visual DNA ground colour for typographic covers (dark / light). */
   coverBg?: string;
-  /** Visual DNA ink colour for typographic cover text. */
+  coverBgLight?: string;
+  /** Visual DNA ink colour for typographic cover text (dark / light). */
   coverInk?: string;
+  coverInkLight?: string;
   /** Cover art; the cached `.thumb.jpg` is preferred. */
   coverUri?: string;
   /** Cover width in dp (default 44); height keeps the 44 × 62 ratio. */
   width?: number;
 }): ReactNode {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const [failed, setFailed] = useState<string | null>(null);
   const art = coverUri && failed !== coverUri ? coverUri : null;
-  const bg = coverBg ?? colors.surface;
-  const ink = coverInk ?? colors.ink;
+  const bg = (dark ? coverBg : (coverBgLight ?? coverBg)) ?? colors.surface;
+  const ink = (dark ? coverInk : (coverInkLight ?? coverInk)) ?? colors.ink;
   const spine = accent ?? colors.accent;
   const height = Math.round((width * 62) / 44);
   const large = width >= 96;

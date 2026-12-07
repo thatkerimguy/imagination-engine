@@ -1,16 +1,27 @@
 // Formatting & Shortcuts: markup reference and shortcuts sheet.
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, type TextStyle } from 'react-native';
 import { ActionButton } from '../ui/ActionButton.tsx';
 import { CardGroup } from '../ui/CardGroup.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { SectionLabel } from '../ui/Page.tsx';
 import { Txt } from '../ui/Txt.tsx';
-import { space } from '../ui/tokens.ts';
+import { space, withAlpha } from '../ui/tokens.ts';
+import { useTheme } from '../ui/theme.tsx';
 import { MARKUP_NOTE_KEY, MARKUP_ROWS } from './help-content.ts';
 
 export function FormattingSection(p: { onOpenShortcuts(): void }): ReactNode {
   const { t } = useI18n();
+  const { colors } = useTheme();
+  const previewStyle = (key: string): TextStyle | undefined => {
+    if (key.endsWith('.bold')) return { fontWeight: '700', color: colors.ink };
+    if (key.endsWith('.italic')) return { fontStyle: 'italic', color: colors.ink };
+    if (key.endsWith('.underline')) return { textDecorationLine: 'underline', color: colors.ink };
+    if (key.endsWith('.strike')) return { textDecorationLine: 'line-through', color: colors.ink };
+    if (key.endsWith('.highlight'))
+      return { backgroundColor: withAlpha(colors.warm, 0.32), color: colors.ink, paddingHorizontal: 4 };
+    return undefined;
+  };
   return (
     <View style={styles.section}>
       <SectionLabel>{t('help.formatting')}</SectionLabel>
@@ -20,7 +31,7 @@ export function FormattingSection(p: { onOpenShortcuts(): void }): ReactNode {
             <Txt variant="meta" style={styles.code}>
               {r.syntax}
             </Txt>
-            <Txt variant="meta" color="inkSecondary">
+            <Txt variant="meta" color="inkSecondary" style={previewStyle(r.resultKey)}>
               {t(r.resultKey)}
             </Txt>
           </View>
@@ -32,7 +43,7 @@ export function FormattingSection(p: { onOpenShortcuts(): void }): ReactNode {
       <View style={styles.actions}>
         <ActionButton
           variant="secondary"
-          icon="command"
+          icon={Platform.OS === 'ios' ? 'command' : 'sliders'}
           label={t('help.body.shortcuts')}
           onPress={p.onOpenShortcuts}
           testID="help-open-shortcuts"

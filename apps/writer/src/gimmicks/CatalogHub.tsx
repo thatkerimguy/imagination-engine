@@ -6,6 +6,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { StringKey } from '../i18n/i18n.ts';
 import { SegmentControl, type SegmentOption } from '../ui/SegmentControl.tsx';
+import { SectionLabel } from '../ui/Page.tsx';
 import { space } from '../ui/tokens.ts';
 import {
   GENRES_BY_CATEGORY,
@@ -67,20 +68,12 @@ const noop = (): void => undefined;
 
 function GenresTab(p: CatalogHubProps): ReactNode {
   const { t, tn } = useI18n();
-  const [category, setCategory] = useState<GenreCategory>(p.initialCategory);
   const counts = useMemo(
     () => new Map(p.cat.facets.map((f) => [f.genre, f.count])),
     [p.cat.facets],
   );
-  const options: SegmentOption<GenreCategory>[] = (['speculative', 'grounded'] as const).map(
-    (c) => ({
-      value: c,
-      label: t(c === 'speculative' ? 'catalog.hub.speculative' : 'catalog.hub.grounded', {
-        n: GENRES_BY_CATEGORY[c].length,
-      }),
-      testID: `catalog-hub-category-${c}`,
-    }),
-  );
+  const categories: readonly GenreCategory[] =
+    p.initialCategory === 'grounded' ? ['grounded', 'speculative'] : ['speculative', 'grounded'];
   return (
     <ScrollView
       contentContainerStyle={styles.body}
@@ -94,36 +87,29 @@ function GenresTab(p: CatalogHubProps): ReactNode {
         onInsert={p.list.onInsert}
         onPreview={p.list.onPreview}
       />
-      <SegmentControl<GenreCategory>
-        compact
-        options={options}
-        value={category}
-        onChange={setCategory}
-        accessibilityLabel={t('catalog.hub.genres')}
-        testID="catalog-hub-category"
-      />
-      {GENRES_BY_CATEGORY[category].map((g) => {
-        const label = t(`catalog.genreTitle.${g}` as StringKey);
-        const n = counts.get(g) ?? 0;
-        return (
-          <HubRow
-            key={g}
-            testID={`catalog-genre-card-${g}`}
-            a11y={t('catalog.hub.cardA11y', { label, n })}
-            title={label}
-            subtitle={tn('catalog.items', n)}
-            onPress={() => p.onGo({ page: 'genre', genre: g })}
-          />
-        );
-      })}
-      <HubRow
-        testID="catalog-hub-all"
-        a11y={`${t('picker.all')}, ${p.cat.total}`}
-        title={t('picker.all')}
-        count={p.cat.total}
-        icon="grid"
-        onPress={() => p.onGo({ page: 'all' })}
-      />
+      {categories.map((cat) => (
+        <View key={cat} style={styles.catGroup}>
+          <SectionLabel>
+            {t(cat === 'speculative' ? 'catalog.hub.speculative' : 'catalog.hub.grounded', {
+              n: GENRES_BY_CATEGORY[cat].length,
+            })}
+          </SectionLabel>
+          {GENRES_BY_CATEGORY[cat].map((g) => {
+            const label = t(`catalog.genreTitle.${g}` as StringKey);
+            const n = counts.get(g) ?? 0;
+            return (
+              <HubRow
+                key={g}
+                testID={`catalog-genre-card-${g}`}
+                a11y={t('catalog.hub.cardA11y', { label, n })}
+                title={label}
+                subtitle={tn('catalog.items', n)}
+                onPress={() => p.onGo({ page: 'genre', genre: g })}
+              />
+            );
+          })}
+        </View>
+      ))}
     </ScrollView>
   );
 }
@@ -157,4 +143,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   tabs: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.xs },
   body: { paddingHorizontal: space.lg, paddingBottom: space.xl, gap: space.xxs },
+  catGroup: { gap: space.xxs },
 });
